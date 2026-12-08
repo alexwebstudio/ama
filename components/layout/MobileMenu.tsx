@@ -1,0 +1,80 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { site } from "@/content/site";
+import { Button } from "@/components/ui/Button";
+import { HoverFill } from "@/components/ui/HoverFill";
+import { SocialButtons } from "@/components/ui/SocialButtons";
+import { useLenis, scrollToTarget } from "@/components/motion/SmoothScroll";
+import { useBooking } from "@/components/booking/BookingProvider";
+import { navHref } from "./Header";
+
+/** Содержимое мобильной стеклянной панели (<1024): ссылки, запись, телефоны и соцсети. */
+export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
+  const lenis = useLenis();
+  const pathname = usePathname();
+  const { open } = useBooking();
+  const c = site.contacts;
+
+  const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    const target = navHref(href, pathname);
+    if (!target.startsWith("#")) return onClose(); // переход на другую страницу
+    e.preventDefault();
+    onClose();
+    lenis?.start();
+    requestAnimationFrame(() => scrollToTarget(lenis, target));
+  };
+
+  return (
+    <div
+      id="mobile-menu"
+      data-lenis-prevent=""
+      className="no-scrollbar flex h-[calc(100%-56px)] flex-col overflow-y-auto px-5 pb-5 lg:hidden"
+    >
+      <nav aria-label={site.ui.menu}>
+        <ul className="flex flex-col">
+          {site.nav.map((item) => (
+            <li key={item.href} data-menu-item="" className="border-b border-line">
+              <Link
+                href={navHref(item.href, pathname)}
+                onClick={(e) => go(e, item.href)}
+                aria-current={pathname === item.href ? "page" : undefined}
+                className="hover-fill-host font-heading flex h-[52px] items-center justify-between text-[24px] leading-none font-medium"
+              >
+                <HoverFill>{item.label}</HoverFill>
+                <span aria-hidden="true" className="text-[18px] text-ink-soft">
+                  →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <ul className="mt-6 flex flex-col gap-3" data-menu-item="">
+        {c.phones.map((p) => (
+          <li key={p.href} className="flex items-baseline justify-between gap-4">
+            <span className="t-caps text-[12px] text-ink-soft">{p.label}</span>
+            <a href={p.href} className="font-num text-[17px] whitespace-nowrap">
+              {p.value}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-auto pt-6" data-menu-item="">
+        <Button
+          className="w-full"
+          onClick={() => {
+            onClose();
+            open({ service: "trial" });
+          }}
+        >
+          {site.ui.signUpTrial}
+        </Button>
+        <SocialButtons compact className="mt-4 justify-center" />
+      </div>
+    </div>
+  );
+}

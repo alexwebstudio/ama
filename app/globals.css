@@ -1,0 +1,493 @@
+@import "tailwindcss";
+
+/* ───────── 1. Токены: одна тёмная тема, тёплый графит + слоновая кость, золото - редкий акцент ─────────
+   Под клиента правятся только значения ниже - компоненты берут цвета из этих переменных.
+   Золото (--accent) - только: подпись в hero, один .rule-gold на секцию, звёзды отзывов, иконки контактов,
+   выбранное состояние в форме, точка активного пункта меню. Заголовки и кнопки - не золотые. */
+:root {
+  --bg: #121110;          /* тёплый графит */
+  --surface: #1A1917;     /* карточки */
+  --surface-2: #23211E;   /* выделенные карточки, плашки */
+  --ink: #EDE8DF;         /* заголовки и текст - слоновая кость */
+  --ink-soft: #A39C90;    /* второстепенный текст */
+  --line: rgba(237, 232, 223, .10);
+  --dark: #121110;        /* = --bg: подвал не выделяется */
+  --on-dark: #EDE8DF;
+  --on-dark-soft: #A39C90;
+  --accent: #C2A27A;      /* золото - одним плоским цветом */
+  --accent-soft: #2A251D; /* фон выбранной карточки в форме */
+  --on-accent: #121110;
+  --btn-hover: #D9D2C5;   /* Primary при наведении */
+  --danger: #E0937F;      /* ошибки в формах */
+
+  /* скругления: фото, карточки, карта, форма, попап, меню - 24px; поля и чипы - 14px; кнопки - пилюли */
+  --radius: 24px;
+  --radius-sm: 14px;
+
+  /* золото с белым - «фольга», как в презентации */
+  --gold: linear-gradient(100deg,
+    #8A6A3B 0%, #C9A46A 18%, #F8ECD4 32%, #D8B77E 45%,
+    #A7824B 60%, #F3E3C3 75%, #B8925A 100%);
+  --gold-line: linear-gradient(90deg, transparent, #C9A46A 20%, #F8ECD4 50%, #C9A46A 80%, transparent);
+
+  /* «сатин» - мягкий световой блик на чёрном */
+  --satin: radial-gradient(60% 45% at 70% 20%, rgba(255, 255, 255, .035), transparent 70%),
+           radial-gradient(50% 40% at 15% 80%, rgba(255, 255, 255, .02), transparent 70%);
+
+  /* стекло меню и оверлеи */
+  --glass-bg: rgba(255, 255, 255, .06);
+  --glass-border: rgba(237, 232, 223, .14);
+  --glass-inset: rgba(255, 255, 255, .08);
+  --glass-shadow: rgba(0, 0, 0, .4);
+  --overlay: rgba(0, 0, 0, .65);
+  --line-on-dark: rgba(237, 232, 223, .10);
+
+  --menu-dim: rgba(0, 0, 0, .45);
+  --photo-shade: rgba(0, 0, 0, .78);
+  --on-photo: rgba(255, 255, 255, .96);
+
+  /* гарнитуры: заголовки и подписи (Oswald), бренд AMA (Inter Tight, как лого LUMEN), текст и цифры (Manrope), подпись студии (Unbounded) */
+  --font-heading: "Oswald", "Arial Narrow", Arial, sans-serif;
+  --font-brand: var(--font-tight-lat), Arial, sans-serif;
+  --font-body: var(--font-manrope-cyr), var(--font-manrope-lat), var(--font-manrope-ext), Arial, sans-serif;
+  --font-credit: "Unbounded", Arial, sans-serif;
+
+  --ease-out: cubic-bezier(.33, 1, .68, 1);
+  --gutter: 20px;
+  /* край контента: совпадает с контейнером 1440px на любых экранах (для абсолютных слоёв поверх фото) */
+  --edge: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter)));
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 32px; }
+}
+@media (min-width: 1024px) {
+  :root { --gutter: 40px; }
+}
+
+@theme inline {
+  --radius-card: var(--radius);
+  --radius-chip: var(--radius-sm);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-dark: var(--dark);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-soft: var(--on-dark-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-on-accent: var(--on-accent);
+  --color-line-on-dark: var(--line-on-dark);
+  --color-on-photo: var(--on-photo);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-heading);
+  --font-brand: var(--font-brand);
+  --font-credit: var(--font-credit);
+}
+
+/* ───────── 2. База ───────── */
+@layer base {
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.65;
+  letter-spacing: 0;
+  overflow-x: clip;
+}
+/* сатиновый блик под всем сайтом: фиксированный слой, не перерисовывается при скролле */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--satin);
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  body { font-size: 15px; }
+}
+
+::selection { background: var(--accent); color: var(--on-accent); }
+
+* { font-style: normal !important; }
+em, i { font-style: normal; }
+
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; }
+input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+}
+
+@layer components {
+
+.content-img { filter: saturate(.85); }
+
+.skip-link {
+  position: fixed; left: 12px; top: 12px; z-index: 200;
+  padding: 12px 18px; border-radius: 999px;
+  background: var(--ink); color: var(--bg); font-size: 13px;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* ───────── 3. Сетка и контейнер ───────── */
+.container-x {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.grid-x {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 16px;
+}
+@media (min-width: 768px) {
+  .grid-x { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: 20px; }
+}
+@media (min-width: 1024px) {
+  .grid-x { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+}
+
+/* мобайл: больше воздуха - 112px сверху и снизу */
+.section { padding-block: 112px; }
+@media (min-width: 768px) { .section { padding-block: 120px; } }
+@media (min-width: 1024px) { .section { padding-block: 160px; } }
+
+.after-h2 { margin-top: 40px; }
+@media (min-width: 768px) { .after-h2 { margin-top: 56px; } }
+@media (min-width: 1024px) { .after-h2 { margin-top: 72px; } }
+
+.measure { max-width: 46ch; }
+
+/* ───────── 4. Типографика ───────── */
+/* Oswald: заголовки, названия, имена, кнопки, меню - капсом */
+.font-heading, .t-display, .t-h2, .t-h3, .t-h4, .t-nav, .t-caps {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.t-display { font-weight: 500; font-size: 24vw; line-height: .86; letter-spacing: 0; }
+.t-h2 { font-weight: 500; font-size: 44px; line-height: 1.02; letter-spacing: .005em; }
+.t-h3 { font-weight: 500; font-size: 28px; line-height: 1.05; letter-spacing: .01em; }
+.t-h4 { font-weight: 500; font-size: 18px; line-height: 1.15; letter-spacing: .02em; }
+.t-nav { font-weight: 300; font-size: 14px; line-height: 1; letter-spacing: .06em; }
+/* капс-подписи: подзаголовки, преимущества, бейджи, лейблы */
+.t-caps { font-weight: 300; font-size: 14px; line-height: 1.3; letter-spacing: .05em; }
+
+/* Текст (Manrope, обычный регистр) */
+.t-body { font-family: var(--font-body); font-size: 15px; line-height: 1.65; font-weight: 400; letter-spacing: 0; }
+/* мелкий текст: на мобайле не меньше 15px, с 768px - 13px */
+.t-small { font-family: var(--font-body); font-size: 15px; line-height: 1.6; font-weight: 400; letter-spacing: 0; }
+@media (min-width: 768px) { .t-small { font-size: 13px; line-height: 1.5; } }
+/* узкие экраны (до 380px): длинные слова в H2 («конфиденциальности») не вылезают за край */
+@media (max-width: 380px) { .t-h2 { font-size: 40px; } }
+/* мобайл: длинные слова в H2 переносятся, а не вылезают за край */
+@media (max-width: 767px) { .t-h2 { hyphens: auto; overflow-wrap: break-word; } }
+
+/* Цифры - как в LUMEN: Manrope 200, табличные (статистика, номера, цены, суммы) */
+.font-num, .t-num, .t-stat, .t-price {
+  font-family: var(--font-body);
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  text-transform: none;
+}
+.t-num { font-size: 20px; line-height: 1; color: var(--ink-soft); letter-spacing: 0; }
+.t-stat { font-size: 52px; line-height: .95; white-space: nowrap; }
+.t-price { font-size: 32px; line-height: 1; }
+
+/* Бренд AMA: лого, подпись в hero - настройки лого LUMEN (Inter Tight 400, капс, трекинг .08em) */
+.font-brand { font-family: var(--font-brand); font-weight: 400; text-transform: uppercase; letter-spacing: .08em; }
+/* Лого AMA в шапке: Inter Tight 600, 24 → 28px, трекинг .06em */
+.brand-logo { font-family: var(--font-brand); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 24px; line-height: 1; color: var(--ink); }
+@media (min-width: 1024px) { .brand-logo { font-size: 28px; } }
+
+/* заголовки переносятся сбалансированно - и до Split Stagger, и после */
+.t-display, .t-h1, .t-h2, .t-h3, .t-h4, h1, h2, h3 { text-wrap: balance; }
+
+@media (min-width: 768px) {
+  .t-display { font-size: clamp(96px, 21vw, 300px); }
+  .t-h2 { font-size: clamp(40px, 4.4vw, 64px); }
+  .t-h3 { font-size: 40px; }
+  .t-h4 { font-size: 22px; }
+  .t-body { font-size: 15px; }
+  .t-stat { font-size: 72px; }
+  .t-price { font-size: 44px; }
+}
+
+/* Текст до N строк */
+.clamp-5 { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ───────── 4а. Золото ───────── */
+/* Текст-фольга (градиент --gold) - только на странице 404. */
+.text-gold, .text-gold [data-gold-part] {
+  background-image: var(--gold);
+  background-size: 200% 100%;
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.text-gold [data-gold-part] { background-size: var(--gold-size); background-position: var(--gold-pos); }
+
+/* тонкий золотой разделитель - не больше одного на секцию */
+.rule-gold { height: 1px; background: var(--accent); border: 0; opacity: .7; }
+
+/* сатиновый блик на тёмных секциях и карточках */
+.satin { background-image: var(--satin); }
+
+}
+
+/* ───────── 5. Эффекты AW-Flow ───────── */
+
+/* Пока JS не поставил начальное состояние через gsap.set - элемент не мигает.
+   Класс js-wait ставит инлайн-скрипт в <head> и снимает SmoothScroll (страховка 2.5 с). */
+html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
+
+/* 3.2 Fade Reveal */
+.fade-reveal {
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+}
+
+@layer components {
+/* 3.3 Hover Fill */
+.hover-fill { position: relative; display: inline-block; }
+.hover-fill__top {
+  position: absolute; inset: 0;
+  color: var(--accent);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path .7s var(--ease-out);
+  pointer-events: none;
+  white-space: inherit;
+}
+@media (hover: hover) {
+  .hover-fill-host:hover .hover-fill__top,
+  .hover-fill-host:focus-visible .hover-fill__top { clip-path: inset(0 0% 0 0); }
+}
+
+/* ───────── 6. Кнопки (Oswald 400 13px, трекинг .06em) ───────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 52px; padding: 0 28px; border-radius: 999px;
+  font-family: var(--font-heading); font-weight: 400; text-transform: uppercase;
+  font-size: 13px; line-height: 1; letter-spacing: .06em;
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease, opacity .25s ease;
+  white-space: nowrap;
+}
+.btn__arrow { font-size: 13px; }
+/* Primary - слоновая кость, при наведении чуть темнее. Без движения и бликов. */
+.btn--primary, .btn--inverse { background-color: var(--ink); color: var(--bg); }
+@media (hover: hover) {
+  .btn--primary:hover:not(:disabled), .btn--inverse:hover:not(:disabled) { background-color: var(--btn-hover); }
+}
+/* Outline - служебная кнопка-пилюля (404, оплата) */
+.btn--outline { border: 1px solid var(--line); color: var(--ink); }
+@media (hover: hover) {
+  .btn--outline:hover:not(:disabled) { border-color: var(--ink-soft); }
+}
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+
+/* Secondary - текст --ink с линией снизу, при наведении Hover Fill (--accent) */
+.btn-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-heading); font-weight: 400; text-transform: uppercase;
+  font-size: 13px; line-height: 1.2; letter-spacing: .06em;
+  padding-bottom: 4px;
+  border-bottom: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+/* ───────── 7. Списки с тире / золотой точкой ───────── */
+.dash-list { display: flex; flex-direction: column; gap: 10px; }
+.dash-list li { display: flex; align-items: baseline; gap: 14px; }
+.dash-list li::before {
+  content: ""; flex: 0 0 28px; height: 1px; background: var(--dash, var(--ink-soft));
+  transform: translateY(-.3em);
+}
+.dash-list--dots li::before {
+  flex: 0 0 6px; height: 6px; border-radius: 50%;
+  background: var(--ink-soft);
+  transform: translateY(-.15em);
+}
+
+/* ───────── 8. Стекло (меню) ───────── */
+/* тёмное стекло: меню читается и над белыми фото */
+.glass {
+  background: rgba(18, 17, 16, .62);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  backdrop-filter: blur(20px) saturate(120%);
+  border: 1px solid rgba(237, 232, 223, .12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+
+/* ───────── 9. Разное ───────── */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* фото-карточка: лёгкий наезд фото при наведении (масштаб - на обёртке: у <img> инлайн-transform от Blur In) */
+.photo-card { position: relative; overflow: hidden; border-radius: var(--radius); }
+/* скруглённые обёртки с overflow: hidden - Blur In и scale не вылезают за угол (в т.ч. в Safari) */
+.photo-card, .rounded-card { isolation: isolate; }
+.photo-card__zoom { position: absolute; inset: 0; transition: transform .6s var(--ease-out); }
+@media (hover: hover) {
+  .photo-card-host:hover .photo-card__zoom, .photo-card-host:focus-visible .photo-card__zoom,
+  .photo-card:hover .photo-card__zoom, .photo-card:focus-visible .photo-card__zoom { transform: scale(1.03); }
+}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* ───────── 10. Зоны нажатия: мелкие текстовые ссылки получают невидимую область ≥ 44px ───────── */
+@layer components {
+  .btn-link, .hit { position: relative; }
+  .btn-link::after, .hit::after { content: ""; position: absolute; inset: -12px -6px; }
+}
+
+/* H1 главной (hero): Oswald 500 капс */
+@layer components {
+  .t-h1 {
+    font-family: var(--font-heading); font-weight: 500; text-transform: uppercase;
+    font-size: clamp(35px, calc(6.4vw - 13px), 91px); line-height: 1; letter-spacing: .005em;
+  }
+}
+
+/* Имя основателя: Oswald 500, 32 → 48px */
+@layer components {
+  .t-founder { font-family: var(--font-heading); font-weight: 500; text-transform: uppercase; font-size: 32px; line-height: 1.05; letter-spacing: .005em; }
+  @media (min-width: 1024px) { .t-founder { font-size: 48px; } }
+}
+
+
+/* ───────── 10. Мобайл (<768): всё по центру; с 768px - раскладки как раньше ───────── */
+/* H2 секций - по центру только на мобайле; в слое components, чтобы утилиты могли переопределить */
+@layer components {
+  @media (max-width: 767px) {
+    .t-h2 { text-align: center; margin-inline: auto; }
+  }
+}
+/* вводный текст под H2: на десктопе слева (до 46ch), на мобайле по центру */
+.section-lead { max-width: 46ch; }
+@media (max-width: 767px) {
+  .section-lead { text-align: center; margin-inline: auto; max-width: 60ch; }
+  /* содержимое карточек по центру; одна главная кнопка на всю ширину (до 360px) */
+  .m-center { text-align: center; }
+  .m-center .dash-list li { justify-content: center; }
+  .m-center .dash-list li::before { display: none; }
+  .btn-main { display: flex; width: 100%; max-width: 360px; margin-inline: auto; }
+}
+/* с 768px H2 слева и не шире ~8 колонок, как было до итерации 3 */
+@layer components {
+  @media (min-width: 768px) {
+    .t-h2 { max-width: 900px; }
+  }
+}
+/* мобайл: цифры 2×2 помещаются в половину ширины */
+@media (max-width: 767px) {
+  .t-stat { font-size: 40px; }
+}
+
+/* 11. Кнопки соцсетей (components/ui/SocialButtons) */
+.social-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 48px; padding: 0 24px; border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; color: var(--ink);
+  font-family: var(--font-heading); font-weight: 400; font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+@media (min-width: 768px) { .social-btn { height: 52px; } }
+@media (hover: hover) { .social-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); } }
+.social-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 12. Мягкий индикатор ожидания на странице результата оплаты */
+.pay-wait {
+  display: block; width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--accent);
+  animation: pay-wait 1.4s linear infinite;
+}
+@keyframes pay-wait { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pay-wait { animation-duration: 4s; } }
+/* миниатюра без текста (только подвал) */
+.social-btn.social-btn--icon { width: 44px; height: 44px; padding: 0; }
+
+/* 13. Мобайл (<768px): описания 15px, мелкие подписи на 1px крупнее, заголовки блоков 48px, отступ после заголовка больше. Десктоп не меняется. */
+@media (max-width: 767px) {
+  body { font-size: 15px; }
+  .t-body, .t-small { font-size: 15px; }
+  /* заголовки блоков крупнее */
+  .t-h2 { font-size: 48px; }
+  .t-caps, .t-nav { font-size: 15px; }
+  .text-\[11px\] { font-size: 12px; }
+  .text-\[12px\] { font-size: 13px; }
+  .text-\[13px\] { font-size: 14px; }
+  .text-\[14px\] { font-size: 15px; }
+  .text-\[15px\] { font-size: 16px; }
+  .after-h2 { margin-top: 52px; }
+}
+
+/* 14. Подвал: пункты и тексты крупнее (мобайл / с 768px) */
+.footer-text { font-size: 17px; line-height: 1.55; }
+.footer-nav { font-size: 20px; }
+.footer-phone { font-size: 21px; }
+.footer-bottom { font-size: 15px; line-height: 1.5; }
+.footer-credit { font-size: 15px; }
+@media (min-width: 768px) {
+  .footer-text { font-size: 16px; }
+  .footer-nav { font-size: 17px; }
+  .footer-phone { font-size: 19px; }
+  .footer-bottom { font-size: 14px; }
+  .footer-credit { font-size: 14px; }
+}
+
+/* 15. Второй блок главной: на десктопе текст чуть крупнее, колонка встаёт на высоту фото */
+/* описание второго блока: мобайл 16px, десктоп 15px */
+.about-text { font-size: 15px; line-height: 1.65; }
+@media (max-width: 380px) { .t-h2 { font-size: 44px; } }
+
+/* 16. Карточки программ на главной: мобайл (по одной в ряд) - крупный текст; с 768px как было */
+.pcard-num { font-size: 24px; }
+.pcard-title { font-size: 26px; }
+.pcard-cap { font-size: 16px; }
+@media (min-width: 768px) {
+  .pcard-num { font-size: 20px; }
+  .pcard-title { font-size: 20px; }
+  .pcard-cap { font-size: 14px; }
+}
+/* стрелка на карточке программы (только мобайл): золотой круг под подписью */
+.pcard-arrow { display: none; }
+@media (max-width: 767px) {
+  .pcard-arrow {
+    display: flex; align-items: center; justify-content: center; align-self: center;
+    margin-top: 16px; width: 52px; height: 52px; border-radius: 999px;
+    background: var(--accent); color: var(--on-accent);
+    font-size: 24px; line-height: 1;
+  }
+}

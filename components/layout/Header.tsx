@@ -1,0 +1,287 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { site } from "@/content/site";
+import { HoverFill } from "@/components/ui/HoverFill";
+import { useBooking } from "@/components/booking/BookingProvider";
+import { useLenis } from "@/components/motion/SmoothScroll";
+import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { blurInSet, blurInTo } from "@/lib/effects";
+import { MobileMenuPanel } from "./MobileMenu";
+
+/** Лого: «AMA» - шрифт и настройки лого LUMEN (Inter Tight 400, 18px, трекинг .08em). */
+export function Logo({ className = "" }: { className?: string }) {
+  return (
+    <Link
+      href="/"
+      aria-label={site.ui.homeLabel}
+      className={`hit brand-logo inline-flex items-center ${className}`}
+    >
+      {site.brand.short}
+    </Link>
+  );
+}
+
+/** Ссылка пункта меню: «/#prices» на главной превращается в якорь (плавная прокрутка Lenis). */
+export function navHref(href: string, pathname: string) {
+  return href.startsWith("/#") && pathname === "/" ? href.slice(1) : href;
+}
+
+export function isNavActive(href: string, pathname: string, activeSection: string | null) {
+  if (href.startsWith("/#")) return pathname === "/" && activeSection === href.slice(2);
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Какая секция сейчас в зоне видимости (для точки под пунктом меню). */
+function useActiveSection(ids: string[], enabled: boolean) {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [ids, enabled]);
+  return active;
+}
+
+const NAV_IDS = site.nav.filter((n) => n.href.startsWith("/#")).map((n) => n.href.slice(2));
+const SCROLL_GLASS = 80;
+
+type Mode = "top" | "glass" | "compact" | "panel";
+
+/**
+ * Шапка - ОДИН элемент, который морфится между состояниями (GSAP, 0.5s, power2.out, обратимо):
+ *  top     - наверху над hero: без фона и рамки (под шапкой скрим в HeroPhoto); на страницах без hero (404, документы, оплата) сразу glass;
+ *  glass   - после 80px скролла: стеклянная карточка 1080×64, radius 24 (--radius), кнопка «Забронировать»;
+ *  compact - скролл вниз: карточка чуть уже (1020×60), при скролле вверх - обратно в glass;
+ *  panel   - мобайл: карточка разворачивается в панель меню.
+ */
+function targetFor(mode: Mode, desktop: boolean, cw: number, vh: number) {
+  if (desktop) {
+    if (mode === "top") return { top: 0, width: Math.min(1440, cw), height: 80, borderRadius: 0, glass: 0, padL: 40, padR: 40, btn: 1 };
+    if (mode === "compact") return { top: 16, width: Math.min(1120, cw - 48), height: 60, borderRadius: 24, glass: 1, padL: 24, padR: 10, btn: 1 };
+    return { top: 16, width: Math.min(1180, cw - 48), height: 64, borderRadius: 24, glass: 1, padL: 24, padR: 10, btn: 1 };
+  }
+  // мобайл: кнопка «Записаться» в шапке во всех состояниях, кроме раскрытой панели (там своя CTA)
+  if (mode === "panel") return { top: 12, width: cw - 24, height: Math.min(640, vh - 24), borderRadius: 24, glass: 1, padL: 20, padR: 6, btn: 0 };
+  if (mode === "top") return { top: 8, width: cw, height: 56, borderRadius: 0, glass: 0, padL: 20, padR: 8, btn: 1 };
+  return { top: 12, width: cw - 24, height: 56, borderRadius: 24, glass: 1, padL: 20, padR: 6, btn: 1 };
+}
+
+export function Header() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [menu, setMenu] = useState<"closed" | "open" | "closing">("closed");
+  const [ready, setReady] = useState(false);
+  const lastY = useRef(0);
+  const cardRef = useRef<HTMLElement>(null);
+  const glassRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const { open: openBooking } = useBooking();
+  const lenis = useLenis();
+  const active = useActiveSection(NAV_IDS, onHome);
+  // есть ли на странице тёмный hero (главная или малый hero); без него шапка сразу стеклянная
+  const [hasHero, setHasHero] = useState(true);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHasHero(!!document.querySelector("[data-hero]"));
+  }, [pathname]);
+
+  // скролл: состояние стекла, сжатие по направлению, цвет текста по низу тёмного hero
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y >= SCROLL_GLASS);
+      if (y > 200 && y > lastY.current + 2) setCompact(true);
+      else if (y < lastY.current - 2 || y <= 200) setCompact(false);
+      lastY.current = y;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const mode: Mode = menu === "open" ? "panel" : !scrolled && hasHero && menu === "closed" ? "top" : compact ? "compact" : "glass";
+
+  // морф между состояниями
+  useGSAP(
+    () => {
+      const card = cardRef.current;
+      if (!card) return;
+      const desktop = window.matchMedia("(min-width: 1024px)").matches;
+      const cw = document.documentElement.clientWidth;
+      const t = targetFor(mode, desktop, cw, window.innerHeight);
+      const dur = !ready || prefersReducedMotion() ? 0 : 0.5;
+      const ease = "power2.out";
+      gsap.to(card, { top: t.top, width: t.width, height: t.height, borderRadius: t.borderRadius, duration: dur, ease, overwrite: "auto" });
+      gsap.to(glassRef.current, { opacity: t.glass, duration: dur, ease, overwrite: "auto" });
+      gsap.to(rowRef.current, { paddingLeft: t.padL, paddingRight: t.padR, duration: dur, ease, overwrite: "auto" });
+      gsap.to(btnRef.current, { opacity: t.btn, scale: t.btn ? 1 : 0.9, duration: dur, ease, overwrite: "auto" });
+
+      if (menu === "open" && dur) {
+        const items = gsap.utils.toArray<HTMLElement>("[data-menu-item]", card);
+        blurInSet(items);
+        blurInTo(items, { stagger: 0.05, delay: 0.1 });
+      }
+      if (menu === "closing") {
+        gsap.delayedCall(dur, () => setMenu("closed"));
+      }
+      if (!ready) setReady(true);
+    },
+    { dependencies: [mode, menu] },
+  );
+
+  // пересчёт размеров при ресайзе
+  useEffect(() => {
+    const onResize = () => {
+      const card = cardRef.current;
+      if (!card) return;
+      const desktop = window.matchMedia("(min-width: 1024px)").matches;
+      const t = targetFor(mode, desktop, document.documentElement.clientWidth, window.innerHeight);
+      gsap.set(card, { top: t.top, width: t.width, height: t.height, borderRadius: t.borderRadius });
+      gsap.set(rowRef.current, { paddingLeft: t.padL, paddingRight: t.padR });
+      if (desktop && menu !== "closed") setMenu("closed");
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [mode, menu]);
+
+  const closeMenu = useCallback(() => setMenu((m) => (m === "open" ? "closing" : m)), []);
+
+  // Lenis, Esc, фокус в открытой мобильной панели
+  useEffect(() => {
+    if (menu !== "open") return;
+    lenis?.stop();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMenu();
+      if (e.key === "Tab" && cardRef.current) {
+        const f = cardRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      lenis?.start();
+    };
+  }, [menu, lenis, closeMenu]);
+
+  const btnVisible = mode !== "panel";
+
+  return (
+    <>
+      {/* затемнение под мобильной панелью */}
+      <div
+        aria-hidden="true"
+        onClick={closeMenu}
+        className="fixed inset-0 z-40 lg:hidden"
+        style={{
+          background: "var(--menu-dim)",
+          opacity: menu === "open" ? 1 : 0,
+          pointerEvents: menu === "open" ? "auto" : "none",
+          transition: "opacity .4s",
+        }}
+      />
+
+      <header
+        ref={cardRef}
+        className="fixed top-2 left-1/2 z-50 h-14 w-full -translate-x-1/2 lg:top-0 overflow-hidden lg:h-20 lg:w-[min(1440px,100%)]"
+        style={{ color: "var(--ink)" }}
+      >
+        {/* стекло - отдельный слой, проявляется при морфе */}
+        <div ref={glassRef} aria-hidden="true" className="glass pointer-events-none absolute inset-0" style={{ opacity: 0, borderRadius: "inherit" }} />
+
+        <div ref={rowRef} className="relative flex h-14 items-center justify-between px-5 lg:h-full lg:px-10">
+          <Logo className="relative z-10 shrink-0" />
+
+          <nav aria-label={site.ui.menu} className="hidden min-w-0 flex-1 justify-center px-6 lg:flex">
+            <ul className="flex gap-7 xl:gap-10">
+              {site.nav.map((item) => {
+                const isActive = isNavActive(item.href, pathname, active);
+                return (
+                  <li key={item.href} className="relative">
+                    <Link
+                      href={navHref(item.href, pathname)}
+                      className="t-nav hover-fill-host whitespace-nowrap"
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      <HoverFill>{item.label}</HoverFill>
+                    </Link>
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-2.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent"
+                      style={{ opacity: isActive ? 1 : 0, transition: "opacity .3s" }}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="relative z-10 flex shrink-0 items-center gap-1">
+            <button
+              ref={btnRef}
+              type="button"
+              onClick={() => openBooking()}
+              tabIndex={btnVisible ? 0 : -1}
+              aria-hidden={!btnVisible}
+              className="btn btn--primary h-10 shrink-0 rounded-full px-4 text-[12px] lg:h-10 lg:px-5 lg:text-[13px]"
+              style={{ opacity: 0, pointerEvents: btnVisible ? "auto" : "none" }}
+            >
+              <span>{site.ui.signUp}</span>
+              <span className="btn__arrow hidden lg:inline" aria-hidden="true">
+                ↗
+              </span>
+            </button>
+
+            {/* бургер без подписи: две линии 24px, зона нажатия 48×48 */}
+            <button
+              ref={toggleRef}
+              type="button"
+              className="flex size-12 items-center justify-center lg:hidden"
+              aria-expanded={menu === "open"}
+              aria-controls="mobile-menu"
+              aria-label={menu === "open" ? site.ui.close : site.ui.menu}
+              onClick={() => (menu === "open" ? closeMenu() : setMenu("open"))}
+            >
+              <span aria-hidden="true" className="relative block h-[9px] w-6">
+                <span
+                  className="absolute top-0 left-0 h-[1.5px] w-6 bg-current transition-transform duration-300"
+                  style={{ transform: menu === "open" ? "translateY(3.75px) rotate(45deg)" : "none" }}
+                />
+                <span
+                  className="absolute bottom-0 left-0 h-[1.5px] w-6 bg-current transition-transform duration-300"
+                  style={{ transform: menu === "open" ? "translateY(-3.75px) rotate(-45deg)" : "none" }}
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {menu !== "closed" && <MobileMenuPanel onClose={closeMenu} />}
+      </header>
+    </>
+  );
+}

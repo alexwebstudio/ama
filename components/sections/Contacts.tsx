@@ -1,0 +1,130 @@
+import { site, type ContactCard } from "@/content/site";
+import { Heading } from "@/components/ui/Heading";
+import { HoverFill } from "@/components/ui/HoverFill";
+import { BookButton, Button } from "@/components/ui/Button";
+import { ContactIcon } from "@/components/ui/ContactIcon";
+import { MapEmbed } from "@/components/ui/MapEmbed";
+import { SocialButtons } from "@/components/ui/SocialButtons";
+import { FadeReveal } from "@/components/motion/FadeReveal";
+import { BlurIn } from "@/components/motion/BlurIn";
+
+function ExtLink({ href, children, className = "" }: { href: string; children: React.ReactNode; className?: string }) {
+  const ext = /^https?:/.test(href);
+  return (
+    <a href={href} {...(ext ? { target: "_blank", rel: "noopener" } : {})} className={`hover-fill-host self-center [overflow-wrap:anywhere] md:self-start ${className}`}>
+      <HoverFill>{children}</HoverFill>
+    </a>
+  );
+}
+
+/** Содержимое карточки контакта по её id. */
+function CardBody({ id }: { id: ContactCard["id"] }) {
+  const c = site.contacts;
+  const [sales, director] = c.phones;
+  switch (id) {
+    case "address":
+      return (
+        <>
+          <span className="t-body">{c.address}</span>
+          <ExtLink href={c.gis2Url} className="t-body mt-2">
+            {c.route}
+          </ExtLink>
+        </>
+      );
+    case "sales":
+      return (
+        <>
+          <ExtLink href={sales.href} className="font-num text-[20px] whitespace-nowrap">
+            {sales.value}
+          </ExtLink>
+          <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+            <Button href={c.whatsapp.url} variant="outline" arrow={false} height={48} className="!px-5">
+              {c.whatsapp.label}
+            </Button>
+            <Button href={sales.href} variant="outline" arrow={false} height={48} className="!px-5">
+              {c.call}
+            </Button>
+          </div>
+        </>
+      );
+    case "director":
+      return (
+        <>
+          <span className="t-body">{c.directorName}</span>
+          <ExtLink href={director.href} className="font-num mt-1 text-[20px] whitespace-nowrap">
+            {director.value}
+          </ExtLink>
+        </>
+      );
+    case "instagram":
+      return (
+        <ExtLink href={c.instagram.url} className="t-body">
+          {c.instagram.label}
+        </ExtLink>
+      );
+    case "email":
+      return (
+        <ExtLink href={`mailto:${c.email}`} className="t-body">
+          {c.email.replace("@", "@\u200b")}
+        </ExtLink>
+      );
+    case "hours":
+      return <span className="t-body">{c.hours}</span>;
+  }
+}
+
+/**
+ * Контакты: слева (кол. 1-5) карточки друг под другом на --surface с золотой иконкой,
+ * справа (кол. 6-12) карта на высоту колонки карточек (минимум 560px).
+ */
+export function Contacts({ showTitle = true }: { showTitle?: boolean }) {
+  const c = site.contacts;
+  return (
+    <section id="contacts" className="section">
+      <div className="container-x">
+        {showTitle && <Heading text={c.title} className="t-h2" />}
+        <div className={`grid-x items-stretch gap-y-6 ${showTitle ? "after-h2" : ""}`}>
+          <BlurIn as="ul" childSelector="li" className="col-span-4 flex flex-col gap-6 md:col-span-8 md:gap-3 lg:col-start-1 lg:col-end-6">
+            {c.cards.map((card) => (
+              <li key={card.id} className="m-center flex flex-col items-center gap-4 rounded-card bg-surface p-6 md:flex-row md:items-start">
+                <ContactIcon id={card.id} className="mt-0.5 shrink-0 text-accent" />
+                <div className="m-center flex min-w-0 flex-col">
+                  <span className="t-caps mb-2 text-[12px] text-ink-soft">{card.label}</span>
+                  <CardBody id={card.id} />
+                </div>
+              </li>
+            ))}
+            <li className="rounded-card bg-surface p-6">
+              <SocialButtons />
+            </li>
+          </BlurIn>
+          <BlurIn className="col-span-4 md:col-span-8 lg:col-start-6 lg:col-end-13">
+            <MapEmbed className="aspect-[4/5] h-full w-full md:aspect-[4/3] lg:aspect-auto lg:min-h-[560px]" />
+          </BlurIn>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** CTA-блок внутренних страниц: карточка, всё по центру. */
+export function Cta() {
+  const t = site.cta;
+  return (
+    <section id="contacts" className="section pt-0 md:pt-0 lg:pt-0">
+      <div className="container-x">
+        <div className="flex flex-col items-center gap-8 rounded-card bg-surface p-6 text-center md:flex-row md:items-end md:justify-between md:p-12 md:text-left lg:p-16">
+          <div className="max-w-[720px]">
+            <Heading text={t.title} className="t-h2" />
+            <FadeReveal as="p" className="t-body section-lead mt-6 text-ink-soft">
+              {t.text}
+            </FadeReveal>
+          </div>
+          <BookButton service="trial" className="btn-main shrink-0 md:w-auto">
+            {t.button}
+          </BookButton>
+        </div>
+      </div>
+    </section>
+  );
+}

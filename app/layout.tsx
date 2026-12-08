@@ -1,0 +1,121 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import "@fontsource/unbounded/latin-500.css";
+import "@fontsource/oswald/300.css";
+import "@fontsource/oswald/400.css";
+import "@fontsource/oswald/500.css";
+import "./globals.css";
+import { site } from "@/content/site";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { BookingProvider } from "@/components/booking/BookingProvider";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+
+// Гарнитуры: Oswald (заголовки, меню, кнопки, подписи) - локально из @fontsource.
+// Inter Tight - только бренд (лого AMA в шапке, название академии в hero и подвале; латиница). Manrope - текст, формы и цифры (200). Unbounded - подпись alexwebstudio.
+const tightLat = localFont({
+  src: "../public/fonts/InterTight-Variable-Latin.woff2",
+  variable: "--font-tight-lat",
+  display: "swap",
+  weight: "100 900",
+  fallback: ["Arial", "sans-serif"],
+});
+const manropeCyr = localFont({
+  src: "../public/fonts/Manrope-Variable-Cyrillic.woff2",
+  variable: "--font-manrope-cyr",
+  display: "swap",
+  weight: "200 800",
+  fallback: [],
+  adjustFontFallback: false,
+});
+const manropeLat = localFont({
+  src: "../public/fonts/Manrope-Variable-Latin.woff2",
+  variable: "--font-manrope-lat",
+  display: "swap",
+  weight: "200 800",
+  fallback: ["Arial", "sans-serif"],
+});
+const manropeExt = localFont({
+  src: "../public/fonts/Manrope-Variable-LatinExt.woff2",
+  variable: "--font-manrope-ext",
+  display: "swap",
+  weight: "200 800",
+  fallback: [],
+  adjustFontFallback: false,
+  preload: false,
+});
+
+const fontVars = [tightLat, manropeCyr, manropeLat, manropeExt].map((f) => f.variable).join(" ");
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.brand.url),
+  title: site.seo.title,
+  description: site.seo.description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: site.seo.locale,
+    url: "/",
+    siteName: site.brand.name,
+    title: site.seo.title,
+    description: site.seo.description,
+    images: [{ url: site.seo.ogImage, width: 1200, height: 630, alt: site.seo.title }],
+  },
+  twitter: { card: "summary_large_image", title: site.seo.title, description: site.seo.description, images: [site.seo.ogImage] },
+};
+
+export const viewport: Viewport = {
+  themeColor: site.seo.themeColor,
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+};
+
+const c = site.contacts;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": ["EducationalOrganization", "LocalBusiness"],
+  name: site.brand.name,
+  alternateName: site.brand.short,
+  description: site.brand.description,
+  url: site.brand.url,
+  image: `${site.brand.url}${site.seo.ogImage}`,
+  email: c.email,
+  telephone: c.phones.map((p) => p.value),
+  priceRange: site.seo.priceRange,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: c.streetAddress,
+    addressLocality: site.brand.city,
+    addressCountry: "KZ",
+  },
+  geo: { "@type": "GeoCoordinates", latitude: c.coords.lat, longitude: c.coords.lng },
+  aggregateRating: { "@type": "AggregateRating", ratingValue: c.rating.value, reviewCount: c.rating.count, bestRating: 5 },
+  sameAs: [c.instagram.url],
+};
+
+// До гидрации: класс js-wait, чтобы элементы с эффектами не мигали до gsap.set().
+const preScript = `(function(){try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("js-wait")}}catch(e){}})();`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ru" className={fontVars} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: preScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      </head>
+      <body>
+        <a href="#main" className="skip-link">
+          {site.ui.skipToContent}
+        </a>
+        <SmoothScroll>
+          <BookingProvider>
+            <Header />
+            <main id="main">{children}</main>
+            <Footer />
+            </BookingProvider>
+        </SmoothScroll>
+      </body>
+    </html>
+  );
+}

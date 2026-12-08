@@ -1,0 +1,29 @@
+import { Hero } from "@/components/sections/Hero";
+import { About } from "@/components/sections/About";
+import { ProgramsGrid } from "@/components/sections/ProgramsGrid";
+import { Shows } from "@/components/sections/Shows";
+import { TeamSection } from "@/components/sections/Team";
+import { Why } from "@/components/sections/Why";
+import { Prices } from "@/components/sections/Prices";
+import { Reviews } from "@/components/sections/Reviews";
+import { Faq } from "@/components/sections/Faq";
+import { Contacts } from "@/components/sections/Contacts";
+import { BookingSection } from "@/components/sections/BookingSection";
+
+export default function Home() {
+  return (
+    <>
+      <Hero />
+      <About />
+      <ProgramsGrid />
+      <Shows />
+      <TeamSection />
+      <Why />
+      <Prices />
+      <Reviews />
+      <Faq />
+      <Contacts />
+      <BookingSection />
+    </>
+  );
+}

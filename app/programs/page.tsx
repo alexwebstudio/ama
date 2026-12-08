@@ -1,0 +1,24 @@
+import { site } from "@/content/site";
+import { pageMeta } from "@/lib/meta";
+import { PageHero } from "@/components/sections/PageHero";
+import { ProgramCards } from "@/components/sections/ProgramCards";
+import { Prices } from "@/components/sections/Prices";
+import { Cta } from "@/components/sections/Contacts";
+
+export const metadata = pageMeta("programs", "/programs");
+
+export default function ProgramsPage() {
+  const p = site.pages.programs;
+  return (
+    <>
+      <PageHero title={p.title} image={p.image} imageAlt={p.imageAlt} imagePosition={p.imagePosition} />
+      <section className="section">
+        <div className="container-x">
+          <ProgramCards />
+        </div>
+      </section>
+      <Prices />
+      <Cta />
+    </>
+  );
+}

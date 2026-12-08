@@ -1,0 +1,70 @@
+import Image from "next/image";
+import Link from "next/link";
+import { site, showHref, type Show } from "@/content/site";
+import { Heading } from "@/components/ui/Heading";
+import { Button } from "@/components/ui/Button";
+import { BlurIn } from "@/components/motion/BlurIn";
+
+/** Карточка показа: фото 3:4, номер, название, золотая линия, город. Ведёт на страницу показа. */
+export function ShowCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "h2" | "h3" }) {
+  const Title = headingAs;
+  return (
+    <Link href={showHref(show.id)} className="photo-card-host group block">
+      <div className="photo-card aspect-[3/4] bg-surface">
+        <div className="photo-card__zoom">
+          <Image
+            src={show.images[1]}
+            alt={show.title}
+            fill
+            sizes="(min-width: 1024px) 25vw, 50vw"
+            data-blur-scale=""
+            className="content-img object-cover"
+          />
+        </div>
+      </div>
+      <div className="m-center mt-4">
+        <span className="t-num text-ink-soft">{show.num}</span>
+        <Title className="font-heading mt-1 text-[17px] leading-[1.1] font-medium uppercase md:text-[22px]">{show.title}</Title>
+        <div aria-hidden="true" className="rule-gold mx-auto mt-3 w-16 md:mx-0 md:w-[120px]" />
+        <p className="font-heading mt-3 text-[13px] leading-[1.3] font-light text-ink-soft uppercase">{show.place}</p>
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * Наши ученики на международных подиумах - компактно, без переключателей.
+ * Заголовок, рядом кнопка «Все достижения» (с 768px - справа, мобайл - под заголовком).
+ * Ниже 4 показа «лесенкой»: каждая следующая карточка ниже на шаг (десктоп - 48px, мобайл/планшет - через одну).
+ * Карточка ведёт на страницу показа /achievements/[id].
+ */
+export function Shows() {
+  const { showsSection, shows } = site;
+  return (
+    <section id="shows" className="section">
+      <div className="container-x">
+        <div className="flex flex-col items-center gap-8 md:flex-row md:items-end md:justify-between md:gap-10">
+          <Heading text={showsSection.title} className="t-h2 md:m-0" />
+          <Button href="/achievements" className="btn-main shrink-0 md:w-auto">
+            {site.ui.allAchievements}
+          </Button>
+        </div>
+
+        <BlurIn
+          as="ul"
+          childSelector="li"
+          stagger={0.12}
+          className="after-h2 grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 lg:grid-cols-4 lg:items-start"
+        >
+          {shows.map((show, i) => (
+            <li key={show.id} className={i % 2 === 1 ? "mt-10 md:mt-16 lg:mt-0" : ""}>
+              <div style={{ ["--step" as string]: i }} className="lg:mt-[calc(var(--step)*48px)]">
+                <ShowCard show={show} />
+              </div>
+            </li>
+          ))}
+        </BlurIn>
+      </div>
+    </section>
+  );
+}

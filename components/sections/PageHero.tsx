@@ -1,0 +1,61 @@
+import Link from "next/link";
+import { Fragment } from "react";
+import { site } from "@/content/site";
+import { Heading } from "@/components/ui/Heading";
+import { HeroPhoto } from "./Hero";
+import { FadeReveal } from "@/components/motion/FadeReveal";
+
+/** Малый hero внутренних страниц: тот же фон и затемнение, что у главной, 70svh; крошки, H1 и подпись по центру. */
+export function PageHero({
+  title,
+  image,
+  imageAlt,
+  imagePosition,
+  crumbs = [],
+  caption,
+}: {
+  title: string;
+  image: string;
+  imageAlt: string;
+  imagePosition: string;
+  /** промежуточные крошки между «Главная» и текущей страницей */
+  crumbs?: { label: string; href: string }[];
+  caption?: string;
+}) {
+  return (
+    <section id="top" data-hero="" className="relative h-[70svh] min-h-[520px] overflow-hidden text-ink">
+      <HeroPhoto src={image} alt={imageAlt} pos={imagePosition} />
+      <div className="absolute bottom-10 flex flex-col items-center text-center md:bottom-14 md:items-start md:text-left" style={{ left: "var(--edge)", right: "var(--edge)" }}>
+        <FadeReveal as="nav" trigger="load" aria-label={site.ui.breadcrumbs}>
+          <ol className="t-caps flex flex-wrap items-center justify-center gap-2 text-[13px] text-ink-soft md:justify-start">
+            {[{ label: site.ui.home, href: "/" }, ...crumbs].map((c) => (
+              <Fragment key={c.href}>
+                <li>
+                  <Link href={c.href} className="hover-fill-host hit">
+                    {c.label}
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+              </Fragment>
+            ))}
+            <li aria-current="page" className="text-ink">
+              {title}
+            </li>
+          </ol>
+        </FadeReveal>
+        <Heading
+          as="h1"
+          text={title}
+          trigger="load"
+          delay={0.1}
+          className="t-h2 mt-5 max-w-[16ch] !text-[clamp(40px,7vw,104px)] !leading-[.95]"
+        />
+        {caption && (
+          <FadeReveal as="p" trigger="load" delay={0.5} className="t-caps mt-5 text-[14px] text-ink-soft md:text-[16px]">
+            {caption}
+          </FadeReveal>
+        )}
+      </div>
+    </section>
+  );
+}

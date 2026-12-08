@@ -1,0 +1,24 @@
+import Link from "next/link";
+import { Heading } from "@/components/ui/Heading";
+
+/** Разметка служебных текстовых страниц (политика, соглашение). */
+export function LegalPage({ title, sections, back }: { title: string; sections: { title: string; text: string }[]; back: string }) {
+  return (
+    <section id="top" className="section pt-[160px] md:pt-[180px] lg:pt-[200px]">
+      <div className="container-x">
+        <Heading text={title} as="h1" className="t-h2 max-w-[18ch]" animate={false} />
+        <div className="after-h2 flex max-w-[64ch] flex-col gap-8">
+          {sections.map((s) => (
+            <div key={s.title}>
+              <h2 className="t-h4">{s.title}</h2>
+              <p className="t-body mt-3 text-ink-soft [overflow-wrap:anywhere]">{s.text}</p>
+            </div>
+          ))}
+          <Link href="/" className="btn-link mt-6 self-start">
+            {back}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
