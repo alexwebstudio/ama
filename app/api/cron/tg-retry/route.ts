@@ -19,7 +19,7 @@ function authorized(req: Request): boolean {
 }
 
 /**
- * Раз в 10 минут (vercel.json): повторная отправка в Telegram того, что не ушло (tg_sent=false),
+ * Раз в сутки (vercel.json, 04:00 UTC = 09:00 Алматы; тариф Hobby разрешает только ежедневный cron): повторная отправка в Telegram того, что не ушло (tg_sent=false),
  * перевод просроченных заказов в expired, уборка старых счётчиков rate limit.
  */
 export async function GET(req: Request) {

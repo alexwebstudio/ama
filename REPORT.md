@@ -34,7 +34,7 @@
 
 **Безопасность.** zod на сервере (имя 2-60, телефон KZ → `+77XXXXXXXXX`, услуга из прайса, группа из списка, возраст 3-99 и в диапазоне группы). Rate limit по IP 5 заявок и 5 платежей за 10 минут (в `rate_limits`, IP хранится хэшем). Honeypot `company`: «успех», ничего не сохраняется. Логи - JSON с событием, `orderId` и результатом, без имён, телефонов, ключей и подписей. Ответы без стека. Только POST (status: GET и POST), остальное 405. Все роуты `runtime='nodejs'`. Секретов с `NEXT_PUBLIC_` нет, захардкоженных ключей нет.
 
-**Telegram.** Только с сервера. «🟡 Консультация» / «🤝 Сотрудничество», «⏳ Ожидает оплаты», «✅ Оплачено» (+ id платежа), «❌ Не оплачено» только при `TELEGRAM_NOTIFY_FAILED=true`. В mock-режиме сообщения о заказах помечены «🧪 ТЕСТ (mock)». Telegram недоступен → всё равно сохраняется, `tg_sent=false`, пользователь видит успех; `/api/cron/tg-retry` (заголовок `Authorization: Bearer CRON_SECRET`) досылает раз в 10 минут, заодно переводит просроченные заказы в `expired` и чистит старые счётчики.
+**Telegram.** Только с сервера. «🟡 Консультация» / «🤝 Сотрудничество», «⏳ Ожидает оплаты», «✅ Оплачено» (+ id платежа), «❌ Не оплачено» только при `TELEGRAM_NOTIFY_FAILED=true`. В mock-режиме сообщения о заказах помечены «🧪 ТЕСТ (mock)». Telegram недоступен → всё равно сохраняется, `tg_sent=false`, пользователь видит успех; `/api/cron/tg-retry` (заголовок `Authorization: Bearer CRON_SECRET`) досылает раз в сутки (Hobby; на Pro можно раз в 10 минут), заодно переводит просроченные заказы в `expired` и чистит старые счётчики.
 
 **Страница результата.** `pending`: «Ожидаем подтверждение оплаты», индикатор, опрос каждые 3 с до 2 минут, потом «Если вы оплатили, мы уже получили заявку и перезвоним». `paid`: «Оплата прошла» + кнопки соцсетей. `failed` / `expired`: «Оплата не прошла» + «Попробовать снова» (форма с теми же данными из `sessionStorage`). `noindex`, `/pay/` закрыт в robots.
 
@@ -75,7 +75,7 @@
 3. **Переменные** (Settings → Environment Variables, отдельно для Production и Preview): `PAYMENTS_MODE` (Preview: `mock`, Production: `mock` до договора с Kaspi, потом `live`), `MOCK_CALLBACK_SECRET` (длинная случайная строка), `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_NOTIFY_FAILED=false`, `SITE_URL=https://ama.kz`, `CRON_SECRET` (случайная строка). Для Preview лучше отдельная ветка базы Neon.
 4. **Telegram:** бот у @BotFather → `/newbot` → токен. Добавить бота в чат владельца, написать в чат сообщение, открыть `https://api.telegram.org/bot<ТОКЕН>/getUpdates` → `chat.id` (у групп с минусом).
 5. **Домен:** Settings → Domains → `ama.kz` и `www.ama.kz`, DNS по подсказке Vercel (A / CNAME).
-6. **Cron:** после деплоя Settings → Cron Jobs → `/api/cron/tg-retry` → Run. Ответ `{"ok":true}`. На тарифе Hobby Vercel запускает cron только раз в сутки; раз в 10 минут работает на Pro.
+6. **Cron:** в `vercel.json` раз в сутки (`0 4 * * *`, 09:00 Алматы): тариф Hobby не принимает cron чаще, деплой с `*/10` отклоняется. После деплоя Settings → Cron Jobs → `/api/cron/tg-retry` → Run, ответ `{"ok":true}`. На Pro можно вернуть `*/10 * * * *`.
 
 ### Замечания
 
