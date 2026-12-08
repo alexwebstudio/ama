@@ -31,14 +31,16 @@ function ProgramCard({ p }: { p: Program }) {
         className="absolute inset-0"
         style={{ background: "linear-gradient(180deg, transparent 30%, var(--photo-shade) 100%)" }}
       />
+      {/* мобайл: стрелка в правом верхнем углу - видно, что карточка открывается */}
+      <span aria-hidden="true" className="pcard-arrow">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 17 17 7M9 7h8v8" />
+        </svg>
+      </span>
       <span className="m-center absolute inset-x-0 bottom-0 flex flex-col p-6 text-on-photo">
         <span className="t-num pcard-num text-on-photo opacity-75">{p.num}</span>
         <span className="font-heading pcard-title mt-3 leading-[1.1] font-medium uppercase">{nbHyphen(p.title)}</span>
         <span className="t-caps pcard-cap mt-2 opacity-85">{p.caption}</span>
-        {/* мобайл: золотая стрелка под подписью - видно, что карточка открывается */}
-        <span aria-hidden="true" className="pcard-arrow">
-          →
-        </span>
       </span>
     </Link>
   );

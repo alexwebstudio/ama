@@ -481,13 +481,15 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
   .pcard-title { font-size: 20px; }
   .pcard-cap { font-size: 14px; }
 }
-/* стрелка на карточке программы (только мобайл): золотой круг под подписью */
+/* стрелка на карточке программы (только мобайл): тёмное стекло в правом верхнем углу */
 .pcard-arrow { display: none; }
 @media (max-width: 767px) {
   .pcard-arrow {
-    display: flex; align-items: center; justify-content: center; align-self: center;
-    margin-top: 16px; width: 52px; height: 52px; border-radius: 999px;
-    background: var(--accent); color: var(--on-accent);
-    font-size: 24px; line-height: 1;
+    position: absolute; top: 14px; right: 14px; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    width: 46px; height: 46px; border-radius: 999px;
+    background: rgba(18, 17, 16, .7); border: 1px solid rgba(237, 232, 223, .4);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    color: var(--ink); font-size: 20px; line-height: 1;
   }
 }
