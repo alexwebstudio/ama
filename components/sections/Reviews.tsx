@@ -31,10 +31,10 @@ function Card({ r, hidden }: { r: Review; hidden?: boolean }) {
         <Stars n={r.rating} />
         <span className="t-small text-ink-soft">{site.ui.reviewsSource}</span>
       </div>
-      <blockquote className="clamp-5 mt-4 text-[15px] leading-[1.6]">{r.text}</blockquote>
+      <blockquote className="t-body clamp-5 mt-4">{r.text}</blockquote>
       <figcaption className="mt-auto pt-4">
         <div aria-hidden="true" className="mb-4 h-px w-12 bg-line" />
-        <div className="t-caps text-[14px] leading-[1.1]">{r.name}</div>
+        <div className="t-label">{r.name}</div>
       </figcaption>
     </figure>
   );
@@ -45,10 +45,10 @@ function MobileCard({ r }: { r: Review }) {
   return (
     <figure className="flex flex-col items-center rounded-card bg-surface p-6 text-center">
       <Stars n={r.rating} />
-      <blockquote className="mt-4 text-[15px] leading-[1.65]">{r.text}</blockquote>
+      <blockquote className="t-body mt-4">{r.text}</blockquote>
       <figcaption className="mt-5">
         <div aria-hidden="true" className="mx-auto mb-4 h-px w-12 bg-line" />
-        <div className="t-caps text-[14px] leading-[1.1]">{r.name}</div>
+        <div className="t-label">{r.name}</div>
       </figcaption>
     </figure>
   );
@@ -107,7 +107,7 @@ export function Reviews() {
             </Button>
           </div>
         </div>
-        <BlurIn as="ul" childSelector="li" stagger={0.12} className="after-h2 flex flex-col gap-6 md:hidden">
+        <BlurIn as="ul" childSelector="li" stagger={0.12} className="after-h2 flex flex-col gap-5 md:hidden">
           {reviews.slice(0, 3).map((r, i) => (
             <li key={i}>
               <MobileCard r={r} />
@@ -132,7 +132,7 @@ export function Reviews() {
         onFocus={pause}
         onBlur={play}
       >
-        <div ref={trackRef} className="flex w-max gap-4 pr-4 will-change-transform">
+        <div ref={trackRef} className="flex w-max gap-4 pr-4 md:will-change-transform">
           {reviews.map((r, i) => (
             <Card key={i} r={r} />
           ))}

@@ -10,7 +10,7 @@ export type Stat = { value: string; label: string; text: string };
 export type TitledText = { title: string; text: string };
 
 export type ProgramId = "defile" | "photo-video" | "acting" | "style" | "confidence" | "management";
-export type TeacherId = "besmertnova" | "titova" | "kaznacheeva" | "tilaeva" | "demina" | "shum" | "gubashev";
+export type TeacherId = "besmertnova" | "titova" | "kaznacheeva" | "tilaeva" | "sapozhnikova" | "shum" | "gubashev";
 export type ServiceId = "consult" | "trial" | "month" | "quarter" | "partner";
 export type GroupId = "kids" | "teens" | "adults";
 export type ContactMethod = "whatsapp" | "telegram" | "call";
@@ -36,6 +36,9 @@ export type Program = {
   image: string;
   imageAlt: string;
   imagePosition: string;
+  /** фон за заголовком на странице программы (если нет - фото карточки) */
+  heroImage?: string;
+  heroImagePosition?: string;
   /** второе фото - в блоке «О программе» */
   aboutImage: string;
   aboutImageAlt: string;
@@ -84,6 +87,8 @@ export type Show = {
   place: string;
   /** три фото для композиции на главной */
   images: [string, string, string];
+  /** фон обложки страницы показа (без лиц) */
+  heroImage?: string;
   /** 4-8 фото для галереи показа на /achievements */
   gallery: string[];
 };
@@ -110,6 +115,8 @@ export type AgeCard = { groupId: GroupId; title: string; ages: string; items: st
 /** Версия фото: поднимайте при замене файлов с теми же именами - браузер и Next не покажут старый кэш. */
 const IMG_VERSION = "4";
 const img = (path: string) => `/images/${path}?v=${IMG_VERSION}`;
+/** Заглушка «Здесь будет фото»: всё, для чего нет фото от академии. Список нужных фото - docs/photos.md */
+const PH = img("placeholder.jpg");
 
 // цены - из content/prices.ts (тот же файл читает сервер), здесь только для показа
 
@@ -164,18 +171,19 @@ export const site = {
   ] satisfies NavItem[],
 
   hero: {
-    /** маленькая подпись бренд-шрифтом над H1 */
-    label: "American Modeling Academy",
     // неразрывный пробел: «в Дубае» не разрывается
     title: "От первого шага до подиума в Дубае",
-    text: "Наши ученики уже выходили на Dubai Fashion Factor и Türkiye Fashion Week. Следующим может быть ваш ребёнок.",
+    /** мобайл: одна строка */
+    text: "Ученики академии выходят на подиумы Dubai Fashion Factor и Türkiye Fashion Week.",
+    /** десктоп (как до итерации 5) */
+    textFull: "Наши ученики уже выходили на Dubai Fashion Factor и Türkiye Fashion Week. Следующим может быть ваш ребёнок.",
     primary: "Пробное занятие",
     secondary: "Как мы учим",
     /** строка доверия под H1 */
     facts: [
-      { value: "10+", label: "лет обучаем" },
-      { value: "4,9", label: "рейтинг 2ГИС" },
-      { value: "35 млн", label: "просмотров" },
+      { value: "10+", label: "лет", labelFull: "лет обучаем" },
+      { value: "4,9", label: "на 2ГИС", labelFull: "рейтинг 2ГИС" },
+      { value: "35 млн", label: "просмотров", labelFull: "просмотров" },
     ],
     // ч/б коллаж из лиц учеников, 960×1280, снизу уходит в чёрный
     image: img("hero-kids.jpg"),
@@ -193,7 +201,12 @@ export const site = {
       "Обучение идёт от простого к сложному: осанка, походка и уверенность в себе, затем позинг, работа с камерой и первые выходы на подиум. Каждый двигается в своём темпе, а преподаватели дают обратную связь на каждом занятии.",
       "Ученики участвуют в международных показах и съёмках для fashion-журналов, а мы помогаем им на каждом шаге.",
     ],
-    image: img("about.jpg"),
+    /** мобайл: 2 коротких абзаца (до 3 строк) вместо paragraphs */
+    short: [
+      "Учим детей, подростков и взрослых держаться уверенно на подиуме, перед камерой и в жизни.",
+      "Центр Алматы, ТД «ЦУМ», 6 этаж: залы с панорамными окнами и своя фотостудия.",
+    ],
+    image: img("ama/group-kids-studio.jpg"),
     imageAlt: "Зал академии: свет и пространство для съёмок",
     imagePosition: "50% 52%",
     stats: [
@@ -202,6 +215,17 @@ export const site = {
       { value: "35 млн", label: "Просмотров", text: "Охват наших соцсетей за сезон" },
       { value: "4", label: "Международных показа", text: "Дубай, Стамбул, Алматы, Бозжыра" },
     ] satisfies Stat[],
+  },
+
+  /** «Для кого»: 3 возрастные группы, кнопка открывает форму с выбранной группой */
+  forWhom: {
+    title: "Для кого",
+    cta: "Записать",
+    cards: [
+      { group: "kids", title: "Дети 5-12", lines: ["Осанка, походка и уверенность в игровой форме.", "Первые фотосессии и выходы на сцену."] },
+      { group: "teens", title: "Подростки 13-17", lines: ["Дефиле, позинг и работа с камерой.", "Портфолио и международные показы."] },
+      { group: "adults", title: "Взрослые 18+", lines: ["Подиум, фото и видео, стиль и самопрезентация.", "Уверенность для работы и жизни."] },
+    ] satisfies { group: GroupId; title: string; lines: [string, string] }[],
   },
 
   programsSection: { title: "Программы академии" },
@@ -234,11 +258,13 @@ export const site = {
         "Уверенный проход под музыку",
         "Готовность к кастингам и отборам на показы",
       ],
-      teacherIds: ["titova", "tilaeva", "demina"],
-      image: img("works/portrait-1.jpg"),
+      teacherIds: ["titova", "tilaeva", "sapozhnikova"],
+      image: PH,
       imageAlt: "Ученица в костюме позирует со стулом",
       imagePosition: "50% 35%",
-      aboutImage: img("halls/white.jpg"),
+      heroImage: img("ama/hall-windows-1.jpg"),
+      heroImagePosition: "50% 50%",
+      aboutImage: PH,
       aboutImageAlt: "Светлый зал для занятий дефиле",
     },
     {
@@ -270,10 +296,12 @@ export const site = {
         "Понимание, как работать с фотографом",
       ],
       teacherIds: ["shum"],
-      image: img("works/business-1.jpg"),
+      image: PH,
       imageAlt: "Съёмка на белом фоне в фотостудии",
       imagePosition: "50% 40%",
-      aboutImage: img("why/why-4.jpg"),
+      heroImage: img("ama/hall-studio-3.jpg"),
+      heroImagePosition: "50% 50%",
+      aboutImage: PH,
       aboutImageAlt: "Фотограф снимает модель в студии",
     },
     {
@@ -305,10 +333,12 @@ export const site = {
         "Выступления без зажима и страха",
       ],
       teacherIds: ["gubashev"],
-      image: img("works/love-1.jpg"),
+      image: PH,
       imageAlt: "Этюд в движении: двое в танце",
       imagePosition: "50% 30%",
-      aboutImage: img("works/love-2.jpg"),
+      heroImage: img("ama/hall-windows-2.jpg"),
+      heroImagePosition: "50% 50%",
+      aboutImage: PH,
       aboutImageAlt: "Сцена у панорамного окна",
     },
     {
@@ -340,10 +370,12 @@ export const site = {
         "Базовый макияж для камеры и сцены",
       ],
       teacherIds: ["kaznacheeva"],
-      image: img("works/business-3.jpg"),
+      image: PH,
       imageAlt: "Модель в чёрном образе на студийной съёмке",
       imagePosition: "50% 35%",
-      aboutImage: img("why/why-2.jpg"),
+      heroImage: img("ama/hall-studio-4.jpg"),
+      heroImagePosition: "50% 50%",
+      aboutImage: PH,
       aboutImageAlt: "Детали образа на съёмке",
     },
     {
@@ -375,10 +407,12 @@ export const site = {
         "Умение уверенно говорить о себе",
       ],
       teacherIds: ["besmertnova"],
-      image: img("works/portrait-3.jpg"),
+      image: PH,
       imageAlt: "Ученица в свободной позе на белом фоне",
       imagePosition: "50% 30%",
-      aboutImage: img("why/why-3.jpg"),
+      heroImage: img("ama/hall-windows-1.jpg"),
+      heroImagePosition: "50% 50%",
+      aboutImage: PH,
       aboutImageAlt: "Зал с панорамными окнами",
     },
     {
@@ -410,10 +444,12 @@ export const site = {
         "План развития личного бренда",
       ],
       teacherIds: ["besmertnova"],
-      image: img("works/business-2.jpg"),
+      image: PH,
       imageAlt: "Модель в образе на съёмке для бренда",
       imagePosition: "50% 45%",
-      aboutImage: img("why/why-6.jpg"),
+      heroImage: img("ama/hall-studio-1.jpg"),
+      heroImagePosition: "50% 50%",
+      aboutImage: PH,
       aboutImageAlt: "Съёмка для бренда в студии",
     },
   ] satisfies Program[],
@@ -422,16 +458,16 @@ export const site = {
   shows: [
     // TODO: фото с показов - от заказчика (пока кадры из прототипа)
     {
-      id: "dubai", num: "01", title: "Dubai Fashion Factor", place: "Дубай", images: shots("portrait"),       gallery: [img("works/portrait-1.jpg"), img("works/portrait-2.jpg"), img("works/portrait-3.jpg"), img("works/business-1.jpg"), img("works/business-3.jpg"), img("why/why-4.jpg"), img("works/love-2.jpg"), img("works/business-2.jpg")],
+      id: "dubai", num: "01", title: "Dubai Fashion Factor", place: "Дубай", heroImage: img("ama/show-runway-adult.jpg"), images: [img("ama/show-dff-kid.jpg"), img("ama/show-runway-kid-trench.jpg"), PH],       gallery: [img("ama/show-dff-kid.jpg"), img("ama/show-runway-kid-trench.jpg"), img("ama/vogue-fashion-factor.jpg")],
     },
     {
-      id: "turkiye", num: "02", title: "Türkiye Fashion Week", place: "Стамбул", images: shots("business"),       gallery: [img("works/business-1.jpg"), img("works/business-2.jpg"), img("works/business-3.jpg"), img("works/portrait-3.jpg")],
+      id: "turkiye", num: "02", title: "Türkiye Fashion Week", place: "Стамбул", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
     },
     {
-      id: "kfd", num: "03", title: "Kazakhstan Fashion Day", place: "Алматы", images: shots("love"),       gallery: [img("works/love-1.jpg"), img("works/love-2.jpg"), img("works/love-3.jpg"), img("works/portrait-2.jpg"), img("why/why-2.jpg"), img("works/family-2.jpg"), img("works/portrait-1.jpg"), img("why/why-7.jpg")],
+      id: "kfd", num: "03", title: "Kazakhstan Fashion Day", place: "Алматы", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH, PH, PH, PH, PH],
     },
     {
-      id: "bozjyra", num: "04", title: "Fashion Week Bozjyra", place: "Мангистау", images: shots("family"),       gallery: [img("works/family-1.jpg"), img("works/family-2.jpg"), img("works/family-3.jpg"), img("works/love-3.jpg")],
+      id: "bozjyra", num: "04", title: "Fashion Week Bozjyra", place: "Мангистау", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
     },
   ] satisfies Show[],
 
@@ -449,9 +485,9 @@ export const site = {
     ],
     text: "Айнур строит обучение так, как устроена настоящая fashion-индустрия: подиум, камера, работа с брендами. Ей важно, чтобы ученик не только красиво двигался, но и чувствовал внутреннюю опору. Многие ученики академии выходят на международные показы, которые она продюсирует.",
     motto: "Личность, стоящая за успехом",
-    image: img("works/portrait-1.jpg"),
+    image: img("ama/founder-ainur.jpg"),
     imageAlt: "Айнур Бессмертнова, основатель академии",
-    imagePosition: "50% 25%",
+    imagePosition: "50% 22%",
   },
   teachers: [
     {
@@ -459,48 +495,48 @@ export const site = {
       name: "Титова Ольга",
       role: "Преподаватель дефиле",
       facts: ["Топ-модель Казахстана, опыт 20 лет", "Mrs. Eurasia 2026 (Афины, Греция)", "Международная модель, постановщик fashion-показов"],
-      image: img("works/portrait-2.jpg"),
-      imagePosition: "50% 25%",
+      image: img("ama/team-titova.jpg"),
+      imagePosition: "50% 20%",
     },
     {
       id: "kaznacheeva",
       name: "Казначеева Назугум",
       role: "Fashion makeup artist",
       facts: ["Главный визажист Visa Fashion Week Алматы", "Более 10 лет опыта"],
-      image: img("works/business-3.jpg"),
-      imagePosition: "50% 30%",
+      image: img("ama/team-kaznacheeva.jpg"),
+      imagePosition: "50% 25%",
     },
     {
       id: "tilaeva",
       name: "Тилаева Дильназ",
       role: "Преподаватель дефиле и этикета",
       facts: ["Miss Eurasia 2023, Miss Kazakhstan 2022", "Топ-модель, опыт 9 лет"],
-      image: img("works/business-1.jpg"),
-      imagePosition: "50% 35%",
+      image: img("ama/team-tilaeva.jpg"),
+      imagePosition: "50% 18%",
     },
     {
-      id: "demina",
-      name: "Дёмина Ангелина",
+      id: "sapozhnikova",
+      name: "Сапожникова Ангелина",
       role: "Преподаватель дефиле",
       facts: ["Ведущая модель Алматы", "Сотрудничество с Dior, Louis Vuitton, MRZ", "Международный опыт работы"],
-      image: img("works/portrait-3.jpg"),
-      imagePosition: "50% 25%",
+      image: PH,
+      imagePosition: "50% 30%",
     },
     {
       id: "shum",
       name: "Шум Тамара",
       role: "Преподаватель фотопозирования",
       facts: ["Профессиональный фотограф, 6 лет опыта", "Обучение моделей"],
-      image: img("why/why-4.jpg"),
-      imagePosition: "50% 40%",
+      image: PH,
+      imagePosition: "50% 30%",
     },
     {
       id: "gubashev",
       name: "Еркен Губашев",
       role: "Преподаватель актёрского мастерства",
       facts: ["Более 40 работ в кино и сериалах", "Актёр театра «Артишок», сценарист и продюсер"],
-      image: img("works/business-2.jpg"),
-      imagePosition: "50% 40%",
+      image: PH,
+      imagePosition: "50% 30%",
     },
   ] satisfies Teacher[],
 
@@ -510,31 +546,31 @@ export const site = {
       {
         title: "Премиальный имидж",
         text: "Академия в ТД «ЦУМ» в центре Алматы, свои залы и фотостудия. Ученики учатся в среде, где всё устроено как в настоящей fashion-индустрии.",
-        image: img("why/why-1.jpg"),
+        image: PH,
         alt: "Студийный свет в зале академии",
       },
       {
         title: "Международное признание",
         text: "Ученики выходят на подиумы Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day и попадают в fashion-журналы.",
-        image: img("works/portrait-2.jpg"),
+        image: PH,
         alt: "Ученица академии на съёмке",
       },
       {
         title: "Опытная команда",
         text: "Топ-модели, призёры Miss Kazakhstan и Miss Eurasia, главный визажист Visa Fashion Week, актёр кино и театра.",
-        image: img("why/why-4.jpg"),
+        image: PH,
         alt: "Фотограф и модель на съёмке",
       },
       {
         title: "Многоуровневое обучение",
         text: "Группы для детей, подростков и взрослых. Программа растёт вместе с учеником: от осанки и походки до работы с брендами.",
-        image: img("why/why-3.jpg"),
+        image: PH,
         alt: "Зал с панорамными окнами",
       },
       {
         title: "PR и медиа-поддержка",
         text: "Более 35 млн просмотров в соцсетях академии. Помогаем ученикам с портфолио, съёмками и продвижением.",
-        image: img("why/why-7.jpg"),
+        image: PH,
         alt: "Кадр со съёмки академии",
       },
     ] satisfies Reason[],
@@ -593,7 +629,7 @@ export const site = {
       price: 0,
       badge: "Бесплатно",
       paid: false,
-      image: img("about.jpg"),
+      image: PH,
       imagePosition: "50% 52%",
     },
     {
@@ -602,7 +638,7 @@ export const site = {
       subtitle: "Одно занятие в группе",
       price: TRIAL_PRICE,
       paid: true,
-      image: img("works/portrait-2.jpg"),
+      image: PH,
       imagePosition: "50% 30%",
     },
     {
@@ -611,7 +647,7 @@ export const site = {
       subtitle: "Абонемент",
       price: MONTH_PRICE,
       paid: true,
-      image: img("works/business-1.jpg"),
+      image: PH,
       imagePosition: "50% 35%",
     },
     {
@@ -623,7 +659,7 @@ export const site = {
       discount: QUARTER_DISCOUNT,
       badge: `Выгодно −${QUARTER_DISCOUNT}%`,
       paid: true,
-      image: img("works/portrait-1.jpg"),
+      image: PH,
       imagePosition: "50% 30%",
     },
     {
@@ -632,7 +668,7 @@ export const site = {
       subtitle: "Показы, съёмки и совместные проекты",
       price: 0,
       paid: false,
-      image: img("works/business-2.jpg"),
+      image: PH,
       imagePosition: "50% 45%",
     },
   ] satisfies Service[],
@@ -750,45 +786,45 @@ export const site = {
       seoTitle: "Об академии | American Modeling Academy, Алматы",
       seoDescription:
         "American Modeling Academy: более 10 лет в fashion-образовании, основатель Айнур Бессмертнова. Подход к обучению, группы для детей, подростков и взрослых.",
-      image: img("halls/loft.jpg"),
-      imageAlt: "Просторный зал с панорамными окнами",
-      imagePosition: "50% 55%",
+      image: img("ama/hall-studio-4.jpg"),
+      imageAlt: "Фотостудия академии со светом",
+      imagePosition: "50% 50%",
     },
     programs: {
       title: "Программы обучения",
       seoTitle: "Программы обучения | American Modeling Academy",
       seoDescription:
         "Дефиле и позинг, фото и видео, актёрское мастерство, fashion-дизайн и стиль, психология уверенности, fashion-менеджмент. Стоимость и запись на пробное.",
-      image: img("works/business-1.jpg"),
-      imageAlt: "Студийная съёмка модели",
-      imagePosition: "50% 35%",
+      image: img("ama/hall-studio-1.jpg"),
+      imageAlt: "Фотостудия академии",
+      imagePosition: "50% 50%",
     },
     teachers: {
       title: "Команда профессионалов",
       seoTitle: "Преподаватели | American Modeling Academy",
       seoDescription:
         "Преподаватели академии: топ-модели, фотографы, визажисты и актёры с опытом международных показов и съёмок.",
-      image: img("works/portrait-3.jpg"),
-      imageAlt: "Модель на белом фоне",
-      imagePosition: "50% 30%",
+      image: img("ama/hall-windows-2.jpg"),
+      imageAlt: "Зал академии с панорамными окнами",
+      imagePosition: "50% 50%",
     },
     achievements: {
       title: "Достижения и показы",
       seoTitle: "Достижения и показы | American Modeling Academy",
       seoDescription:
         "Ученики академии на Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day и Fashion Week Bozjyra. Публикации и фотогалерея.",
-      image: img("works/business-3.jpg"),
-      imageAlt: "Модель академии на съёмке",
-      imagePosition: "50% 30%",
+      image: img("ama/hall-studio-3.jpg"),
+      imageAlt: "Студия академии со светом",
+      imagePosition: "50% 50%",
     },
     contacts: {
       title: "Контакты",
       seoTitle: "Контакты | American Modeling Academy, ТД «ЦУМ», Алматы",
       seoDescription:
         "Адрес: Алматы, ТД «ЦУМ», пр. Абылай хана, 62, 6 этаж. Телефоны, Instagram, карта и форма обратной связи.",
-      image: img("booking-empty.jpg"),
-      imageAlt: "Светлый зал академии с окнами",
-      imagePosition: "50% 50%",
+      image: img("ama/hall-windows-1.jpg"),
+      imageAlt: "Зал академии с панорамными окнами",
+      imagePosition: "50% 55%",
     },
   },
 
@@ -799,8 +835,8 @@ export const site = {
       "Основатель академии Айнур Бессмертнова: дизайнер и креативный директор бренда IQ Collection by Besmertnova, продюсер международных fashion-показов.",
       "Наши ученики выходят на подиумы Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day и попадают в fashion-журналы.",
     ],
-    historyImage: img("about.jpg"),
-    historyImageAlt: "Зал академии с профессиональным светом",
+    historyImage: img("ama/hall-studio-2.jpg"),
+    historyImageAlt: "Фотостудия академии: свет и циклорама",
     stepsTitle: "Подход к обучению",
     steps: [
       { num: "01", title: "Диагностика", text: "Знакомимся, определяем уровень и цели." },
@@ -834,26 +870,26 @@ export const site = {
       {
         title: "В самом сердце Алматы",
         text: "ТД «ЦУМ», Арбат.",
-        image: img("halls/loft.jpg"),
+        image: img("ama/hall-windows-2.jpg"),
         alt: "Зал академии с видом на город",
         imagePosition: "50% 50%",
       },
       {
         title: "Профессионально оборудованное пространство",
         text: "Просторные залы для занятий и съёмок.",
-        image: img("why/why-1.jpg"),
+        image: img("ama/hall-studio-1.jpg"),
         alt: "Студийный свет и софтбоксы",
       },
       {
         title: "Панорамные окна",
         text: "Естественный свет весь день.",
-        image: img("why/why-3.jpg"),
+        image: img("ama/hall-windows-1.jpg"),
         alt: "Зал с панорамными окнами",
       },
       {
         title: "Всё для развития моделей",
         text: "Обучение, практика и съёмки в одном месте.",
-        image: img("why/why-4.jpg"),
+        image: img("ama/hall-studio-3.jpg"),
         alt: "Фотограф снимает модель в студии",
       },
     ] satisfies PhotoCard[],
@@ -912,33 +948,33 @@ export const site = {
     showsTitle: "Показы",
     publicationsTitle: "Публикации",
     publications: [
-      { title: "Vogue Brasil × Fashion Factor", caption: "Обложка, октябрь 2024", image: img("works/business-1.jpg") },
+      { title: "Vogue Brasil × Fashion Factor", caption: "Обложка, октябрь 2024", image: img("ama/vogue-fashion-factor.jpg") },
       // TODO: две публикации - названия и фото от заказчика
-      { title: "Fashion-журнал", caption: "Публикация уточняется", image: img("works/portrait-2.jpg") },
-      { title: "Fashion-журнал", caption: "Публикация уточняется", image: img("works/business-3.jpg") },
+      { title: "Fashion-журнал", caption: "Публикация уточняется", image: PH },
+      { title: "Fashion-журнал", caption: "Публикация уточняется", image: PH },
     ] satisfies Publication[],
     reachTitle: "Охваты",
     // TODO: скриншоты статистики Instagram/TikTok - от заказчика (пока кадры из прототипа)
     reach: [
-      { value: "35,2 млн", label: "просмотров", image: img("why/why-5.jpg"), alt: "Статистика просмотров" },
-      { value: "10,8 млн", label: "охваченных аккаунтов", image: img("why/why-6.jpg"), alt: "Статистика охвата" },
-      { value: "473 тыс.", label: "взаимодействий · 254 тыс. лайков", image: img("why/why-8.jpg"), alt: "Статистика взаимодействий" },
+      { value: "35,2 млн", label: "просмотров", image: img("ama/reach-videos.jpg"), alt: "Статистика просмотров" },
+      { value: "10,8 млн", label: "охваченных аккаунтов", image: img("ama/reach-views.jpg"), alt: "Статистика охвата" },
+      { value: "473 тыс.", label: "взаимодействий · 254 тыс. лайков", image: img("ama/reach-interactions.jpg"), alt: "Статистика взаимодействий" },
     ] satisfies ReachCard[],
     reachNote: "Данные Instagram и TikTok академии за сезон",
     galleryTitle: "Фотогалерея",
     gallery: [
-      { src: img("works/portrait-1.jpg"), alt: "Ученица позирует в костюме" },
-      { src: img("works/business-1.jpg"), alt: "Студийная съёмка на белом фоне" },
-      { src: img("works/love-1.jpg"), alt: "Этюд в движении" },
-      { src: img("works/portrait-2.jpg"), alt: "Портрет в движении" },
-      { src: img("works/business-3.jpg"), alt: "Модель в чёрном образе" },
-      { src: img("why/why-4.jpg"), alt: "Фотограф и модель на съёмке" },
-      { src: img("works/portrait-3.jpg"), alt: "Пластика и поза" },
-      { src: img("works/love-2.jpg"), alt: "Съёмка у панорамного окна" },
-      { src: img("works/business-2.jpg"), alt: "Образ для fashion-съёмки" },
-      { src: img("works/love-3.jpg"), alt: "Детали кадра" },
-      { src: img("why/why-7.jpg"), alt: "Силуэт в галерее света" },
-      { src: img("works/family-1.jpg"), alt: "Ученики и родители на съёмке" },
+      { src: PH, alt: "Здесь будет фото" },
+      { src: PH, alt: "Здесь будет фото" },
+      { src: img("ama/show-paris-runway.jpg"), alt: "Выход модели академии на показе в Париже" },
+      { src: PH, alt: "Здесь будет фото" },
+      { src: PH, alt: "Здесь будет фото" },
+      { src: PH, alt: "Здесь будет фото" },
+      { src: PH, alt: "Здесь будет фото" },
+      { src: PH, alt: "Здесь будет фото" },
+      { src: PH, alt: "Здесь будет фото" },
+      { src: PH, alt: "Здесь будет фото" },
+      { src: PH, alt: "Здесь будет фото" },
+      { src: PH, alt: "Здесь будет фото" },
     ] satisfies GalleryItem[],
   },
 
@@ -1162,18 +1198,15 @@ export const site = {
     title: "American Modeling Academy, модельная академия в Алматы",
     description:
       "Обучение моделей с 5 лет: дефиле, позинг, фото и видео, актёрское мастерство. Пробное занятие онлайн. ТД ЦУМ, Алматы.",
-    ogImage: img("og.jpg"),
+    ogImage: "/brand/og.jpg",
     locale: "ru_RU",
     themeColor: "#121110",
     priceRange: `${formatNum(TRIAL_PRICE)}-${formatNum(QUARTER_FULL)} ₸`,
   },
 
-  bookingEmptyImage: img("booking-empty.jpg"),
+  bookingEmptyImage: PH,
 };
 
-function shots(key: "portrait" | "family" | "love" | "business"): [string, string, string] {
-  return [1, 2, 3].map((i) => img(`works/${key}-${i}.jpg`)) as [string, string, string];
-}
 
 function formatNum(n: number): string {
   return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");

@@ -26,7 +26,7 @@ export function StatsRow({ stats, className = "" }: { stats: Stat[]; className?:
           ].join(" ")}
         >
           <div className="t-stat">{s.value}</div>
-          <div className="t-caps mt-4 text-[15px]">{s.label}</div>
+          <div className="t-label mt-4">{s.label}</div>
           {s.text && <p className="t-small mt-4 max-w-[28ch] text-ink-soft md:mt-5">{s.text}</p>}
         </li>
       ))}

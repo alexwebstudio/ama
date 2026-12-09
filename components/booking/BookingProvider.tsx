@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { useLenis } from "@/components/motion/SmoothScroll";
+import { setScrollLock, useLenis } from "@/components/motion/SmoothScroll";
 import type { GroupId, ServiceId } from "@/content/site";
 import type { BookingState } from "./types";
 
@@ -43,9 +43,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
 
   const isOpen = state.kind !== "none";
   useEffect(() => {
-    if (!lenis) return;
-    if (isOpen) lenis.stop();
-    else lenis.start();
+    setScrollLock(lenis, isOpen);
   }, [isOpen, lenis]);
 
   const value = useMemo(() => ({ open, close, isOpen }), [open, close, isOpen]);

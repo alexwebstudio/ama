@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: site.notFound.seoTitle, robots: { ind
 export default function NotFound() {
   const t = site.notFound;
   return (
-    <StatusScreen big={t.code} title={t.title}>
+    <StatusScreen logo big={t.code} title={t.title}>
       <Button href="/" variant="outline" arrow={false}>
         {t.home}
       </Button>

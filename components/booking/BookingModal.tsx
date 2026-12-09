@@ -114,10 +114,10 @@ export function BookingModal({
         {/* одна колонка: на мобайле - полноэкранный лист, с 768px - панель по центру, высота по содержимому */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col px-5 pt-5 pb-4 md:px-10 md:pt-8 md:pb-8">
           <div className="mb-4 flex items-center justify-between">
-            <h2 id={`${IDP}-title`} className="t-caps text-[12px] text-ink-soft">
+            <h2 id={`${IDP}-title`} className="t-label text-ink-soft">
               {b.title}
             </h2>
-            <button ref={closeRef} type="button" onClick={requestClose} className="t-caps -my-2 py-2 text-[12px]">
+            <button ref={closeRef} type="button" onClick={requestClose} className="t-label -my-2 py-2">
               {b.close}
             </button>
           </div>

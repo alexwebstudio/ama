@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 
@@ -11,18 +12,20 @@ import { site } from "@/content/site";
  * работает без ключа. Кнопка ведёт в 2ГИС (site.contacts.gis2Url).
  * Когда у клиента будет ключ 2ГИС MapGL - заменить iframe на MapGL.
  *
- * Обёртка с data-lenis-prevent; на тач-экранах карта «спит» до первого тапа,
- * чтобы не перехватывать свайп страницы.
+ * Мобайл и тач-экраны: вместо iframe - статичная картинка (public/images/map-static.jpg)
+ * и кнопка «Открыть в 2ГИС»: iframe карты тяжёлый и мешает скроллу на iPhone.
  */
 export function MapEmbed({ className = "" }: { className?: string }) {
   const c = site.contacts;
   const wrapRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const [locked, setLocked] = useState(true);
+  // по умолчанию - статичная картинка; iframe только на десктопе с мышью
+  const [interactive, setInteractive] = useState(false);
 
   useEffect(() => {
     const el = wrapRef.current;
-    if (!el) return;
+    if (!el || window.matchMedia("(max-width: 767px), (pointer: coarse)").matches) return;
+    setInteractive(true);
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -41,24 +44,19 @@ export function MapEmbed({ className = "" }: { className?: string }) {
 
   return (
     <div ref={wrapRef} data-lenis-prevent="" className={`relative overflow-hidden rounded-card border border-line bg-surface ${className}`}>
-      {visible && <iframe title={site.ui.mapTitle} src={src} loading="lazy" className="absolute inset-0 h-full w-full border-0" />}
-
-      {/* тач / узкий экран: карта не перехватывает свайп, пока по ней не тапнули */}
-      {locked && (
-        <button
-          type="button"
-          onClick={() => setLocked(false)}
-          className="absolute inset-0 z-10 flex items-center justify-center [@media(hover:hover)_and_(min-width:1024px)]:hidden"
-        >
-          <span className="glass t-small rounded-full px-4 py-2 text-ink">{site.ui.mapHint}</span>
-        </button>
+      {interactive ? (
+        visible && <iframe title={site.ui.mapTitle} src={src} loading="lazy" className="absolute inset-0 h-full w-full border-0" />
+      ) : (
+        <a href={c.gis2Url} target="_blank" rel="noopener" aria-label={site.ui.openIn2gis} className="absolute inset-0 block">
+          <Image src="/images/map-static.jpg" alt={site.ui.mapTitle} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+        </a>
       )}
 
       <a
         href={c.gis2Url}
         target="_blank"
         rel="noopener"
-        className="glass btn-link absolute top-3 left-3 z-20 rounded-full border-b-0 px-4 py-2.5 text-ink"
+        className="btn btn--primary absolute bottom-4 left-1/2 z-20 -translate-x-1/2 md:top-3 md:bottom-auto md:left-3 md:translate-x-0"
       >
         {site.ui.openIn2gis} →
       </a>

@@ -21,12 +21,12 @@ function FaqRow({ q, a, i }: { q: string; a: string; i: number }) {
           aria-controls={`${id}-panel`}
           id={`${id}-btn`}
           onClick={() => setOpen((v) => !v)}
-          className="flex min-h-[84px] w-full items-center justify-between gap-6 py-4 text-left"
+          className="flex min-h-[72px] w-full items-center justify-between gap-4 py-4 text-left md:min-h-[84px] md:gap-6"
         >
-          <span className="font-heading text-[16px] leading-[1.15] md:text-[18px]">{q}</span>
+          <span className="t-h3">{q}</span>
           <span
             aria-hidden="true"
-            className="shrink-0 font-sans text-[22px] leading-none"
+            className="t-h3 shrink-0 leading-none"
             style={{ transform: `rotate(${open ? 45 : 0}deg)`, transition: "transform .8s cubic-bezier(.45,0,.55,1)" }}
           >
             +
@@ -42,7 +42,7 @@ function FaqRow({ q, a, i }: { q: string; a: string; i: number }) {
         style={{ height: 0 }}
         inert={!open}
       >
-        <p ref={innerRef} className="t-body max-w-[60ch] pr-10 pb-7 text-ink-soft md:pr-16" style={{ opacity: 0 }}>
+        <p ref={innerRef} className="t-body max-w-[60ch] pr-8 pb-6 text-ink-soft md:pr-16 md:pb-7" style={{ opacity: 0 }}>
           {a}
         </p>
       </div>
@@ -50,7 +50,7 @@ function FaqRow({ q, a, i }: { q: string; a: string; i: number }) {
   );
 }
 
-/** FAQ: заголовок по центру; десктоп - аккордеон до 880px, мобайл - все вопросы и ответы раскрыты. */
+/** FAQ: аккордеон на всех экранах - по нажатию на вопрос раскрывается ответ. */
 export function Faq() {
   const { faqSection, faq } = site;
   return (
@@ -60,16 +60,7 @@ export function Faq() {
           <div className="col-span-4 md:col-span-8 lg:sticky lg:top-[120px] lg:col-start-1 lg:col-end-5">
             <Heading text={faqSection.title} className="t-h2" />
           </div>
-          {/* мобайл: без аккордеона - все ответы видны сразу */}
-          <dl className="col-span-4 flex flex-col gap-10 text-center md:hidden">
-            {faq.map((item) => (
-              <div key={item.q}>
-                <dt className="font-heading text-[18px] leading-[1.2] uppercase">{item.q}</dt>
-                <dd className="t-body mt-3 text-ink-soft">{item.a}</dd>
-              </div>
-            ))}
-          </dl>
-          <ul className="col-span-4 hidden border-t border-line [overflow-anchor:none] md:col-span-8 md:block lg:col-start-6 lg:col-end-13">
+          <ul className="col-span-4 border-t border-line [overflow-anchor:none] md:col-span-8 lg:col-start-6 lg:col-end-13">
             {faq.map((item, i) => (
               <FaqRow key={item.q} q={item.q} a={item.a} i={i} />
             ))}

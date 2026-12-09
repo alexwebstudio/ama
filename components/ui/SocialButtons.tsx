@@ -33,7 +33,7 @@ function MailIcon() {
  * Instagram / WhatsApp / Почта пилюлями. Три в ряд по центру, а когда в контейнер не влезают
  * (уже 500px) - одной колонкой во всю ширину. Ссылки берутся из site.contacts.
  */
-export function SocialButtons({ className = "", compact = false }: { className?: string; compact?: boolean }) {
+export function SocialButtons({ className = "", compact = false, align = "center" }: { className?: string; compact?: boolean; align?: "center" | "start" }) {
   const c = site.contacts;
   const t = site.social;
   const items = [
@@ -57,7 +57,7 @@ export function SocialButtons({ className = "", compact = false }: { className?:
   }
   return (
     <div className={`@container w-full ${className}`}>
-      <ul aria-label={t.label} className="grid grid-cols-1 gap-3 @min-[500px]:flex @min-[500px]:justify-center">
+      <ul aria-label={t.label} className={`grid grid-cols-1 gap-3 @min-[500px]:flex ${align === "start" ? "@min-[500px]:justify-start" : "@min-[500px]:justify-center"}`}>
         {items.map((it) => (
           <li key={it.label}>
             <a

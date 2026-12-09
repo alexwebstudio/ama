@@ -34,7 +34,7 @@ function CardBody({ id }: { id: ContactCard["id"] }) {
     case "sales":
       return (
         <>
-          <ExtLink href={sales.href} className="font-num text-[20px] whitespace-nowrap">
+          <ExtLink href={sales.href} className="font-num t-lead whitespace-nowrap">
             {sales.value}
           </ExtLink>
           <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
@@ -51,7 +51,7 @@ function CardBody({ id }: { id: ContactCard["id"] }) {
       return (
         <>
           <span className="t-body">{c.directorName}</span>
-          <ExtLink href={director.href} className="font-num mt-1 text-[20px] whitespace-nowrap">
+          <ExtLink href={director.href} className="font-num t-lead mt-1 whitespace-nowrap">
             {director.value}
           </ExtLink>
         </>
@@ -84,12 +84,12 @@ export function Contacts({ showTitle = true }: { showTitle?: boolean }) {
       <div className="container-x">
         {showTitle && <Heading text={c.title} className="t-h2" />}
         <div className={`grid-x items-stretch gap-y-6 ${showTitle ? "after-h2" : ""}`}>
-          <BlurIn as="ul" childSelector="li" className="col-span-4 flex flex-col gap-6 md:col-span-8 md:gap-3 lg:col-start-1 lg:col-end-6">
+          <BlurIn as="ul" childSelector="li" className="col-span-4 flex flex-col gap-5 md:col-span-8 md:gap-3 lg:col-start-1 lg:col-end-6">
             {c.cards.map((card) => (
               <li key={card.id} className="m-center flex flex-col items-center gap-4 rounded-card bg-surface p-6 md:flex-row md:items-start">
                 <ContactIcon id={card.id} className="mt-0.5 shrink-0 text-accent" />
                 <div className="m-center flex min-w-0 flex-col">
-                  <span className="t-caps mb-2 text-[12px] text-ink-soft">{card.label}</span>
+                  <span className="t-label mb-2 text-ink-soft">{card.label}</span>
                   <CardBody id={card.id} />
                 </div>
               </li>

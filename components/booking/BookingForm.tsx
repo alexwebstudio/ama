@@ -38,7 +38,7 @@ function Chip({ selected, onClick, children, className = "" }: { selected: boole
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`font-heading flex h-[52px] min-w-0 items-center justify-center rounded-chip border px-3 text-center text-[12px] leading-[1.15] tracking-[.04em] uppercase transition-colors duration-300 md:text-[13px] ${
+      className={`font-heading flex h-[52px] min-w-0 items-center justify-center rounded-chip border px-3 text-center t-label leading-[1.15] transition-colors duration-300 ${
         selected ? "border-accent bg-accent-soft text-ink" : "border-line text-ink-soft hover:border-ink-soft hover:text-ink"
       } ${className}`}
     >
@@ -49,7 +49,7 @@ function Chip({ selected, onClick, children, className = "" }: { selected: boole
 
 function GroupLabel({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <div id={id} className="t-caps mb-3 text-[12px] text-ink-soft">
+    <div id={id} className="t-label mb-3 text-ink-soft">
       {children}
     </div>
   );
@@ -58,7 +58,7 @@ function GroupLabel({ id, children }: { id: string; children: ReactNode }) {
 function FieldErr({ id, text }: { id: string; text?: string }) {
   if (!text) return null;
   return (
-    <p id={id} className="mt-2 font-sans text-[13px] leading-[1.4] text-accent">
+    <p id={id} className="t-small mt-2 text-accent">
       {text}
     </p>
   );
@@ -237,10 +237,10 @@ export function BookingForm({
   if (done) {
     return (
       <div role="status" className="mx-auto flex w-full max-w-[520px] flex-col items-center py-10 text-center">
-        <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full border border-accent text-[22px] text-accent">
+        <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full border border-accent t-h3 text-accent">
           ✓
         </span>
-        <h3 id={variant === "modal" ? undefined : `${idp}-done`} className="font-heading mt-6 text-[28px] leading-[1.05] font-medium uppercase md:text-[34px]">
+        <h3 id={variant === "modal" ? undefined : `${idp}-done`} className="t-h2 mt-6">
           {b.done.title}
         </h3>
         <p className="t-body mt-3 text-ink-soft">{b.done.text}</p>
@@ -340,7 +340,7 @@ export function BookingForm({
             <button
               type="button"
               onClick={() => update({ group: fit.suggest })}
-              className="font-heading hit mt-2 text-[13px] tracking-[.06em] text-ink uppercase underline underline-offset-4 hover:text-accent"
+              className="t-label hit mt-2 text-ink underline underline-offset-4 hover:text-accent"
             >
               {f.ageChoose}
             </button>
@@ -393,14 +393,14 @@ export function BookingForm({
       </div>
 
       {sendError && (
-        <p role="alert" className="mt-6 font-sans text-[13px] leading-[1.4] text-accent">
+        <p role="alert" className="t-small mt-6 text-accent">
           {sendError === "rate" ? f.rateLimited : f.sendError}
         </p>
       )}
       <Button type="submit" arrow={paid ? "↗" : "→"} className="mt-8 w-full" ariaBusy={!!sending}>
         {label}
       </Button>
-      <p className="mt-4 text-center font-sans text-[12px] leading-[1.5] text-ink-soft">
+      <p className="t-small mt-4 text-center text-ink-soft">
         {f.agreePrefix}
         <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">
           {f.agreeLink}

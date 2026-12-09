@@ -22,12 +22,18 @@ export function About() {
             childSelector="p"
             className="m-center col-span-4 flex flex-col gap-[18px] pt-2 md:col-span-6 md:max-w-[46ch] lg:order-1 lg:col-start-1 lg:col-end-7 lg:max-w-[600px] lg:pt-0"
           >
-            {about.paragraphs.map((p) => (
-              <p key={p} className="t-body about-text">
+            {/* мобайл - 2 коротких абзаца, с 768px - полный текст */}
+            {about.short.map((p) => (
+              <p key={p} className="t-body about-text md:hidden">
                 {p}
               </p>
             ))}
-            <Button variant="link" href="/about" className="mt-4 self-center md:self-start">
+            {about.paragraphs.map((p) => (
+              <p key={p} className="t-body about-text hidden md:block">
+                {p}
+              </p>
+            ))}
+            <Button variant="link" href="/about" className="mt-2 self-center md:mt-4 md:self-start">
               {site.ui.aboutMore}
             </Button>
           </FadeReveal>

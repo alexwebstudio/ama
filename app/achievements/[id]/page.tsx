@@ -43,9 +43,9 @@ export default async function ShowPage({ params }: Props) {
         title={show.title}
         caption={show.place}
         crumbs={[{ label: site.pages.achievements.title, href: "/achievements" }]}
-        image={show.images[1]}
+        image={show.heroImage ?? site.pages.achievements.image}
         imageAlt={show.title}
-        imagePosition="50% 30%"
+        imagePosition={show.heroImage ? "50% 25%" : site.pages.achievements.imagePosition}
       />
 
       <section className="section">
@@ -54,7 +54,7 @@ export default async function ShowPage({ params }: Props) {
           <div aria-hidden="true" className="rule-gold mx-auto mt-6 w-[120px] md:mx-0" />
           <BlurIn as="ul" childSelector="li" className="after-h2 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
             {show.gallery.map((src, i) => (
-              <li key={src} className="relative aspect-[4/5] overflow-hidden rounded-card bg-surface">
+              <li key={`${i}-${src}`} className="relative aspect-[4/5] overflow-hidden rounded-card bg-surface">
                 <Image
                   src={src}
                   alt={`${show.title}, ${site.ui.photoOf(i + 1, show.gallery.length)}`}

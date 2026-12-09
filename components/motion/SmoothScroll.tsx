@@ -3,7 +3,7 @@
 import Lenis from "lenis";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, prefersReducedMotion, isLite } from "@/lib/gsap";
 
 const LenisContext = createContext<Lenis | null>(null);
 
@@ -12,6 +12,16 @@ export function useLenis() {
 }
 
 export const ANCHOR_OFFSET = -80;
+
+/** Блокировка прокрутки под попапом/меню: Lenis (десктоп) или overflow у <html> (телефон без Lenis). */
+export function setScrollLock(lenis: Lenis | null, locked: boolean) {
+  if (lenis) {
+    if (locked) lenis.stop();
+    else lenis.start();
+    return;
+  }
+  document.documentElement.style.overflow = locked ? "hidden" : "";
+}
 
 /** Прокрутка к якорю/элементу/позиции через Lenis (или нативно, если Lenis ещё нет). */
 export function scrollToTarget(lenis: Lenis | null, target: string | number | HTMLElement) {
@@ -24,17 +34,54 @@ export function scrollToTarget(lenis: Lenis | null, target: string | number | HT
     });
     return;
   }
-  if (typeof target === "number") window.scrollTo({ top: target });
+  // без Lenis (телефон): нативная плавная прокрутка
+  const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
+  if (typeof target === "number") window.scrollTo({ top: target, behavior });
   else {
     const el = typeof target === "string" ? document.querySelector(target) : target;
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ANCHOR_OFFSET });
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ANCHOR_OFFSET, behavior });
   }
+}
+
+/** Телефон / тач: без Lenis (нативный скролл iOS), якоря - нативной плавной прокруткой с отступом под шапку. */
+function useNativeAnchors(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0) return;
+      const a = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!a) return;
+      const hash = a.getAttribute("href") ?? "";
+      e.preventDefault();
+      if (hash === "#" || hash === "#top") return scrollToTarget(null, 0);
+      const target = document.querySelector<HTMLElement>(hash);
+      if (!target) return;
+      scrollToTarget(null, target);
+      history.replaceState(null, "", hash);
+    };
+    document.addEventListener("click", onClick);
+    const refresh = () => ScrollTrigger.refresh();
+    if (document.readyState === "complete") refresh();
+    else window.addEventListener("load", refresh, { once: true });
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("load", refresh);
+    };
+  }, [enabled]);
 }
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const [lenis, setLenis] = useState<Lenis | null>(null);
+  const [lite, setLite] = useState(false);
+  useNativeAnchors(lite);
 
   useEffect(() => {
+    if (isLite()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLite(true);
+      document.documentElement.classList.remove("js-wait");
+      return;
+    }
     const instance = new Lenis({ lerp: 0.1, smoothWheel: !prefersReducedMotion() });
     instance.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => instance.raf(t * 1000);
@@ -131,17 +178,30 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
   return (
     <LenisContext.Provider value={lenis}>
-      <RouteSync lenis={lenis} />
+      <RouteSync lenis={lenis} lite={lite} />
       {children}
     </LenisContext.Provider>
   );
 }
 
 /** Смена страницы (главная ↔ зал): наверх или к якорю, пересчёт Lenis и ScrollTrigger. */
-function RouteSync({ lenis }: { lenis: Lenis | null }) {
+function RouteSync({ lenis, lite }: { lenis: Lenis | null; lite: boolean }) {
   const pathname = usePathname();
   const first = useRef(true);
   useEffect(() => {
+    if (lite) {
+      // телефон: наверх при смене страницы делает Next; к якорю докручиваем с учётом шапки
+      if (first.current) {
+        first.current = false;
+        return;
+      }
+      const target = window.location.hash ? document.querySelector<HTMLElement>(window.location.hash) : null;
+      const id = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+        if (target) scrollToTarget(null, target);
+      }, 120);
+      return () => window.clearTimeout(id);
+    }
     if (!lenis) return;
     if (first.current) {
       // первая загрузка: позицию и якорь восстанавливает браузер
@@ -162,6 +222,6 @@ function RouteSync({ lenis }: { lenis: Lenis | null }) {
     lenis.scrollTo(0, { immediate: true, force: true });
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 120);
     return () => window.clearTimeout(id);
-  }, [pathname, lenis]);
+  }, [pathname, lenis, lite]);
   return null;
 }

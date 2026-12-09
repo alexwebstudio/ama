@@ -6,6 +6,7 @@ import { site } from "@/content/site";
 import { HoverFill } from "@/components/ui/HoverFill";
 import { BookButton } from "@/components/ui/Button";
 import { SocialButtons } from "@/components/ui/SocialButtons";
+import { Logo } from "@/components/ui/Logo";
 import { useLenis, scrollToTarget } from "@/components/motion/SmoothScroll";
 import { navHref } from "./Header";
 
@@ -38,7 +39,10 @@ export function Footer() {
         <div className="grid-x footer-text relative z-[1] gap-y-10 text-center md:text-left">
           {/* полное название академии (бренд-шрифт, как подпись в hero) и под ним описание */}
           <div className="col-span-4 md:col-span-8 lg:col-start-1 lg:col-end-5">
-            <p className="font-brand text-[31px] leading-[1.1] text-ink">{site.brand.name}</p>
+            {/* логотип вместо текста; само изображение не перехватывает клики */}
+            {/* мобайл - вертикальный логотип; с 768px - как в шапке (горизонтальный), 96 / 72px */}
+            <Logo variant="stacked" className="pointer-events-none mx-auto h-24 md:hidden" />
+            <Logo variant="header" className="pointer-events-none hidden h-[72px] md:block" />
             <p className="mx-auto mt-3 max-w-[34ch] text-on-dark-soft md:mx-0">{f.text}</p>
           </div>
 
@@ -64,7 +68,7 @@ export function Footer() {
           <div className="col-span-4 flex flex-col items-center gap-3 md:col-span-3 md:items-start lg:col-start-10 lg:col-end-13">
             {/* только в подвале: соцсети иконками без текста, над кнопкой записи */}
             <SocialButtons compact />
-            <BookButton service="trial" height={44} className="mt-2">
+            <BookButton service="trial" className="btn-main mt-2 md:w-auto">
               {site.ui.signUp}
             </BookButton>
           </div>

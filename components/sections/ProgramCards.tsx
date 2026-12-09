@@ -23,8 +23,8 @@ function ProgramCard({ p, headingAs: H }: { p: Program; headingAs: "h2" | "h3" }
         </span>
       </span>
       <span className="t-num mt-5">{p.num}</span>
-      <H className="font-heading mt-3 text-[24px] leading-[1.1] font-medium uppercase">{nbHyphen(p.title)}</H>
-      <span className="font-heading mt-2 text-[14px] leading-[1.3] font-light text-ink-soft uppercase">{p.caption}</span>
+      <H className="t-h3 mt-3">{nbHyphen(p.title)}</H>
+      <span className="t-label mt-2 text-ink-soft">{p.caption}</span>
       <span className="btn-link mt-6 self-center md:self-start">
         <HoverFill>{site.programsPage.more}</HoverFill>
         <span aria-hidden="true">→</span>

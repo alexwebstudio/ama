@@ -94,7 +94,7 @@ function Results({ p }: { p: Program }) {
             {p.results.map((r, i) => (
               <li key={r}>
                 {i > 0 && <div aria-hidden="true" className="rule-gold" />}
-                <p className="font-heading py-6 text-[22px] leading-[1.25] font-light uppercase">{r}</p>
+                <p className="t-h3 py-6 font-light">{r}</p>
               </li>
             ))}
           </FadeReveal>
@@ -118,8 +118,8 @@ function Teachers({ p }: { p: Program }) {
                 <Image src={x.image} alt={x.name} fill sizes="112px" className="content-img object-cover" style={{ objectPosition: x.imagePosition }} />
               </div>
               <div>
-                <h3 className="font-heading text-[20px] leading-[1.15] font-medium uppercase">{x.name}</h3>
-                <p className="font-heading mt-1.5 text-[14px] leading-[1.3] font-light text-ink-soft uppercase">{x.role}</p>
+                <h3 className="t-h3">{x.name}</h3>
+                <p className="t-label mt-1.5 text-ink-soft">{x.role}</p>
               </div>
             </li>
           ))}
@@ -138,9 +138,9 @@ function PriceRow() {
         <Heading text={t.priceTitle} className="t-h2" />
         <div className="after-h2 flex flex-col items-center gap-6 border-y border-line py-8 text-center md:flex-row md:items-center md:justify-between md:text-left">
           <p className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 md:justify-start">
-            <span className="t-caps text-[15px] text-ink-soft">{t.priceLabel} ·</span>
+            <span className="t-label text-ink-soft">{t.priceLabel} ·</span>
             <span className="t-price">{month ? formatTenge(month.price) : ""}</span>
-            <span className="t-caps text-[15px] text-ink-soft">{site.ui.perMonth}</span>
+            <span className="t-label text-ink-soft">{site.ui.perMonth}</span>
           </p>
           <BookButton service="trial" className="btn-main md:w-auto">
             {site.ui.signUpTrial}
@@ -162,9 +162,9 @@ export default async function ProgramPage({ params }: Props) {
         title={nbHyphen(p.title)}
         caption={p.caption}
         crumbs={[{ label: site.ui.programsShort, href: "/programs" }]}
-        image={p.image}
+        image={p.heroImage ?? p.image}
         imageAlt={p.imageAlt}
-        imagePosition={p.imagePosition}
+        imagePosition={p.heroImagePosition ?? p.imagePosition}
       />
       <AboutProgram p={p} />
       <Learn p={p} />

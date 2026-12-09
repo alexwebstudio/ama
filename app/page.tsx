@@ -1,5 +1,6 @@
 import { Hero } from "@/components/sections/Hero";
 import { About } from "@/components/sections/About";
+import { ForWhom } from "@/components/sections/ForWhom";
 import { ProgramsGrid } from "@/components/sections/ProgramsGrid";
 import { Shows } from "@/components/sections/Shows";
 import { TeamSection } from "@/components/sections/Team";
@@ -15,6 +16,7 @@ export default function Home() {
     <>
       <Hero />
       <About />
+      <ForWhom />
       <ProgramsGrid />
       <Shows />
       <TeamSection />
@@ -22,8 +24,8 @@ export default function Home() {
       <Prices />
       <Reviews />
       <Faq />
-      <Contacts />
       <BookingSection />
+      <Contacts />
     </>
   );
 }

@@ -50,7 +50,7 @@ export function ResultView({ orderId, initial }: { orderId: string; initial: Ord
 
   if (status === "paid") {
     return (
-      <StatusScreen key="paid" title={t.paid.title} text={t.paid.text}>
+      <StatusScreen logo key="paid" title={t.paid.title} text={t.paid.text}>
         <ClearBooking />
         <div className="flex w-full max-w-[560px] flex-col items-center gap-8">
           <SocialButtons />
@@ -63,7 +63,7 @@ export function ResultView({ orderId, initial }: { orderId: string; initial: Ord
   if (status === "failed" || status === "expired") {
     const x = status === "expired" ? t.expired : t.failed;
     return (
-      <StatusScreen key="failed" title={x.title} text={x.text}>
+      <StatusScreen logo key="failed" title={x.title} text={x.text}>
         <Button href="/" variant="outline" arrow={false}>
           {t.failed.home}
         </Button>
@@ -73,7 +73,7 @@ export function ResultView({ orderId, initial }: { orderId: string; initial: Ord
   }
 
   return (
-    <StatusScreen key="pending" title={t.pending.title} text={late ? t.pending.late : t.pending.text}>
+    <StatusScreen logo key="pending" title={t.pending.title} text={late ? t.pending.late : t.pending.text}>
       <div className="flex flex-col items-center gap-4" role="status" aria-live="polite">
         {!late && <span aria-hidden="true" className="pay-wait" />}
         <span className="t-small font-num text-ink-soft">{t.order(orderId)}</span>

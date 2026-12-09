@@ -1,9 +1,17 @@
 @import "tailwindcss";
 
+/* Oswald 300/400/500 (кириллица + латиница) локально из public/fonts/oswald; в <head> preload только 500 */
+@font-face { font-family: "Oswald"; font-style: normal; font-weight: 300; font-display: swap; src: url("/fonts/oswald/oswald-cyrillic-300-normal.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: "Oswald"; font-style: normal; font-weight: 300; font-display: swap; src: url("/fonts/oswald/oswald-latin-300-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Oswald"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/oswald/oswald-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: "Oswald"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/oswald/oswald-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Oswald"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/oswald/oswald-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: "Oswald"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/oswald/oswald-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
 /* ───────── 1. Токены: одна тёмная тема, тёплый графит + слоновая кость, золото - редкий акцент ─────────
    Под клиента правятся только значения ниже - компоненты берут цвета из этих переменных.
    Золото (--accent) - только: подпись в hero, один .rule-gold на секцию, звёзды отзывов, иконки контактов,
-   выбранное состояние в форме, точка активного пункта меню. Заголовки и кнопки - не золотые. */
+   выбранное состояние в форме, точка активного пункта меню, все кнопки при наведении. Заголовки - не золотые. */
 :root {
   --bg: #121110;          /* тёплый графит */
   --surface: #1A1917;     /* карточки */
@@ -17,7 +25,7 @@
   --accent: #C2A27A;      /* золото - одним плоским цветом */
   --accent-soft: #2A251D; /* фон выбранной карточки в форме */
   --on-accent: #121110;
-  --btn-hover: #D9D2C5;   /* Primary при наведении */
+  --btn-hover: var(--accent); /* все кнопки при наведении - золото (--accent) */
   --danger: #E0937F;      /* ошибки в формах */
 
   /* скругления: фото, карточки, карта, форма, попап, меню - 24px; поля и чипы - 14px; кнопки - пилюли */
@@ -48,16 +56,39 @@
 
   /* гарнитуры: заголовки и подписи (Oswald), бренд AMA (Inter Tight, как лого LUMEN), текст и цифры (Manrope), подпись студии (Unbounded) */
   --font-heading: "Oswald", "Arial Narrow", Arial, sans-serif;
-  --font-brand: var(--font-tight-lat), Arial, sans-serif;
   --font-body: var(--font-manrope-cyr), var(--font-manrope-lat), var(--font-manrope-ext), Arial, sans-serif;
   --font-credit: "Unbounded", Arial, sans-serif;
 
+  /* ───── Шкала шрифтов: одна на весь сайт. Своих размеров в компонентах нет, только эти токены ───── */
+  --fs-h1: clamp(35px, calc(6.4vw - 13px), 91px); /* H1 hero главной, Oswald 500; десктоп - как до итерации 5 */
+  --fs-h1-page: min(72px, 6.6vw);   /* H1 внутренних страниц (малый hero) */
+  --fs-h2: min(64px, 5.4vw);
+  --fs-h3: 26px;                    /* названия карточек */
+  --fs-lead: 18px;                  /* вводный текст под H2, Manrope */
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-label: 13px;                 /* капс-подписи, Oswald 300, трекинг .14em */
+  --fs-btn: 14px;                   /* кнопки, Oswald 400, трекинг .08em */
+  --fs-nav: 14px;
+  --fs-menu-mobile: 30px;           /* пункты бургера */
+  --fs-stat: 72px;                  /* крупные цифры, Manrope 200 */
+  --fs-price: 44px;
+
   --ease-out: cubic-bezier(.33, 1, .68, 1);
+  /* смена цвета у кнопок при наведении: плавно, одна длительность на весь сайт */
+  --btn-transition: background-color .45s cubic-bezier(.25, .1, .25, 1), border-color .45s cubic-bezier(.25, .1, .25, 1), color .45s cubic-bezier(.25, .1, .25, 1);
   --gutter: 20px;
   /* край контента: совпадает с контейнером 1440px на любых экранах (для абсолютных слоёв поверх фото) */
   --edge: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter)));
 }
 
+/* мобайл (до 767px): минимальный размер текста 13px */
+@media (max-width: 767px) {
+  :root {
+    --fs-h1: 46px; --fs-h1-page: 40px; --fs-h2: 34px; --fs-h3: 22px; --fs-lead: 17px;
+    --fs-btn: 13px; --fs-stat: 44px; --fs-price: 36px; /* цифры меньше H1 (46px): H1 - самый крупный текст */
+  }
+}
 @media (min-width: 768px) {
   :root { --gutter: 32px; }
 }
@@ -85,7 +116,6 @@
   --color-on-photo: var(--on-photo);
   --font-sans: var(--font-body);
   --font-heading: var(--font-heading);
-  --font-brand: var(--font-brand);
   --font-credit: var(--font-credit);
 }
 
@@ -107,12 +137,12 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: 15px;
+  font-size: var(--fs-body);
   line-height: 1.65;
   letter-spacing: 0;
   overflow-x: clip;
 }
-/* сатиновый блик под всем сайтом: фиксированный слой, не перерисовывается при скролле */
+/* сатиновый блик под всем сайтом: на десктопе фиксированный слой, на телефоне - статичный (прокручивается со страницей) */
 body::before {
   content: "";
   position: fixed;
@@ -121,8 +151,9 @@ body::before {
   background-image: var(--satin);
   pointer-events: none;
 }
-@media (min-width: 768px) {
-  body { font-size: 15px; }
+@media (max-width: 767px), (pointer: coarse) {
+  body { position: relative; }
+  body::before { position: absolute; }
 }
 
 ::selection { background: var(--accent); color: var(--on-accent); }
@@ -144,7 +175,7 @@ input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit
 .skip-link {
   position: fixed; left: 12px; top: 12px; z-index: 200;
   padding: 12px 18px; border-radius: 999px;
-  background: var(--ink); color: var(--bg); font-size: 13px;
+  background: var(--ink); color: var(--bg); font-size: var(--fs-label);
   transform: translateY(-200%);
 }
 .skip-link:focus { transform: none; }
@@ -169,8 +200,8 @@ input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit
   .grid-x { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
 }
 
-/* мобайл: больше воздуха - 112px сверху и снизу */
-.section { padding-block: 112px; }
+/* мобайл: между секциями 96px (по 48px сверху и снизу) */
+.section { padding-block: 48px; }
 @media (min-width: 768px) { .section { padding-block: 120px; } }
 @media (min-width: 1024px) { .section { padding-block: 160px; } }
 
@@ -182,30 +213,28 @@ input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit
 
 /* ───────── 4. Типографика ───────── */
 /* Oswald: заголовки, названия, имена, кнопки, меню - капсом */
-.font-heading, .t-display, .t-h2, .t-h3, .t-h4, .t-nav, .t-caps {
+.font-heading, .t-h1, .t-h1-page, .t-h2, .t-h3, .t-nav, .t-caps, .t-label, .t-menu {
   font-family: var(--font-heading);
   font-weight: 400;
   text-transform: uppercase;
 }
-.t-display { font-weight: 500; font-size: 24vw; line-height: .86; letter-spacing: 0; }
-.t-h2 { font-weight: 500; font-size: 44px; line-height: 1.02; letter-spacing: .005em; }
-.t-h3 { font-weight: 500; font-size: 28px; line-height: 1.05; letter-spacing: .01em; }
-.t-h4 { font-weight: 500; font-size: 18px; line-height: 1.15; letter-spacing: .02em; }
-.t-nav { font-weight: 300; font-size: 14px; line-height: 1; letter-spacing: .06em; }
-/* капс-подписи: подзаголовки, преимущества, бейджи, лейблы */
-.t-caps { font-weight: 300; font-size: 14px; line-height: 1.3; letter-spacing: .05em; }
+.t-h1 { font-weight: 500; font-size: var(--fs-h1); line-height: 1; letter-spacing: .005em; }
+.t-h1-page { font-weight: 500; font-size: var(--fs-h1-page); line-height: 1.02; letter-spacing: .005em; }
+.t-h2 { font-weight: 500; font-size: var(--fs-h2); line-height: 1.05; letter-spacing: .005em; }
+.t-h3 { font-weight: 500; font-size: var(--fs-h3); line-height: 1.15; letter-spacing: .01em; }
+.t-nav { font-weight: 300; font-size: var(--fs-nav); line-height: 1; letter-spacing: .06em; }
+/* капс-подписи (лейблы, роли, места показов, подписи полей): t-caps = t-label */
+.t-label, .t-caps { font-weight: 300; font-size: var(--fs-label); line-height: 1.3; letter-spacing: .14em; }
+.t-menu { font-weight: 500; font-size: var(--fs-menu-mobile); line-height: 1.1; }
 
 /* Текст (Manrope, обычный регистр) */
-.t-body { font-family: var(--font-body); font-size: 15px; line-height: 1.65; font-weight: 400; letter-spacing: 0; }
-/* мелкий текст: на мобайле не меньше 15px, с 768px - 13px */
-.t-small { font-family: var(--font-body); font-size: 15px; line-height: 1.6; font-weight: 400; letter-spacing: 0; }
-@media (min-width: 768px) { .t-small { font-size: 13px; line-height: 1.5; } }
-/* узкие экраны (до 380px): длинные слова в H2 («конфиденциальности») не вылезают за край */
-@media (max-width: 380px) { .t-h2 { font-size: 40px; } }
+.t-lead { font-family: var(--font-body); font-size: var(--fs-lead); line-height: 1.6; font-weight: 400; letter-spacing: 0; }
+.t-body { font-family: var(--font-body); font-size: var(--fs-body); line-height: 1.65; font-weight: 400; letter-spacing: 0; }
+.t-small { font-family: var(--font-body); font-size: var(--fs-small); line-height: 1.5; font-weight: 400; letter-spacing: 0; }
 /* мобайл: длинные слова в H2 переносятся, а не вылезают за край */
 @media (max-width: 767px) { .t-h2 { hyphens: auto; overflow-wrap: break-word; } }
 
-/* Цифры - как в LUMEN: Manrope 200, табличные (статистика, номера, цены, суммы) */
+/* Цифры - Manrope 200, табличные (статистика, номера, цены, суммы); размер - токеном */
 .font-num, .t-num, .t-stat, .t-price {
   font-family: var(--font-body);
   font-weight: 200;
@@ -213,28 +242,14 @@ input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit
   letter-spacing: -.02em;
   text-transform: none;
 }
-.t-num { font-size: 20px; line-height: 1; color: var(--ink-soft); letter-spacing: 0; }
-.t-stat { font-size: 52px; line-height: .95; white-space: nowrap; }
-.t-price { font-size: 32px; line-height: 1; }
+.t-num { font-size: var(--fs-lead); line-height: 1; color: var(--ink-soft); letter-spacing: 0; }
+.t-stat { font-size: var(--fs-stat); line-height: 1; white-space: nowrap; }
+.t-price { font-size: var(--fs-price); line-height: 1; }
+/* код 404 - размером H1 */
+.t-code { font-size: var(--fs-h1); line-height: 1; }
 
-/* Бренд AMA: лого, подпись в hero - настройки лого LUMEN (Inter Tight 400, капс, трекинг .08em) */
-.font-brand { font-family: var(--font-brand); font-weight: 400; text-transform: uppercase; letter-spacing: .08em; }
-/* Лого AMA в шапке: Inter Tight 600, 24 → 28px, трекинг .06em */
-.brand-logo { font-family: var(--font-brand); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 24px; line-height: 1; color: var(--ink); }
-@media (min-width: 1024px) { .brand-logo { font-size: 28px; } }
-
-/* заголовки переносятся сбалансированно - и до Split Stagger, и после */
-.t-display, .t-h1, .t-h2, .t-h3, .t-h4, h1, h2, h3 { text-wrap: balance; }
-
-@media (min-width: 768px) {
-  .t-display { font-size: clamp(96px, 21vw, 300px); }
-  .t-h2 { font-size: clamp(40px, 4.4vw, 64px); }
-  .t-h3 { font-size: 40px; }
-  .t-h4 { font-size: 22px; }
-  .t-body { font-size: 15px; }
-  .t-stat { font-size: 72px; }
-  .t-price { font-size: 44px; }
-}
+/* заголовки переносятся сбалансированно */
+.t-h1, .t-h1-page, .t-h2, .t-h3, h1, h2, h3 { text-wrap: balance; }
 
 /* Текст до N строк */
 .clamp-5 { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
@@ -290,25 +305,28 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
   .hover-fill-host:focus-visible .hover-fill__top { clip-path: inset(0 0% 0 0); }
 }
 
-/* ───────── 6. Кнопки (Oswald 400 13px, трекинг .06em) ───────── */
+/* ───────── 6. Кнопки (Oswald 400, --fs-btn, трекинг .08em, высота 52px) ───────── */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   height: 52px; padding: 0 28px; border-radius: 999px;
   font-family: var(--font-heading); font-weight: 400; text-transform: uppercase;
-  font-size: 13px; line-height: 1; letter-spacing: .06em;
-  transition: background-color .25s ease, border-color .25s ease, color .25s ease, opacity .25s ease;
+  font-size: var(--fs-btn); line-height: 1; letter-spacing: .08em;
+  transition: var(--btn-transition), opacity .25s ease;
   white-space: nowrap;
 }
-.btn__arrow { font-size: 13px; }
+.btn__arrow { font-size: var(--fs-btn); }
 /* Primary - слоновая кость, при наведении чуть темнее. Без движения и бликов. */
 .btn--primary, .btn--inverse { background-color: var(--ink); color: var(--bg); }
 @media (hover: hover) {
-  .btn--primary:hover:not(:disabled), .btn--inverse:hover:not(:disabled) { background-color: var(--btn-hover); }
+  .btn--primary:hover:not(:disabled), .btn--inverse:hover:not(:disabled) { background-color: var(--accent); color: var(--on-accent); }
 }
 /* Outline - служебная кнопка-пилюля (404, оплата) */
 .btn--outline { border: 1px solid var(--line); color: var(--ink); }
 @media (hover: hover) {
-  .btn--outline:hover:not(:disabled) { border-color: var(--ink-soft); }
+  .btn--outline:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  /* текстовые кнопки-ссылки: при наведении золото */
+  .btn-link { transition: var(--btn-transition); }
+  .btn-link:hover { color: var(--accent); }
 }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
 
@@ -316,7 +334,7 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
 .btn-link {
   display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--font-heading); font-weight: 400; text-transform: uppercase;
-  font-size: 13px; line-height: 1.2; letter-spacing: .06em;
+  font-size: var(--fs-btn); line-height: 1.2; letter-spacing: .08em;
   padding-bottom: 4px;
   border-bottom: 1px solid currentColor;
   white-space: nowrap;
@@ -343,6 +361,11 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
   backdrop-filter: blur(20px) saturate(120%);
   border: 1px solid rgba(237, 232, 223, .12);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+
+/* телефон / тач: без backdrop-filter - сплошной тёмный фон */
+@media (max-width: 767px), (pointer: coarse) {
+  .glass { background: rgba(18, 17, 16, .94); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ───────── 9. Разное ───────── */
@@ -375,14 +398,13 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
 @layer components {
   .t-h1 {
     font-family: var(--font-heading); font-weight: 500; text-transform: uppercase;
-    font-size: clamp(35px, calc(6.4vw - 13px), 91px); line-height: 1; letter-spacing: .005em;
+    font-size: var(--fs-h1); line-height: 1; letter-spacing: .005em;
   }
 }
 
-/* Имя основателя: Oswald 500, 32 → 48px */
+/* Имя основателя: Oswald 500, размер H2 */
 @layer components {
-  .t-founder { font-family: var(--font-heading); font-weight: 500; text-transform: uppercase; font-size: 32px; line-height: 1.05; letter-spacing: .005em; }
-  @media (min-width: 1024px) { .t-founder { font-size: 48px; } }
+  .t-founder { font-family: var(--font-heading); font-weight: 500; text-transform: uppercase; font-size: var(--fs-h2); line-height: 1.05; letter-spacing: .005em; }
 }
 
 
@@ -410,21 +432,17 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
   }
 }
 /* мобайл: цифры 2×2 помещаются в половину ширины */
-@media (max-width: 767px) {
-  .t-stat { font-size: 40px; }
-}
 
 /* 11. Кнопки соцсетей (components/ui/SocialButtons) */
 .social-btn {
   display: flex; align-items: center; justify-content: center; gap: 10px;
   height: 48px; padding: 0 24px; border: 1px solid var(--line); border-radius: 999px;
   background: transparent; color: var(--ink);
-  font-family: var(--font-heading); font-weight: 400; font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+  font-family: var(--font-heading); font-weight: 400; font-size: var(--fs-btn); letter-spacing: .08em; text-transform: uppercase;
   white-space: nowrap;
-  transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+  transition: var(--btn-transition);
 }
-@media (min-width: 768px) { .social-btn { height: 52px; } }
-@media (hover: hover) { .social-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); } }
+@media (hover: hover) { .social-btn:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); } }
 .social-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* 12. Мягкий индикатор ожидания на странице результата оплаты */
@@ -436,51 +454,35 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
 @keyframes pay-wait { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .pay-wait { animation-duration: 4s; } }
 /* миниатюра без текста (только подвал) */
-.social-btn.social-btn--icon { width: 44px; height: 44px; padding: 0; }
+.social-btn.social-btn--icon { width: 48px; height: 48px; padding: 0; }
 
-/* 13. Мобайл (<768px): описания 15px, мелкие подписи на 1px крупнее, заголовки блоков 48px, отступ после заголовка больше. Десктоп не меняется. */
+/* 13. Мобайл (<768px): размеры шрифтов только токенами (раздел 1); от заголовка до контента 32px.
+   Читаемость: заголовки и кнопки по центру, абзацы длиннее 2 строк - слева в колонке 340px по центру. */
 @media (max-width: 767px) {
-  body { font-size: 15px; }
-  .t-body, .t-small { font-size: 15px; }
-  /* заголовки блоков крупнее */
-  .t-h2 { font-size: 48px; }
-  .t-caps, .t-nav { font-size: 15px; }
-  .text-\[11px\] { font-size: 12px; }
-  .text-\[12px\] { font-size: 13px; }
-  .text-\[13px\] { font-size: 14px; }
-  .text-\[14px\] { font-size: 15px; }
-  .text-\[15px\] { font-size: 16px; }
-  .after-h2 { margin-top: 52px; }
+  .after-h2 { margin-top: 32px; }
+  .section-lead, .m-center p.t-body, .m-read { text-align: left; max-width: 340px; margin-inline: auto; }
+  .m-center p.t-body { width: 100%; }
 }
 
-/* 14. Подвал: пункты и тексты крупнее (мобайл / с 768px) */
-.footer-text { font-size: 17px; line-height: 1.55; }
-.footer-nav { font-size: 20px; }
-.footer-phone { font-size: 21px; }
-.footer-bottom { font-size: 15px; line-height: 1.5; }
-.footer-credit { font-size: 15px; }
-@media (min-width: 768px) {
-  .footer-text { font-size: 16px; }
-  .footer-nav { font-size: 17px; }
-  .footer-phone { font-size: 19px; }
-  .footer-bottom { font-size: 14px; }
-  .footer-credit { font-size: 14px; }
-}
+/* hero главной на десктопе - размеры как до итерации 5 */
+.hero-fact { font-size: 32px; }
+.hero-fact-label { font-size: 12px; }
+.hero-text { font-size: 15px; line-height: 1.6; }
 
-/* 15. Второй блок главной: на десктопе текст чуть крупнее, колонка встаёт на высоту фото */
-/* описание второго блока: мобайл 16px, десктоп 15px */
-.about-text { font-size: 15px; line-height: 1.65; }
-@media (max-width: 380px) { .t-h2 { font-size: 44px; } }
+/* 14. Подвал: размеры из шкалы */
+.footer-text { font-size: var(--fs-body); line-height: 1.6; }
+.footer-nav { font-size: var(--fs-lead); }
+.footer-phone { font-size: var(--fs-lead); }
+.footer-bottom { font-size: var(--fs-small); line-height: 1.5; }
+.footer-credit { font-size: var(--fs-small); }
 
-/* 16. Карточки программ на главной: мобайл (по одной в ряд) - крупный текст; с 768px как было */
-.pcard-num { font-size: 24px; }
-.pcard-title { font-size: 26px; }
-.pcard-cap { font-size: 16px; }
-@media (min-width: 768px) {
-  .pcard-num { font-size: 20px; }
-  .pcard-title { font-size: 20px; }
-  .pcard-cap { font-size: 14px; }
-}
+/* 15. Второй блок главной */
+.about-text { font-size: var(--fs-body); line-height: 1.65; }
+
+/* 16. Карточки программ на главной: размеры из шкалы */
+.pcard-num { font-size: var(--fs-lead); }
+.pcard-title { font-size: var(--fs-h3); }
+.pcard-cap { font-size: var(--fs-label); }
 /* стрелка на карточке программы (только мобайл): тёмное стекло в правом верхнем углу */
 .pcard-arrow { display: none; }
 @media (max-width: 767px) {
@@ -488,8 +490,7 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
     position: absolute; top: 14px; right: 14px; z-index: 1;
     display: flex; align-items: center; justify-content: center;
     width: 46px; height: 46px; border-radius: 999px;
-    background: rgba(18, 17, 16, .7); border: 1px solid rgba(237, 232, 223, .4);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    color: var(--ink); font-size: 20px; line-height: 1;
+    background: rgba(18, 17, 16, .94); border: 1px solid rgba(237, 232, 223, .4);
+    color: var(--ink); font-size: var(--fs-lead); line-height: 1;
   }
 }

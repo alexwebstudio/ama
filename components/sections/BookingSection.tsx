@@ -9,11 +9,11 @@ import { BookingForm } from "@/components/booking/BookingForm";
 /**
  * Запись прямо на странице (главная - перед подвалом, /contacts - под картой).
  * Десктоп: слева заголовок, текст и кнопки соцсетей (липкие), справа карточка с формой.
- * Мобайл: всё по центру, форма под текстом, кнопки соцсетей под формой.
+ * Мобайл: всё по центру, форма под текстом (кнопки соцсетей - в блоке «Контакты» ниже).
  */
 export function BookingSection({ defaultService = "consult" }: { defaultService?: ServiceId }) {
   const t = site.bookingSection;
-  const links = (cls: string) => <SocialButtons className={cls} />;
+  const links = (cls: string) => <SocialButtons className={cls} align="start" />;
   return (
     <section id="booking" className="section">
       <div className="container-x">
@@ -29,8 +29,6 @@ export function BookingSection({ defaultService = "consult" }: { defaultService?
           <div className="col-span-4 rounded-card bg-surface px-6 py-8 md:col-span-8 md:p-10 lg:col-start-6 lg:col-end-13">
             <BookingForm idp="bk-inline" variant="inline" initialService={defaultService} />
           </div>
-
-          {links("col-span-4 md:hidden")}
         </div>
       </div>
     </section>

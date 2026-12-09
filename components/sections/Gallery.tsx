@@ -56,7 +56,7 @@ function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; in
 
   const item = items[index];
   const arrowCls =
-    "glass absolute top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full text-[20px] text-ink transition-colors hover:bg-ink hover:text-bg md:flex";
+    "glass absolute top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full t-lead text-ink hover:bg-accent hover:text-on-accent [transition:var(--btn-transition)] md:flex";
 
   return (
     <div
@@ -88,7 +88,7 @@ function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; in
         />
       </div>
 
-      <button ref={closeRef} type="button" onClick={onClose} className="t-caps hit absolute top-5 right-5 text-[14px] text-ink md:top-8 md:right-8">
+      <button ref={closeRef} type="button" onClick={onClose} className="t-label hit absolute top-5 right-5 text-ink md:top-8 md:right-8">
         {site.ui.closeGallery} ✕
       </button>
       <button type="button" onClick={prev} aria-label={site.ui.prev} className={`${arrowCls} left-6`}>
@@ -97,7 +97,7 @@ function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; in
       <button type="button" onClick={next} aria-label={site.ui.next} className={`${arrowCls} right-6`}>
         →
       </button>
-      <div className="font-num absolute bottom-6 left-1/2 -translate-x-1/2 text-[15px] text-ink-soft" aria-live="polite">
+      <div className="font-num t-small absolute bottom-6 left-1/2 -translate-x-1/2 text-ink-soft" aria-live="polite">
         {site.ui.photoOf(index + 1, total)}
       </div>
     </div>

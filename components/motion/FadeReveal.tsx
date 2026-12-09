@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP, prefersReducedMotion, markReady, onEnter } from "@/lib/gsap";
+import { gsap, useGSAP, prefersReducedMotion, markReady, onEnter, isLite, liteReveal } from "@/lib/gsap";
 import { fadeRevealSet, fadeRevealTo } from "@/lib/effects";
 import type { MotionProps } from "./types";
 
@@ -29,6 +29,11 @@ export function FadeReveal({
       const el = ref.current;
       if (!el) return;
       if (prefersReducedMotion()) return markReady(el);
+      if (isLite()) {
+        // телефон: без blur/scale/маски - только лёгкое появление; при загрузке страницы - сразу видно
+        if (trigger !== "load") liteReveal(childSelector ? gsap.utils.toArray<HTMLElement>(childSelector, el) : [el]);
+        return markReady(el);
+      }
       const targets = childSelector ? gsap.utils.toArray<HTMLElement>(childSelector, el) : [el];
       if (!targets.length) return markReady(el);
       fadeRevealSet(targets);

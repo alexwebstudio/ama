@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, useState } from "react";
 import { site, type Reason } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
@@ -11,14 +10,13 @@ import { FadeReveal } from "@/components/motion/FadeReveal";
 import { useAccordion } from "@/lib/accordion";
 import { pad2 } from "@/lib/format";
 
-/** Десктоп: пункт-аккордеон. Вся строка кликабельна, справа кружок +/−; внутри абзац и фото 4:3. */
+/** Десктоп: пункт-аккордеон. Вся строка кликабельна, справа кружок +/−; внутри абзац (без фото). */
 function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boolean; onToggle: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLDivElement>(null);
   // высота задаётся только при первом рендере - дальше её ведёт GSAP (иначе React обрывает анимацию)
   const [initialOpen] = useState(open);
-  useAccordion(open, panelRef, innerRef, imgRef);
+  useAccordion(open, panelRef, innerRef);
 
   const id = `why-${i}`;
   return (
@@ -34,7 +32,7 @@ function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boole
         >
           <span className="t-num w-8 shrink-0">{pad2(i + 1)}</span>
           <span
-            className={`t-caps flex-1 text-[22px] leading-[1.2] transition-colors duration-500 group-hover:text-ink ${
+            className={`t-h3 flex-1 transition-colors duration-500 group-hover:text-ink ${
               open ? "text-ink" : "text-ink-soft"
             }`}
           >
@@ -42,7 +40,7 @@ function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boole
           </span>
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line text-[18px] leading-none transition-colors duration-500 group-hover:border-ink group-hover:bg-ink group-hover:text-bg"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line t-lead leading-none group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent [transition:var(--btn-transition)]"
           >
             {open ? "−" : "+"}
           </span>
@@ -57,11 +55,8 @@ function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boole
         style={{ height: initialOpen ? "auto" : 0 }}
         inert={!open}
       >
-        <div ref={innerRef} className="grid grid-cols-12 gap-6 pb-7 pl-14" style={{ opacity: initialOpen ? 1 : 0 }}>
-          <p className="t-body col-span-8 text-ink-soft">{r.text}</p>
-          <div ref={imgRef} className="relative col-span-4 aspect-[4/3] overflow-hidden rounded-card bg-surface">
-            <Image src={r.image} alt={r.alt} fill sizes="(min-width: 1024px) 200px, 30vw" className="content-img object-cover" />
-          </div>
+        <div ref={innerRef} className="pb-7 pl-14" style={{ opacity: initialOpen ? 1 : 0 }}>
+          <p className="t-body max-w-[60ch] text-ink-soft">{r.text}</p>
         </div>
       </div>
     </li>
@@ -71,7 +66,7 @@ function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boole
 /**
  * Почему выбирают нас.
  * Десктоп (с 768px): слева 5 пунктов-аккордеонов (первый открыт, открыт всегда один), справа «Ваш ребёнок получает».
- * Мобайл: без аккордеона - все пункты раскрыты (заголовок → текст → фото), из «получает» 4 пункта и ссылка на /about.
+ * Мобайл: без аккордеона - все пункты раскрыты (номер → заголовок → текст), без фото, из «получает» 4 пункта и ссылка на /about.
  */
 export function Why() {
   const w = site.whySection;
@@ -82,17 +77,14 @@ export function Why() {
         <Heading text={w.title} className="t-h2" />
 
         {/* мобайл: всё раскрыто */}
-        <ol className="after-h2 flex flex-col gap-12 md:hidden">
+        <ol className="after-h2 flex flex-col gap-10 md:hidden">
           {w.reasons.map((r, i) => (
             <li key={r.title} className="m-center flex flex-col">
               <FadeReveal>
                 <span className="t-num">{pad2(i + 1)}</span>
-                <h3 className="t-caps mt-3 text-[20px] leading-[1.2]">{r.title}</h3>
+                <h3 className="t-h3 mt-3">{r.title}</h3>
                 <p className="t-body mt-4 text-ink-soft">{r.text}</p>
               </FadeReveal>
-              <BlurIn className="relative mt-6 aspect-[4/3] w-full overflow-hidden rounded-card bg-surface">
-                <Image src={r.image} alt={r.alt} fill sizes="100vw" data-blur-scale="" className="content-img object-cover" />
-              </BlurIn>
             </li>
           ))}
         </ol>
@@ -110,7 +102,7 @@ export function Why() {
           </FadeReveal>
 
           <BlurIn className="m-center col-span-4 flex flex-col rounded-card bg-surface p-6 md:col-span-8 md:block md:p-10 lg:col-start-9 lg:col-end-13">
-            <h3 className="font-heading text-[22px] leading-[1.1] font-medium uppercase">{w.benefitsTitle}</h3>
+            <h3 className="t-h3">{w.benefitsTitle}</h3>
             <div aria-hidden="true" className="rule-gold mt-6 w-full" />
             {/* .dash-list задаёт display сам - видимость переключаем обёрткой */}
             <div className="mt-8 md:hidden">
