@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Fragment } from "react";
-import { site } from "@/content/site";
+import { site, hasPhoto, isRealPhoto } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { DashList } from "@/components/ui/DashList";
 import { BookButton } from "@/components/ui/Button";
@@ -124,9 +124,9 @@ export function Space() {
 }
 
 /**
- * Партнёры: 3 в ряд на всех экранах. Карточка --surface с рамкой, 88px (с 768px - 120px).
- * Логотип (поле logo в site.ts, файлы - public/images/partners/<slug>.png): ч/б, по наведению ярче, под ним название.
- * Пока логотипа нет - только название.
+ * Партнёры: 3 в ряд на всех экранах, в карточке только картинка (без текста).
+ * Картинки - поле logo в site.ts; пока стоит заглушка «Здесь будет фото». Название партнёра - в alt.
+ * Мобайл: квадрат; с 768px - высота 120px (как было).
  */
 export function Partners() {
   return (
@@ -134,25 +134,15 @@ export function Partners() {
       <div className="container-x">
         <Heading text={a.partnersTitle} className="t-h2" />
         <BlurIn as="ul" childSelector="li" stagger={0.03} className="after-h2 grid grid-cols-3 gap-2 md:gap-3">
-          {a.partners.map((p) => (
-            <li
-              key={p.name}
-              className="group flex h-[88px] min-w-0 flex-col items-center justify-center gap-2 rounded-card border border-line bg-surface px-2 text-center md:h-[120px] md:px-4"
-            >
-              {p.logo ? (
-                <>
-                  <Image
-                    src={p.logo}
-                    alt=""
-                    width={240}
-                    height={96}
-                    className="h-auto max-h-8 w-auto max-w-[70%] object-contain opacity-80 [filter:grayscale(1)_brightness(1.6)] transition-opacity duration-300 group-hover:opacity-100 md:max-h-12"
-                  />
-                  <span className="t-small w-full truncate text-ink-soft">{p.name}</span>
-                </>
-              ) : (
-                <span className="t-label">{p.name}</span>
-              )}
+          {a.partners.filter((p) => hasPhoto(p.logo)).map((p) => (
+            <li key={p.name} className="relative aspect-square min-w-0 overflow-hidden rounded-card border border-line bg-surface md:aspect-auto md:h-[120px]">
+              <Image
+                src={p.logo!}
+                alt={p.name}
+                fill
+                sizes="(min-width: 1024px) 400px, 33vw"
+                className={isRealPhoto(p.logo) ? "object-contain p-3 md:p-5" : "object-cover"}
+              />
             </li>
           ))}
         </BlurIn>

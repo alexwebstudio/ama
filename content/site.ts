@@ -98,7 +98,7 @@ export type Show = {
   gallery: string[];
 };
 export type Publication = { title: string; caption: string; image: string };
-export type Partner = { name: string; /** логотип пришлёт заказчик */ logo?: string };
+export type Partner = { name: string; /** картинка карточки (пришлёт заказчик), пока PH - «Здесь будет фото»; name - только для alt */ logo?: string };
 export type GalleryItem = { src: string; alt: string };
 export type ReachCard = { value: string; label: string };
 export type Reason = { title: string; text: string; image: string; alt: string };
@@ -915,24 +915,25 @@ const siteRaw = {
       },
     ] satisfies PhotoCard[],
     partnersTitle: "Партнёры",
+    // картинки партнёров: заменить PH на img("partners/<файл>") - файлы в public/images/partners/
     partners: [
-      { name: "Kazakhstan Fashion Day" },
-      { name: "Fashion Factor" },
-      { name: "Emirates Fashion Week" },
-      { name: "Türkiye Fashion Week" },
-      { name: "Kids Corp" },
-      { name: "Andres Model Agency" },
-      { name: "Monro Models" },
-      { name: "Cambridge Academy" },
-      { name: "Infinity Fashion Week" },
-      { name: "Tamos Education" },
-      { name: "KFW" },
-      { name: "Queen Almaty" },
-      { name: "Almaty Fashion Air" },
-      { name: "Fashion Week Bozjyra" },
-      { name: "Miss Qazaqstan" },
-      { name: "Ticketon" },
-      { name: "Yaya Children" },
+      { name: "Kazakhstan Fashion Day", logo: PH },
+      { name: "Fashion Factor", logo: PH },
+      { name: "Emirates Fashion Week", logo: PH },
+      { name: "Türkiye Fashion Week", logo: PH },
+      { name: "Kids Corp", logo: PH },
+      { name: "Andres Model Agency", logo: PH },
+      { name: "Monro Models", logo: PH },
+      { name: "Cambridge Academy", logo: PH },
+      { name: "Infinity Fashion Week", logo: PH },
+      { name: "Tamos Education", logo: PH },
+      { name: "KFW", logo: PH },
+      { name: "Queen Almaty", logo: PH },
+      { name: "Almaty Fashion Air", logo: PH },
+      { name: "Fashion Week Bozjyra", logo: PH },
+      { name: "Miss Qazaqstan", logo: PH },
+      { name: "Ticketon", logo: PH },
+      { name: "Yaya Children", logo: PH },
       // TODO: 18-й партнёр - уточнить у заказчика (в списке из презентации 17 названий)
     ] as Partner[],
   },
