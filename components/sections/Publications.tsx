@@ -9,6 +9,7 @@ const p = site.achievementsPage;
 
 /** Публикации: 3 карточки 3:4 в ряд. */
 export function Publications() {
+  // только обложки (места под фото), без подписей: публикации заказчик добавит позже; название - в alt
   // без обложки публикация не показывается (TODO: обложки от заказчика)
   const pubs = p.publications.filter((x) => hasPhoto(x.image));
   if (!pubs.length) return null;
@@ -23,8 +24,6 @@ export function Publications() {
               <div className="relative aspect-[3/4] w-full overflow-hidden rounded-card bg-surface">
                 <Image src={pub.image} alt={pub.title} fill sizes="(min-width: 768px) 33vw, 100vw" data-blur-scale="" className="content-img object-cover" />
               </div>
-              <h3 className="t-h3 mt-5">{pub.title}</h3>
-              <p className="t-label mt-1.5 text-ink-soft">{pub.caption}</p>
             </li>
           ))}
         </BlurIn>
