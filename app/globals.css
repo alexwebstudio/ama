@@ -609,3 +609,8 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
   .group:hover .gold-fill::before { opacity: 1; }
   .gold-fill:hover, .group:hover .gold-fill { color: var(--on-accent); border-color: transparent; }
 }
+
+/* ───────── Все карточки сайта: обводка 1px золотом (--accent) ─────────
+   Текстовые и фото-карточки (rounded-card, photo-card), строки расписания, карта.
+   Вне слоя - перекрывает border-line утилит. Не трогает картинку в лайтбоксе галереи и окно записи. */
+.rounded-card:not(img), .photo-card, .schedule-card { border: 1px solid var(--accent); }
