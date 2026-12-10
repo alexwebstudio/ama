@@ -16,7 +16,7 @@ import { Logo } from "@/components/ui/Logo";
 /** Лого в шапке: горизонтальный логотип академии ссылкой на главную. В открытом мобильном меню 40px. */
 export function HeaderLogo({ className = "", menuOpen = false, small = false }: { className?: string; menuOpen?: boolean; small?: boolean }) {
   return (
-    <Link href="/" aria-label={site.ui.homeLabel} className={`hit inline-flex items-center self-center ${className}`}>
+    <Link href="/" aria-label={site.ui.homeLabel} className={`hit inline-flex items-center ${menuOpen ? "self-start lg:self-center" : "self-center"} ${className}`}>
       {/* вверху страницы: мобайл 44px, десктоп 56px; в плашке после скролла: 40 / 44px; в открытом меню 40px */}
       <Logo
         variant="header"
