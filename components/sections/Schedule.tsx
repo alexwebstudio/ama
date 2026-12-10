@@ -3,7 +3,6 @@
 import { site } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { FadeReveal } from "@/components/motion/FadeReveal";
-import { BookButton } from "@/components/ui/Button";
 import { useBooking } from "@/components/booking/BookingProvider";
 
 /** SVG-иконки направлений (линия 1.5, currentColor), без эмодзи. */
@@ -69,11 +68,6 @@ export function Schedule() {
             </li>
           ))}
         </ul>
-        <div className="mt-cta flex justify-center">
-          <BookButton service="trial" className="btn-main md:w-auto">
-            {schedule.cta}
-          </BookButton>
-        </div>
       </div>
     </section>
   );

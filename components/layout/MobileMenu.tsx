@@ -41,7 +41,7 @@ export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
                 href={navHref(item.href, pathname)}
                 onClick={(e) => go(e, item.href)}
                 aria-current={pathname === item.href ? "page" : undefined}
-                className="hover-fill-host t-menu flex h-[52px] items-center justify-between"
+                className="hover-fill-host t-menu flex h-[clamp(40px,6.4svh,52px)] items-center justify-between"
               >
                 <HoverFill>{item.label}</HoverFill>
                 <span aria-hidden="true" className="text-ink-soft">
@@ -53,7 +53,7 @@ export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
         </ul>
       </nav>
 
-      <ul className="mt-6 flex flex-col gap-3" data-menu-item="">
+      <ul className="mt-[clamp(14px,2.8svh,24px)] flex flex-col gap-2.5" data-menu-item="">
         {c.phones.map((p) => (
           <li key={p.href} className="flex items-baseline justify-between gap-4">
             <span className="t-label text-ink-soft">{p.label}</span>
@@ -64,7 +64,7 @@ export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
         ))}
       </ul>
 
-      <div className="mt-auto pt-6" data-menu-item="">
+      <div className="mt-auto pt-[clamp(14px,2.8svh,24px)]" data-menu-item="">
         <Button
           className="w-full"
           onClick={() => {
@@ -74,7 +74,7 @@ export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
         >
           {site.ui.signUpTrial}
         </Button>
-        <SocialButtons compact className="mt-4 justify-center" />
+        <SocialButtons compact className="mt-3 justify-center" />
       </div>
     </div>
   );

@@ -43,8 +43,8 @@ export function Footer() {
             {/* логотип вместо текста; само изображение не перехватывает клики */}
             {/* мобайл - вертикальный логотип 96px; с 768px - как в шапке (горизонтальный) 120px. Целиком, без обрезки */}
             {/* логотип поднят на 15px отрицательным отступом сверху (не transform): над ним только поле подвала */}
-            <Logo variant="stacked" className="pointer-events-none mx-auto -mt-[15px] h-24 object-contain md:hidden" />
-            <Logo variant="header" className="pointer-events-none -mt-[15px] hidden h-[120px] object-contain md:block" />
+            {/* тот же горизонтальный логотип, что на десктопе: мобайл 100px (≈306px в ширину, влезает в 360), с 768px - 120px */}
+            <Logo variant="header" className="pointer-events-none mx-auto -mt-[15px] h-[100px] w-auto object-contain md:mx-0 md:h-[120px]" />
             <p className="mx-auto mt-8 max-w-[34ch] text-on-dark-soft md:mx-0">{f.text}</p>
           </div>
 

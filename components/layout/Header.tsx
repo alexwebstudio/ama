@@ -14,9 +14,9 @@ import { MobileMenuPanel } from "./MobileMenu";
 import { Logo } from "@/components/ui/Logo";
 
 /** Лого в шапке: горизонтальный логотип академии ссылкой на главную. В открытом мобильном меню 40px. */
-export function HeaderLogo({ className = "", menuOpen = false, small = false }: { className?: string; menuOpen?: boolean; small?: boolean }) {
+export function HeaderLogo({ className = "", menuOpen = false, small = false, top = menuOpen }: { className?: string; menuOpen?: boolean; small?: boolean; /** прижать к верху строки (открытое меню и его закрытие) */ top?: boolean }) {
   return (
-    <Link href="/" aria-label={site.ui.homeLabel} className={`hit inline-flex items-center ${menuOpen ? "self-start lg:self-center" : "self-center"} ${className}`}>
+    <Link href="/" aria-label={site.ui.homeLabel} className={`hit inline-flex items-center ${top ? "self-start lg:self-center" : "self-center"} ${className}`}>
       {/* вверху страницы: мобайл 44px, десктоп 56px; в плашке после скролла: 40 / 44px; в открытом меню 40px */}
       <Logo
         variant="header"
@@ -72,7 +72,7 @@ function targetFor(mode: Mode, desktop: boolean, cw: number, vh: number) {
     return { top: 16, width: Math.min(1180, cw - 48), height: 64, borderRadius: 24, glass: 1, padL: 24, padR: 10, btn: 1 };
   }
   // мобайл: кнопка «Записаться» в шапке во всех состояниях, кроме раскрытой панели (там своя CTA)
-  if (mode === "panel") return { top: 12, width: cw - 24, height: Math.min(640, vh - 24), borderRadius: 24, glass: 1, padL: 20, padR: 6, btn: 0 };
+  if (mode === "panel") return { top: 12, width: cw - 24, height: Math.min(680, vh - 24), borderRadius: 24, glass: 1, padL: 20, padR: 6, btn: 0 };
   if (mode === "top") return { top: 8, width: cw, height: 56, borderRadius: 0, glass: 0, padL: 20, padR: 8, btn: 1 };
   return { top: 12, width: cw - 24, height: 56, borderRadius: 24, glass: 1, padL: 20, padR: 6, btn: 1 };
 }
@@ -129,10 +129,21 @@ export function Header() {
       const cw = document.documentElement.clientWidth;
       const t = targetFor(mode, desktop, cw, window.innerHeight);
       const dur = !ready || prefersReducedMotion() ? 0 : 0.5;
-      const ease = "power2.out";
-      gsap.to(card, { top: t.top, width: t.width, height: t.height, borderRadius: t.borderRadius, duration: dur, ease, overwrite: "auto" });
-      gsap.to(glassRef.current, { opacity: t.glass, duration: dur, ease, overwrite: "auto" });
-      gsap.to(rowRef.current, { paddingLeft: t.padL, paddingRight: t.padR, duration: dur, ease, overwrite: "auto" });
+      // закрытие бургера: сначала гаснут пункты (снизу вверх), затем панель плавно сворачивается в шапку
+      const closing = menu === "closing" && dur > 0;
+      const ease = closing ? "power3.inOut" : "power2.out";
+      const cardDur = closing ? 0.6 : dur;
+      const delay = closing ? 0.14 : 0;
+      if (closing) {
+        const items = gsap.utils.toArray<HTMLElement>("[data-menu-item]", card);
+        gsap.to(items, { opacity: 0, y: -10, duration: 0.24, stagger: { each: 0.025, from: "end" }, ease: "power1.in", overwrite: "auto" });
+      }
+      gsap.to(card, { top: t.top, width: t.width, height: t.height, borderRadius: t.borderRadius, duration: cardDur, delay, ease, overwrite: "auto" });
+      gsap.to(glassRef.current, { opacity: t.glass, duration: cardDur, delay, ease, overwrite: "auto" });
+      gsap.to(rowRef.current, { paddingLeft: t.padL, paddingRight: t.padR, duration: cardDur, delay, ease, overwrite: "auto" });
+      // строка 96px → 56px и лого 24px → по центру закрытой шапки - вместе с панелью, без скачка
+      if (closing && !window.matchMedia("(min-width: 1024px)").matches) gsap.to(rowRef.current, { height: 56, paddingTop: 6, duration: cardDur, delay, ease });
+      if (menu !== "closing") gsap.set(rowRef.current, { clearProps: "height,paddingTop" });
       // кнопка «Записаться»: при открытии бургера прячется в том же кадре (без перехода),
       // появляется только после закрытия панели - opacity за .2s
       if (menu !== "closed") {
@@ -151,7 +162,7 @@ export function Header() {
         }
       }
       if (menu === "closing") {
-        gsap.delayedCall(dur, () => setMenu("closed"));
+        gsap.delayedCall(closing ? delay + cardDur : dur, () => setMenu("closed"));
       }
       if (!ready) setReady(true);
     },
@@ -214,7 +225,7 @@ export function Header() {
           background: "var(--menu-dim)",
           opacity: menu === "open" ? 1 : 0,
           pointerEvents: menu === "open" ? "auto" : "none",
-          transition: "opacity .4s",
+          transition: "opacity .6s ease",
         }}
       />
 
@@ -232,7 +243,7 @@ export function Header() {
           ref={rowRef}
           className={`relative flex justify-between px-5 lg:h-full lg:items-center lg:px-10 ${menu === "closed" ? "h-14 items-center" : "h-24 items-start pt-6"}`}
         >
-          <HeaderLogo className="relative z-10 shrink-0" menuOpen={menu === "open"} small={mode === "glass" || mode === "compact"} />
+          <HeaderLogo className="relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
 
           <nav aria-label={site.ui.menu} className="hidden min-w-0 flex-1 justify-center px-6 lg:flex">
             <ul className="flex gap-7 xl:gap-10">
@@ -258,7 +269,7 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className={`relative z-10 flex shrink-0 items-center gap-3 ${menu === "closed" ? "" : "-mt-1 lg:mt-0"}`}>
+          <div className={`relative z-10 flex shrink-0 items-center gap-3 ${menu === "open" ? "-mt-1 lg:mt-0" : ""}`}>
             <button
               ref={btnRef}
               type="button"
