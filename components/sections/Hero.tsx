@@ -97,7 +97,9 @@ function HeroCollage({ src, alt }: { src: string; alt: string }) {
 /**
  * Hero главной. H1 - название академии (как в презентации), золотой градиент только здесь.
  * Мобайл: H1 в 3 строки → строка текста → «Пробное занятие» и «Программы» → строка доверия, всё по центру.
- * Десктоп: H1 в 2 строки на всю ширину, ниже слева строка доверия, справа текст и кнопки.
+ * Планшет и 1024-1279: H1 в 2 строки на всю ширину, ниже слева строка доверия, справа текст и кнопки.
+ * С 1280px (как старый hero): H1 низко, сразу под ним слева строка доверия в одну линию;
+ * справа текст и кнопки - рядом со второй строкой H1, низ кнопок на одной линии со строкой доверия.
  */
 export function Hero() {
   // бренд-шрифт нужен только H1 главной - preload только здесь
@@ -109,8 +111,8 @@ export function Hero() {
       <HeroCollage src={hero.image} alt={hero.imageAlt} />
 
       <div className="relative pt-[80vw] pb-12 md:absolute md:inset-x-0 md:bottom-[96px] md:p-0">
-        <div className="container-x">
-          <FadeReveal as="h1" trigger="load" delay={0.2} className="hero-h1 text-center md:text-left">
+        <div className="container-x xl:grid xl:grid-cols-12 xl:gap-x-6">
+          <FadeReveal as="h1" trigger="load" delay={0.2} className="hero-h1 text-center md:text-left xl:col-start-1 xl:col-end-13 xl:row-start-1">
             {/* строки - фрагменты одного span: box-decoration-break: clone даёт каждой строке свой одинаковый градиент */}
             <span className="hero-title">
               {w1}
@@ -120,9 +122,9 @@ export function Hero() {
             </span>
           </FadeReveal>
 
-          <div className="grid-x mt-6 items-end gap-y-8 md:mt-10">
-            <div className="col-span-4 text-center md:order-1 md:col-span-8 md:text-left lg:order-2 lg:col-start-8 lg:col-end-13">
-              <FadeReveal as="p" trigger="load" delay={0.5} className="t-lead mx-auto max-w-[34ch] text-ink opacity-90 md:mx-0">
+          <div className="grid-x mt-6 items-end gap-y-8 md:mt-10 xl:contents!">
+            <div className="col-span-4 text-center md:order-1 md:col-span-8 md:text-left lg:order-2 lg:col-start-8 lg:col-end-13 xl:relative xl:z-10 xl:col-start-8 xl:col-end-13 xl:row-start-1 xl:row-span-2 xl:self-end">
+              <FadeReveal as="p" trigger="load" delay={0.5} className="t-lead mx-auto max-w-[34ch] text-ink opacity-90 md:mx-0 xl:max-w-[46ch]">
                 {hero.text}
               </FadeReveal>
               <BlurIn trigger="load" delay={0.7} className="mt-7 flex flex-col items-center gap-3 md:mt-6 md:flex-row md:flex-wrap md:gap-4">
@@ -135,7 +137,7 @@ export function Hero() {
               </BlurIn>
             </div>
             {/* строка доверия: 3 равные колонки, разделители 1px */}
-            <FadeReveal as="ul" trigger="load" delay={0.6} childSelector="li" stagger={0.08} className="hero-trust col-span-4 md:order-2 md:col-span-6 lg:order-1 lg:col-start-1 lg:col-end-6">
+            <FadeReveal as="ul" trigger="load" delay={0.6} childSelector="li" stagger={0.08} className="hero-trust col-span-4 md:order-2 md:col-span-6 lg:order-1 lg:col-start-1 lg:col-end-6 xl:col-start-1 xl:col-end-8 xl:row-start-2 xl:mt-[45px]! xl:self-end">
               {hero.facts.map((f) => (
                 <li key={f.label}>
                   <span className="hero-trust__value">{f.value}</span>

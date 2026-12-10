@@ -56,14 +56,15 @@ function ShowMobile({ show }: { show: Show }) {
   return (
     <Link href={showHref(show.id)} className="block">
       <div className="photo-card aspect-[4/3] bg-surface">
-        <Image src={photos[0]} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover" />
+        {/* фото с подиума вертикальные: в кадре 4:3 держим верх (голова и образ), а не середину */}
+        <Image src={photos[0]} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover object-[50%_20%]" />
       </div>
       {/* 2 маленьких - только когда есть оба (без дыры в сетке) */}
       {photos.length >= 3 && (
       <div className="mt-2 grid grid-cols-2 gap-2">
         {photos.slice(1, 3).map((src, i) => (
           <div key={`${i}-${src}`} className="photo-card aspect-square bg-surface">
-            <Image src={src} alt="" fill sizes="50vw" className="content-img object-cover" />
+            <Image src={src} alt="" fill sizes="50vw" className="content-img object-cover object-[50%_20%]" />
           </div>
         ))}
       </div>

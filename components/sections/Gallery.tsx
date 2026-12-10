@@ -57,7 +57,7 @@ function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; in
 
   const item = items[index];
   const arrowCls =
-    "glass absolute top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full t-lead text-ink hover:bg-accent hover:text-on-accent [transition:var(--btn-transition)] md:flex";
+    "glass absolute top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full t-lead text-ink gold-fill [transition:var(--btn-transition)] md:flex";
 
   return (
     <div

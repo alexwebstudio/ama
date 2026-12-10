@@ -40,7 +40,7 @@ function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boole
           </span>
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line t-lead leading-none group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent [transition:var(--btn-transition)]"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line t-lead leading-none gold-fill relative [transition:var(--btn-transition)]"
           >
             {open ? "−" : "+"}
           </span>

@@ -25,7 +25,9 @@
   --accent: #C2A27A;      /* золото - одним плоским цветом */
   --accent-soft: #2A251D; /* фон выбранной карточки в форме */
   --on-accent: #121110;
-  --btn-hover: var(--accent); /* все кнопки при наведении - золото (--accent) */
+  --btn-hover: var(--accent);
+  /* золото заголовка hero: им же заливаются все кнопки при наведении */
+  --gold: linear-gradient(100deg, #8A6A3B 0%, #C9A46A 18%, #F8ECD4 32%, #D8B77E 45%, #A7824B 60%, #F3E3C3 75%, #B8925A 100%);
   --danger: #E0937F;      /* ошибки в формах */
 
   /* скругления: фото, карточки, карта, форма, попап, меню - 24px; поля и чипы - 14px; кнопки - пилюли */
@@ -221,13 +223,7 @@ input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit
 /* соседние секции: отступ между ними = --section-y, а не сумма двух */
 .section + .section { padding-top: 0; }
 
-.after-h2 { margin-top: var(--head-gap); }
-.mt-block { margin-top: var(--block-gap); }
-.mt-cta { margin-top: var(--cta-gap); }
-.gap-card { gap: var(--card-gap); }
-.p-card { padding: var(--card-pad); }
-/* сетка карточек с подписью под фото: между рядами вдвое больше, чтобы подпись не липла к следующему фото */
-.gap-card-rows { column-gap: var(--card-gap); row-gap: calc(var(--card-gap) * 2); }
+/* токены-утилиты отступов (after-h2, mt-block, mt-cta, gap-card, p-card, gap-card-rows) - в конце файла, через @utility */
 
 .measure { max-width: 46ch; }
 
@@ -339,12 +335,12 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
 /* Primary - слоновая кость, при наведении чуть темнее. Без движения и бликов. */
 .btn--primary, .btn--inverse { background-color: var(--ink); color: var(--bg); }
 @media (hover: hover) {
-  .btn--primary:hover:not(:disabled), .btn--inverse:hover:not(:disabled) { background-color: var(--accent); color: var(--on-accent); }
+  .btn--primary:hover:not(:disabled), .btn--inverse:hover:not(:disabled) { color: var(--on-accent); }
 }
 /* Outline - служебная кнопка-пилюля (404, оплата) */
 .btn--outline { border: 1px solid var(--line); color: var(--ink); }
 @media (hover: hover) {
-  .btn--outline:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn--outline:hover:not(:disabled) { border-color: transparent; color: var(--on-accent); }
   /* текстовые кнопки-ссылки: при наведении золото */
   .btn-link { transition: var(--btn-transition); }
   .btn-link:hover { color: var(--accent); }
@@ -466,7 +462,7 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
   white-space: nowrap;
   transition: var(--btn-transition);
 }
-@media (hover: hover) { .social-btn:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); } }
+@media (hover: hover) { .social-btn:hover { color: var(--on-accent); border-color: transparent; } }
 .social-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* 12. Мягкий индикатор ожидания на странице результата оплаты */
@@ -526,6 +522,12 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
 .hero-trust__value { font-family: var(--font-heading); font-weight: 500; font-size: 20px; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 .hero-trust__label { font-family: var(--font-heading); font-weight: 300; font-size: 12px; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
 @media (min-width: 768px) { .hero-trust__value { font-size: 22px; } }
+/* с 1280px (как старый hero): строка доверия в одну линию под H1, цифра и подпись рядом */
+@media (min-width: 1280px) {
+  .hero-trust { display: flex; align-items: center; }
+  .hero-trust li { flex-direction: row; align-items: baseline; gap: 10px; padding: 4px 28px; text-align: left; }
+  .hero-trust li:first-child { padding-left: 0; }
+}
 
 /* Hero: H1 = название академии. Бренд-шрифт Inter Tight (латиница), капс. Самый крупный текст страницы */
 @font-face {
@@ -541,7 +543,7 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
 @media (min-width: 768px) { .hero-h1 { font-size: clamp(64px, 7.2vw, 120px); text-wrap: wrap; } }
 /* золотой градиент «фольга», как в презентации: только H1 hero, статичный */
 .hero-title {
-  background: linear-gradient(100deg, #8A6A3B 0%, #C9A46A 18%, #F8ECD4 32%, #D8B77E 45%, #A7824B 60%, #F3E3C3 75%, #B8925A 100%);
+  background: var(--gold);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
@@ -578,4 +580,30 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
 /* сетка в 2 колонки с нечётным числом карточек: последняя по центру, без дыры справа (с 1024px - 3 колонки) */
 @media (max-width: 1023px) {
   .grid-odd-center > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - var(--card-gap) / 2); }
+}
+
+/* ───────── Утилиты отступов (токены выше) ───────── */
+/* @utility, а не обычный класс: иначе Tailwind не понимает префиксы md:/lg: (md:p-card молча не работал) */
+@utility after-h2 { margin-top: var(--head-gap); }
+@utility mt-block { margin-top: var(--block-gap); }
+@utility mt-cta { margin-top: var(--cta-gap); }
+@utility gap-card { gap: var(--card-gap); }
+@utility p-card { padding: var(--card-pad); }
+/* сетка карточек с подписью под фото: между рядами вдвое больше, чтобы подпись не липла к следующему фото */
+@utility gap-card-rows { column-gap: var(--card-gap); row-gap: calc(var(--card-gap) * 2); }
+
+/* ───────── Наведение на кнопки: золотой градиент заголовка hero (--gold) ─────────
+   Градиент нельзя плавно сменить через background-color, поэтому он лежит слоем ::before и проявляется opacity. */
+.btn:not(.absolute), .social-btn { position: relative; }
+.btn, .social-btn, .gold-fill { isolation: isolate; }
+.btn::before, .social-btn::before, .gold-fill::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit;
+  background: var(--gold); opacity: 0; transition: opacity .45s ease; pointer-events: none;
+}
+@media (hover: hover) {
+  .btn:hover:not(:disabled):not([aria-disabled="true"])::before,
+  .social-btn:hover::before,
+  .gold-fill:hover::before,
+  .group:hover .gold-fill::before { opacity: 1; }
+  .gold-fill:hover, .group:hover .gold-fill { color: var(--on-accent); border-color: transparent; }
 }
