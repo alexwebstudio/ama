@@ -981,6 +981,12 @@ const siteRaw = {
       { value: "Более 200 млн", label: "просмотров в соцсетях академии" },
     ] satisfies ReachCard[],
     reachNote: "Instagram и TikTok академии",
+    // скриншоты статистики (как до итерации 6): мобайл - первый большой, два маленьких; десктоп - 3 в ряд
+    reachImages: [
+      { src: img("ama/reach-videos.jpg"), alt: "Статистика просмотров роликов академии", position: "50% 50%" },
+      { src: img("ama/reach-views.jpg"), alt: "Статистика просмотров Instagram академии", position: "50% 0%" },
+      { src: img("ama/reach-interactions.jpg"), alt: "Статистика взаимодействий Instagram академии", position: "50% 0%" },
+    ],
     galleryTitle: "Фотогалерея",
     gallery: [
       { src: PH, alt: "Здесь будет фото" },
