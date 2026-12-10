@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Fragment } from "react";
 import { site } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { DashList } from "@/components/ui/DashList";
@@ -9,8 +10,14 @@ import { Founder } from "./Team";
 
 const a = site.aboutPage;
 
-/** История и опыт - как второй блок главной: заголовок и текст по центру, ниже фото на всю ширину. */
+/** История и опыт: десктоп - текст слева, фото справа.
+ * Мобайл и планшет: фото после первого абзаца, чтобы оно не стояло вплотную к фото основательницы в следующем блоке. */
 export function History() {
+  const photo = (cls: string) => (
+    <BlurIn className={`relative aspect-[4/3] overflow-hidden rounded-card bg-surface md:aspect-[3/2] ${cls}`}>
+      <Image src={a.historyImage} alt={a.historyImageAlt} fill sizes="(min-width: 1024px) 42vw, 100vw" data-blur-scale="" className="content-img object-cover" />
+    </BlurIn>
+  );
   return (
     <section className="section">
       <div className="container-x">
@@ -18,23 +25,15 @@ export function History() {
           <div className="m-center col-span-4 md:col-span-8 lg:col-start-1 lg:col-end-7">
             <Heading text={a.historyTitle} className="t-h2" />
             <FadeReveal childSelector="p" className="after-h2 flex flex-col gap-[18px] md:max-w-[68ch]">
-              {a.history.map((p) => (
-                <p key={p} className="t-body">
-                  {p}
-                </p>
+              {a.history.map((p, i) => (
+                <Fragment key={p}>
+                  <p className="t-body">{p}</p>
+                  {i === 0 && photo("my-[calc(var(--block-gap)-18px)] lg:hidden")}
+                </Fragment>
               ))}
             </FadeReveal>
           </div>
-          <BlurIn className="relative col-span-4 aspect-[4/3] overflow-hidden rounded-card bg-surface md:col-span-8 md:aspect-[3/2] lg:col-start-8 lg:col-end-13 lg:aspect-[4/3]">
-            <Image
-              src={a.historyImage}
-              alt={a.historyImageAlt}
-              fill
-              sizes="(min-width: 1024px) 42vw, 100vw"
-              data-blur-scale=""
-              className="content-img object-cover"
-            />
-          </BlurIn>
+          {photo("hidden lg:block lg:col-start-8 lg:col-end-13 lg:aspect-[4/3]")}
         </div>
       </div>
     </section>
