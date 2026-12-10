@@ -479,7 +479,7 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
 /* 13. Мобайл (<768px): размеры шрифтов только токенами (раздел 1); от заголовка до контента 32px.
    Заголовок по центру - описание под ним тоже по центру (колонка 340px). */
 @media (max-width: 767px) {
-  .section-lead, .m-center p.t-body, .m-read { text-align: center; max-width: 340px; margin-inline: auto; }
+  .section-lead, .m-center p.t-body, .m-read { text-align: center; max-width: 340px; margin-inline: auto; text-wrap: pretty; }
   /* H1 внутренних страниц = кегль H1 главной (min(15vw, 64px), 58.5px на 390), уменьшается, только если длинное слово не влезает */
   .page-h1 { font-size: min(15vw, 64px, calc((100vw - 40px) / (var(--h1-chars) * .58))); }
   .m-center p.t-body { width: 100%; }
