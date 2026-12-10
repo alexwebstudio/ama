@@ -23,10 +23,12 @@ export function PageHero({
   crumbs?: { label: string; href: string }[];
   caption?: string;
 }) {
+  // самое длинное слово заголовка: на мобайле кегль как у H1 главной, но слово целиком влезает в строку
+  const longest = Math.max(...title.split(/[\s ]+/).map((w) => w.length));
   return (
     <section id="top" data-hero="" className="relative h-[70svh] min-h-[520px] overflow-hidden text-ink">
       <HeroPhoto src={image} alt={imageAlt} pos={imagePosition} />
-      <div className="absolute bottom-10 flex flex-col items-center text-center md:bottom-14 md:items-start md:text-left" style={{ left: "var(--edge)", right: "var(--edge)" }}>
+      <div className="absolute bottom-10 flex flex-col items-center text-center md:bottom-14 md:items-start md:text-left" style={{ left: "var(--edge)", right: "var(--edge)", ["--h1-chars" as string]: longest }}>
         <FadeReveal as="nav" trigger="load" aria-label={site.ui.breadcrumbs}>
           <ol className="t-label flex flex-wrap items-center justify-center gap-2 text-ink-soft md:justify-start">
             {[{ label: site.ui.home, href: "/" }, ...crumbs].map((c) => (
@@ -49,7 +51,7 @@ export function PageHero({
           text={title}
           trigger="load"
           delay={0.1}
-          className="t-h2 mt-5 max-w-[16ch] !text-[clamp(40px,7vw,104px)] !leading-[.95]"
+          className="t-h2 page-h1 mt-5 max-w-[16ch] md:!text-[clamp(40px,7vw,104px)] !leading-[.95]"
         />
         {caption && (
           <FadeReveal as="p" trigger="load" delay={0.5} className="t-label mt-5 text-ink-soft">
