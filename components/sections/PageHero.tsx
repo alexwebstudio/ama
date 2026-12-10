@@ -51,7 +51,7 @@ export function PageHero({
           text={title}
           trigger="load"
           delay={0.1}
-          className="t-h2 page-h1 mt-5 max-w-[16ch] md:!text-[clamp(40px,7vw,104px)] !leading-[.95]"
+          className="t-h2 page-h1 mt-5 max-w-[16ch] md:!text-[clamp(64px,7.2vw,120px)] !leading-[.95]"
         />
         {caption && (
           <FadeReveal as="p" trigger="load" delay={0.5} className="t-label mt-5 text-ink-soft">
