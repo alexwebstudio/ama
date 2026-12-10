@@ -3,7 +3,8 @@ import { Heading } from "@/components/ui/Heading";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { FadeReveal } from "@/components/motion/FadeReveal";
 
-export function Steps({ title, steps, className = "section" }: { title: string; steps: Step[]; className?: string }) {
+/** tight - «Подход к обучению» на /about: на мобайле пункты плотнее и ровнее (на страницах программ без изменений). */
+export function Steps({ title, steps, className = "section", tight = false }: { title: string; steps: Step[]; className?: string; tight?: boolean }) {
   return (
     <section className={className}>
       <div className="container-x">
@@ -12,13 +13,13 @@ export function Steps({ title, steps, className = "section" }: { title: string; 
           as="ol"
           childSelector="li"
           stagger={0.1}
-          className="after-h2 grid grid-cols-1 gap-card-rows md:grid-cols-2 lg:grid-cols-12"
+          className={`after-h2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 ${tight ? "gap-y-8 md:gap-card-rows" : "gap-card-rows"}`}
         >
           {steps.map((step) => (
             <li key={step.num} className="m-center flex flex-col border-t border-line pt-6 lg:col-span-3">
               <div className="t-num">{step.num}</div>
-              <h3 className="t-h3 mt-6 md:mt-10">{step.title}</h3>
-              <FadeReveal as="p" className="t-body mt-3 max-w-[46ch] text-ink-soft">
+              <h3 className={`t-h3 md:mt-10 ${tight ? "mt-3" : "mt-6"}`}>{step.title}</h3>
+              <FadeReveal as="p" className="t-body mt-3 max-w-[46ch] text-ink-soft max-md:mx-auto">
                 {step.text}
               </FadeReveal>
             </li>

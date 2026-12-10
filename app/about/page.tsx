@@ -15,7 +15,7 @@ export default function AboutPage() {
       <PageHero title={p.title} image={p.image} imageAlt={p.imageAlt} imagePosition={p.imagePosition} />
       <History />
       <FounderSection />
-      <Steps title={a.stepsTitle} steps={a.steps} />
+      <Steps title={a.stepsTitle} steps={a.steps} tight />
       <ForWhom />
       <Space />
       <Partners />

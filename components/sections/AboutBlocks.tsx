@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { site } from "@/content/site";
+import { Fragment } from "react";
+import { site, hasPhoto, isRealPhoto } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { DashList } from "@/components/ui/DashList";
 import { BookButton } from "@/components/ui/Button";
@@ -9,8 +10,14 @@ import { Founder } from "./Team";
 
 const a = site.aboutPage;
 
-/** История и опыт - как второй блок главной: заголовок и текст по центру, ниже фото на всю ширину. */
+/** История и опыт: десктоп - текст слева, фото справа.
+ * Мобайл и планшет: фото после первого абзаца, чтобы оно не стояло вплотную к фото основательницы в следующем блоке. */
 export function History() {
+  const photo = (cls: string) => (
+    <BlurIn className={`relative aspect-[4/3] overflow-hidden rounded-card bg-surface md:aspect-[3/2] ${cls}`}>
+      <Image src={a.historyImage} alt={a.historyImageAlt} fill sizes="(min-width: 1024px) 42vw, 100vw" data-blur-scale="" className="content-img object-cover" />
+    </BlurIn>
+  );
   return (
     <section className="section">
       <div className="container-x">
@@ -18,23 +25,15 @@ export function History() {
           <div className="m-center col-span-4 md:col-span-8 lg:col-start-1 lg:col-end-7">
             <Heading text={a.historyTitle} className="t-h2" />
             <FadeReveal childSelector="p" className="after-h2 flex flex-col gap-[18px] md:max-w-[68ch]">
-              {a.history.map((p) => (
-                <p key={p} className="t-body">
-                  {p}
-                </p>
+              {a.history.map((p, i) => (
+                <Fragment key={p}>
+                  <p className="t-body">{p}</p>
+                  {i === 0 && photo("my-[calc(var(--block-gap)-18px)] lg:hidden")}
+                </Fragment>
               ))}
             </FadeReveal>
           </div>
-          <BlurIn className="relative col-span-4 aspect-[4/3] overflow-hidden rounded-card bg-surface md:col-span-8 md:aspect-[3/2] lg:col-start-8 lg:col-end-13 lg:aspect-[4/3]">
-            <Image
-              src={a.historyImage}
-              alt={a.historyImageAlt}
-              fill
-              sizes="(min-width: 1024px) 42vw, 100vw"
-              data-blur-scale=""
-              className="content-img object-cover"
-            />
-          </BlurIn>
+          {photo("hidden lg:block lg:col-start-8 lg:col-end-13 lg:aspect-[4/3]")}
         </div>
       </div>
     </section>
@@ -66,9 +65,14 @@ export function ForWhom({ title = a.forWhomTitle, className = "section pt-0 md:p
               className="m-center flex flex-col justify-between gap-10 rounded-card bg-surface p-card md:min-h-[380px]"
             >
               <div>
-                <h3 className="t-h3">{card.title}</h3>
-                <p className="t-price mt-3">{card.ages}</p>
-                <DashList items={card.items} className="mt-8" />
+                {/* мобайл: шапка карточки как на главной - «Дети 3,5-9 лет» одной строкой и золотая черта, без крупных цифр над заголовком блока */}
+                <h3 className="t-h3">
+                  {card.title}
+                  <span className="md:hidden"> {card.ages}</span>
+                </h3>
+                <div aria-hidden="true" className="rule-gold mx-auto mt-4 w-16 md:hidden" />
+                <p className="t-price mt-3 max-md:hidden">{card.ages}</p>
+                <DashList items={card.items} className="mt-4 md:mt-8" />
               </div>
               <BookButton service="trial" group={card.groupId} className="btn-main md:w-auto md:self-start">
                 {site.ui.signUp}
@@ -120,9 +124,9 @@ export function Space() {
 }
 
 /**
- * Партнёры: 3 в ряд на всех экранах. Карточка --surface с рамкой, 88px (с 768px - 120px).
- * Логотип (поле logo в site.ts, файлы - public/images/partners/<slug>.png): ч/б, по наведению ярче, под ним название.
- * Пока логотипа нет - только название.
+ * Партнёры: 3 в ряд на всех экранах, в карточке только картинка (без текста).
+ * Картинки - поле logo в site.ts; пока стоит заглушка «Здесь будет фото». Название партнёра - в alt.
+ * Мобайл: квадрат; с 768px - высота 120px (как было).
  */
 export function Partners() {
   return (
@@ -130,25 +134,15 @@ export function Partners() {
       <div className="container-x">
         <Heading text={a.partnersTitle} className="t-h2" />
         <BlurIn as="ul" childSelector="li" stagger={0.03} className="after-h2 grid grid-cols-3 gap-2 md:gap-3">
-          {a.partners.map((p) => (
-            <li
-              key={p.name}
-              className="group flex h-[88px] min-w-0 flex-col items-center justify-center gap-2 rounded-card border border-line bg-surface px-2 text-center md:h-[120px] md:px-4"
-            >
-              {p.logo ? (
-                <>
-                  <Image
-                    src={p.logo}
-                    alt=""
-                    width={240}
-                    height={96}
-                    className="h-auto max-h-8 w-auto max-w-[70%] object-contain opacity-80 [filter:grayscale(1)_brightness(1.6)] transition-opacity duration-300 group-hover:opacity-100 md:max-h-12"
-                  />
-                  <span className="t-small w-full truncate text-ink-soft">{p.name}</span>
-                </>
-              ) : (
-                <span className="t-label">{p.name}</span>
-              )}
+          {a.partners.filter((p) => hasPhoto(p.logo)).map((p) => (
+            <li key={p.name} className="relative aspect-square min-w-0 overflow-hidden rounded-card border border-line bg-surface md:aspect-auto md:h-[120px]">
+              <Image
+                src={p.logo!}
+                alt={p.name}
+                fill
+                sizes="(min-width: 1024px) 400px, 33vw"
+                className={isRealPhoto(p.logo) ? "object-contain p-3 md:p-5" : "object-cover"}
+              />
             </li>
           ))}
         </BlurIn>

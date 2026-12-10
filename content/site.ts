@@ -98,7 +98,7 @@ export type Show = {
   gallery: string[];
 };
 export type Publication = { title: string; caption: string; image: string };
-export type Partner = { name: string; /** логотип пришлёт заказчик */ logo?: string };
+export type Partner = { name: string; /** картинка карточки (пришлёт заказчик), пока PH - «Здесь будет фото»; name - только для alt */ logo?: string };
 export type GalleryItem = { src: string; alt: string };
 export type ReachCard = { value: string; label: string };
 export type Reason = { title: string; text: string; image: string; alt: string };
@@ -860,10 +860,10 @@ const siteRaw = {
     historyImageAlt: "Фотостудия академии: свет и циклорама",
     stepsTitle: "Подход к обучению",
     steps: [
-      { num: "01", title: "Диагностика", text: "Знакомимся, определяем уровень и цели." },
-      { num: "02", title: "Группа по возрасту", text: "Занятия с ровесниками." },
-      { num: "03", title: "Практика", text: "Съёмки, дефиле, сцена." },
-      { num: "04", title: "Показы", text: "Отборы и выход на подиум." },
+      { num: "01", title: "Диагностика", text: "Знакомимся, определяем уровень и цели. Подбираем программу: дефиле и позинг, фото и видео, актёрское мастерство, fashion-дизайн и стиль, психология уверенности." },
+      { num: "02", title: "Группа по возрасту", text: "Занятия с ровесниками: малыши с 3 лет, подростки, PRO, взрослые и женская группа 45+. Многоуровневое обучение: программа растёт вместе с учеником." },
+      { num: "03", title: "Практика", text: "Съёмки, дефиле, сцена. Ребёнок привыкает к камере и уверенно держится в кадре, получает навыки публичных выступлений: уверенная речь, сцена без страха." },
+      { num: "04", title: "Показы", text: "Отборы и выход на подиум: Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day, Fashion Week Bozjyra. Ученики попадают в fashion-журналы." },
     ] satisfies Step[],
     forWhomTitle: "Для кого",
     forWhom: [
@@ -915,24 +915,25 @@ const siteRaw = {
       },
     ] satisfies PhotoCard[],
     partnersTitle: "Партнёры",
+    // картинки партнёров: заменить PH на img("partners/<файл>") - файлы в public/images/partners/
     partners: [
-      { name: "Kazakhstan Fashion Day" },
-      { name: "Fashion Factor" },
-      { name: "Emirates Fashion Week" },
-      { name: "Türkiye Fashion Week" },
-      { name: "Kids Corp" },
-      { name: "Andres Model Agency" },
-      { name: "Monro Models" },
-      { name: "Cambridge Academy" },
-      { name: "Infinity Fashion Week" },
-      { name: "Tamos Education" },
-      { name: "KFW" },
-      { name: "Queen Almaty" },
-      { name: "Almaty Fashion Air" },
-      { name: "Fashion Week Bozjyra" },
-      { name: "Miss Qazaqstan" },
-      { name: "Ticketon" },
-      { name: "Yaya Children" },
+      { name: "Kazakhstan Fashion Day", logo: PH },
+      { name: "Fashion Factor", logo: PH },
+      { name: "Emirates Fashion Week", logo: PH },
+      { name: "Türkiye Fashion Week", logo: PH },
+      { name: "Kids Corp", logo: PH },
+      { name: "Andres Model Agency", logo: PH },
+      { name: "Monro Models", logo: PH },
+      { name: "Cambridge Academy", logo: PH },
+      { name: "Infinity Fashion Week", logo: PH },
+      { name: "Tamos Education", logo: PH },
+      { name: "KFW", logo: PH },
+      { name: "Queen Almaty", logo: PH },
+      { name: "Almaty Fashion Air", logo: PH },
+      { name: "Fashion Week Bozjyra", logo: PH },
+      { name: "Miss Qazaqstan", logo: PH },
+      { name: "Ticketon", logo: PH },
+      { name: "Yaya Children", logo: PH },
       // TODO: 18-й партнёр - уточнить у заказчика (в списке из презентации 17 названий)
     ] as Partner[],
   },
@@ -980,6 +981,12 @@ const siteRaw = {
       { value: "Более 200 млн", label: "просмотров в соцсетях академии" },
     ] satisfies ReachCard[],
     reachNote: "Instagram и TikTok академии",
+    // скриншоты статистики (как до итерации 6): мобайл - первый большой, два маленьких; десктоп - 3 в ряд
+    reachImages: [
+      { src: img("ama/reach-videos.jpg"), alt: "Статистика просмотров роликов академии", position: "50% 50%" },
+      { src: img("ama/reach-views.jpg"), alt: "Статистика просмотров Instagram академии", position: "50% 0%" },
+      { src: img("ama/reach-interactions.jpg"), alt: "Статистика взаимодействий Instagram академии", position: "50% 0%" },
+    ],
     galleryTitle: "Фотогалерея",
     gallery: [
       { src: PH, alt: "Здесь будет фото" },

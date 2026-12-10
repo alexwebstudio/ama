@@ -9,6 +9,7 @@ const p = site.achievementsPage;
 
 /** Публикации: 3 карточки 3:4 в ряд. */
 export function Publications() {
+  // только обложки (места под фото), без подписей: публикации заказчик добавит позже; название - в alt
   // без обложки публикация не показывается (TODO: обложки от заказчика)
   const pubs = p.publications.filter((x) => hasPhoto(x.image));
   if (!pubs.length) return null;
@@ -23,8 +24,6 @@ export function Publications() {
               <div className="relative aspect-[3/4] w-full overflow-hidden rounded-card bg-surface">
                 <Image src={pub.image} alt={pub.title} fill sizes="(min-width: 768px) 33vw, 100vw" data-blur-scale="" className="content-img object-cover" />
               </div>
-              <h3 className="t-h3 mt-5">{pub.title}</h3>
-              <p className="t-label mt-1.5 text-ink-soft">{pub.caption}</p>
             </li>
           ))}
         </BlurIn>
@@ -33,7 +32,8 @@ export function Publications() {
   );
 }
 
-/** Охваты: только одна цифра от заказчика - «Более 200 млн просмотров» (остальные цифры и скриншоты статистики убраны). */
+/** Охваты: цифра от заказчика «Более 200 млн просмотров» и скриншоты статистики.
+ * Мобайл - как показы на главной: 1 большое фото 4:3 и 2 маленьких квадрата; с 768px - 3 в ряд 4:5 (как было). */
 export function Reach() {
   const r = p.reach[0];
   return (
@@ -45,6 +45,24 @@ export function Reach() {
           <p className="t-label mt-3 text-ink-soft">{r.label}</p>
           <p className="t-small mt-4 text-ink-soft">{p.reachNote}</p>
         </FadeReveal>
+        <BlurIn as="ul" childSelector="li" className="mt-block grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-card">
+          {p.reachImages.map((im, i) => (
+            <li
+              key={im.src}
+              className={`photo-card relative bg-surface md:aspect-[4/5] ${i === 0 ? "col-span-2 aspect-[4/3] md:col-span-1" : "aspect-square"}`}
+            >
+              <Image
+                src={im.src}
+                alt={im.alt}
+                fill
+                sizes={i === 0 ? "(min-width: 768px) 33vw, calc(100vw - 40px)" : "(min-width: 768px) 33vw, 50vw"}
+                data-blur-scale=""
+                className="content-img object-cover"
+                style={{ objectPosition: im.position }}
+              />
+            </li>
+          ))}
+        </BlurIn>
       </div>
     </section>
   );
