@@ -28,9 +28,10 @@ export function Founder({ nameAs = "h3" }: { nameAs?: "h2" | "h3" }) {
         <p className="t-label text-ink-soft">{f.label}</p>
         <Heading as={nameAs} text={f.name} className="t-founder mt-4" />
         <div aria-hidden="true" className="rule-gold mx-auto my-7 w-[120px] max-w-full md:mx-0" />
-        <FadeReveal as="ul" childSelector="li" stagger={0.08} className="m-center flex flex-col gap-3">
+        {/* мобайл: строки регалий уже колонки описания (300px), переносы ровные */}
+        <FadeReveal as="ul" childSelector="li" stagger={0.08} className="m-center flex flex-col gap-3 max-md:mx-auto max-md:w-full max-md:max-w-[300px]">
           {f.roles.map((r) => (
-            <li key={r} className="t-lead font-heading font-light uppercase">
+            <li key={r} className="t-lead font-heading font-light uppercase max-md:[text-wrap:balance]">
               {r}
             </li>
           ))}
