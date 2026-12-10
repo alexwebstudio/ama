@@ -65,9 +65,14 @@ export function ForWhom({ title = a.forWhomTitle, className = "section pt-0 md:p
               className="m-center flex flex-col justify-between gap-10 rounded-card bg-surface p-card md:min-h-[380px]"
             >
               <div>
-                <h3 className="t-h3">{card.title}</h3>
-                <p className="t-price mt-3">{card.ages}</p>
-                <DashList items={card.items} className="mt-8" />
+                {/* мобайл: шапка карточки как на главной - «Дети 3,5-9 лет» одной строкой и золотая черта, без крупных цифр над заголовком блока */}
+                <h3 className="t-h3">
+                  {card.title}
+                  <span className="md:hidden"> {card.ages}</span>
+                </h3>
+                <div aria-hidden="true" className="rule-gold mx-auto mt-4 w-16 md:hidden" />
+                <p className="t-price mt-3 max-md:hidden">{card.ages}</p>
+                <DashList items={card.items} className="mt-4 md:mt-8" />
               </div>
               <BookButton service="trial" group={card.groupId} className="btn-main md:w-auto md:self-start">
                 {site.ui.signUp}
