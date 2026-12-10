@@ -1,25 +1,28 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { HoverFill } from "@/components/ui/HoverFill";
 import { useBooking } from "@/components/booking/BookingProvider";
-import { useLenis } from "@/components/motion/SmoothScroll";
-import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { setScrollLock, useLenis } from "@/components/motion/SmoothScroll";
+import { gsap, useGSAP, prefersReducedMotion, isLite } from "@/lib/gsap";
 import { blurInSet, blurInTo } from "@/lib/effects";
 import { MobileMenuPanel } from "./MobileMenu";
+import { Logo } from "@/components/ui/Logo";
 
-/** Лого: «AMA» - шрифт и настройки лого LUMEN (Inter Tight 400, 18px, трекинг .08em). */
-export function Logo({ className = "" }: { className?: string }) {
+/** Лого в шапке: горизонтальный логотип академии ссылкой на главную. В открытом мобильном меню 40px. */
+export function HeaderLogo({ className = "", menuOpen = false, small = false }: { className?: string; menuOpen?: boolean; small?: boolean }) {
   return (
-    <Link
-      href="/"
-      aria-label={site.ui.homeLabel}
-      className={`hit brand-logo inline-flex items-center ${className}`}
-    >
-      {site.brand.short}
+    <Link href="/" aria-label={site.ui.homeLabel} className={`hit inline-flex items-center self-center ${className}`}>
+      {/* вверху страницы: мобайл 44px, десктоп 56px; в плашке после скролла: 40 / 44px; в открытом меню 40px */}
+      <Logo
+        variant="header"
+        priority
+        className={`transition-[height] duration-500 ease-out ${menuOpen ? "h-10" : small ? "h-10 lg:h-11" : "h-11 lg:h-14"}`}
+      />
     </Link>
   );
 }
@@ -130,12 +133,22 @@ export function Header() {
       gsap.to(card, { top: t.top, width: t.width, height: t.height, borderRadius: t.borderRadius, duration: dur, ease, overwrite: "auto" });
       gsap.to(glassRef.current, { opacity: t.glass, duration: dur, ease, overwrite: "auto" });
       gsap.to(rowRef.current, { paddingLeft: t.padL, paddingRight: t.padR, duration: dur, ease, overwrite: "auto" });
-      gsap.to(btnRef.current, { opacity: t.btn, scale: t.btn ? 1 : 0.9, duration: dur, ease, overwrite: "auto" });
+      // кнопка «Записаться»: при открытии бургера прячется в том же кадре (без перехода),
+      // появляется только после закрытия панели - opacity за .2s
+      if (menu !== "closed") {
+        gsap.killTweensOf(btnRef.current);
+        gsap.set(btnRef.current, { opacity: 0, scale: 1 });
+      } else {
+        gsap.to(btnRef.current, { opacity: t.btn, scale: 1, duration: dur ? 0.2 : 0, ease: "none", overwrite: "auto" });
+      }
 
       if (menu === "open" && dur) {
         const items = gsap.utils.toArray<HTMLElement>("[data-menu-item]", card);
-        blurInSet(items);
-        blurInTo(items, { stagger: 0.05, delay: 0.1 });
+        if (isLite()) gsap.fromTo(items, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.05, delay: 0.1, ease: "power2.out", clearProps: "opacity,transform" });
+        else {
+          blurInSet(items);
+          blurInTo(items, { stagger: 0.05, delay: 0.1 });
+        }
       }
       if (menu === "closing") {
         gsap.delayedCall(dur, () => setMenu("closed"));
@@ -165,7 +178,7 @@ export function Header() {
   // Lenis, Esc, фокус в открытой мобильной панели
   useEffect(() => {
     if (menu !== "open") return;
-    lenis?.stop();
+    setScrollLock(lenis, true);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeMenu();
       if (e.key === "Tab" && cardRef.current) {
@@ -184,11 +197,11 @@ export function Header() {
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      lenis?.start();
+      setScrollLock(lenis, false);
     };
   }, [menu, lenis, closeMenu]);
 
-  const btnVisible = mode !== "panel";
+  const btnVisible = menu === "closed";
 
   return (
     <>
@@ -207,14 +220,19 @@ export function Header() {
 
       <header
         ref={cardRef}
+        data-menu={menu}
         className="fixed top-2 left-1/2 z-50 h-14 w-full -translate-x-1/2 lg:top-0 overflow-hidden lg:h-20 lg:w-[min(1440px,100%)]"
         style={{ color: "var(--ink)" }}
       >
         {/* стекло - отдельный слой, проявляется при морфе */}
         <div ref={glassRef} aria-hidden="true" className="glass pointer-events-none absolute inset-0" style={{ opacity: 0, borderRadius: "inherit" }} />
 
-        <div ref={rowRef} className="relative flex h-14 items-center justify-between px-5 lg:h-full lg:px-10">
-          <Logo className="relative z-10 shrink-0" />
+        {/* открытое меню: лого 40px, сверху 24px, до первого пункта 32px (строка 96px) */}
+        <div
+          ref={rowRef}
+          className={`relative flex justify-between px-5 lg:h-full lg:items-center lg:px-10 ${menu === "closed" ? "h-14 items-center" : "h-24 items-start pt-6"}`}
+        >
+          <HeaderLogo className="relative z-10 shrink-0" menuOpen={menu === "open"} small={mode === "glass" || mode === "compact"} />
 
           <nav aria-label={site.ui.menu} className="hidden min-w-0 flex-1 justify-center px-6 lg:flex">
             <ul className="flex gap-7 xl:gap-10">
@@ -224,7 +242,7 @@ export function Header() {
                   <li key={item.href} className="relative">
                     <Link
                       href={navHref(item.href, pathname)}
-                      className="t-nav hover-fill-host whitespace-nowrap"
+                      className="t-nav hover-fill-host hit whitespace-nowrap"
                       aria-current={isActive ? "page" : undefined}
                     >
                       <HoverFill>{item.label}</HoverFill>
@@ -240,19 +258,19 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="relative z-10 flex shrink-0 items-center gap-1">
+          <div className={`relative z-10 flex shrink-0 items-center gap-3 ${menu === "closed" ? "" : "-mt-1 lg:mt-0"}`}>
             <button
               ref={btnRef}
               type="button"
               onClick={() => openBooking()}
               tabIndex={btnVisible ? 0 : -1}
               aria-hidden={!btnVisible}
-              className="btn btn--primary h-10 shrink-0 rounded-full px-4 text-[12px] lg:h-10 lg:px-5 lg:text-[13px]"
-              style={{ opacity: 0, pointerEvents: btnVisible ? "auto" : "none" }}
+              className="btn btn--primary hit header-btn h-10 shrink-0 rounded-full px-[18px] lg:px-5"
+              style={{ opacity: 0, visibility: btnVisible ? "visible" : "hidden", transition: "var(--btn-transition)", pointerEvents: btnVisible ? "auto" : "none" }}
             >
               <span>{site.ui.signUp}</span>
-              <span className="btn__arrow hidden lg:inline" aria-hidden="true">
-                ↗
+              <span className="btn__arrow hidden lg:inline-flex" aria-hidden="true">
+                <Arrow dir="up-right" />
               </span>
             </button>
 

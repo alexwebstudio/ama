@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { programById, serviceById, site, teacherById, type Program } from "@/content/site";
+import { programById, serviceById, site, teacherById, type Program, hasPhoto } from "@/content/site";
 import { formatTenge, nbHyphen } from "@/lib/format";
 import { PageHero } from "@/components/sections/PageHero";
 import { Steps } from "@/components/sections/Steps";
@@ -33,19 +33,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, images: [{ url: p.image }] },
+    openGraph: { title, description, url: path, images: [{ url: hasPhoto(p.image) ? p.image : site.seo.ogImage }] },
   };
 }
 
 /** О программе: десктоп - текст слева, фото справа; мобайл - текст по центру, фото под ним. */
 function AboutProgram({ p }: { p: Program }) {
+  const photo = hasPhoto(p.aboutImage);
   return (
     <section className="section">
       <div className="container-x">
         <div className="grid-x items-start gap-y-10">
-          <div className="m-center col-span-4 md:col-span-8 lg:col-start-1 lg:col-end-6">
+          <div className={`m-center col-span-4 md:col-span-8 lg:col-start-1 ${photo ? "lg:col-end-6" : "lg:col-end-10"}`}>
             <Heading text={t.aboutTitle} className="t-h2" />
-            <FadeReveal childSelector="p" className="after-h2 flex flex-col gap-[18px] md:max-w-[46ch]">
+            <FadeReveal childSelector="p" className={`after-h2 flex flex-col gap-[18px] ${photo ? "md:max-w-[46ch]" : "md:max-w-[68ch]"}`}>
               {p.about.map((x) => (
                 <p key={x} className="t-body">
                   {x}
@@ -53,6 +54,7 @@ function AboutProgram({ p }: { p: Program }) {
               ))}
             </FadeReveal>
           </div>
+          {photo && (
           <BlurIn className="relative col-span-4 aspect-[4/3] overflow-hidden rounded-card bg-surface md:col-span-8 md:aspect-[3/2] lg:col-start-7 lg:col-end-13 lg:aspect-[4/3]">
             <Image
               src={p.aboutImage}
@@ -63,6 +65,7 @@ function AboutProgram({ p }: { p: Program }) {
               className="content-img object-cover"
             />
           </BlurIn>
+          )}
         </div>
       </div>
     </section>
@@ -72,7 +75,7 @@ function AboutProgram({ p }: { p: Program }) {
 /** Чему научится: список в 2 колонки с 768px (мобайл - по центру). */
 function Learn({ p }: { p: Program }) {
   return (
-    <section className="section pt-0 md:pt-0 lg:pt-0">
+    <section className="section">
       <div className="container-x">
         <Heading text={t.learnTitle} className="t-h2" />
         <div className="m-center after-h2">
@@ -86,7 +89,7 @@ function Learn({ p }: { p: Program }) {
 /** Результат: 3-4 пункта крупно, между ними тонкие золотые линии. */
 function Results({ p }: { p: Program }) {
   return (
-    <section className="section pt-0 md:pt-0 lg:pt-0">
+    <section className="section">
       <div className="container-x">
         <div className="grid-x gap-y-8">
           <Heading text={t.resultTitle} className="t-h2 col-span-4 md:col-span-8 lg:col-start-1 lg:col-end-5" />
@@ -94,7 +97,7 @@ function Results({ p }: { p: Program }) {
             {p.results.map((r, i) => (
               <li key={r}>
                 {i > 0 && <div aria-hidden="true" className="rule-gold" />}
-                <p className="font-heading py-6 text-[22px] leading-[1.25] font-light uppercase">{r}</p>
+                <p className="t-h3 py-6 font-light">{r}</p>
               </li>
             ))}
           </FadeReveal>
@@ -108,18 +111,20 @@ function Results({ p }: { p: Program }) {
 function Teachers({ p }: { p: Program }) {
   const list = p.teacherIds.map(teacherById).filter((x) => x !== undefined);
   return (
-    <section className="section pt-0 md:pt-0 lg:pt-0">
+    <section className="section">
       <div className="container-x">
         <Heading text={list.length > 1 ? t.teachersTitle : t.teacherTitle} className="t-h2" />
-        <BlurIn as="ul" childSelector="li" stagger={0.08} className="after-h2 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+        <BlurIn as="ul" childSelector="li" stagger={0.08} className="after-h2 grid grid-cols-1 gap-card-rows md:grid-cols-2 lg:grid-cols-3">
           {list.map((x) => (
             <li key={x.name} className="m-center flex flex-col items-center gap-5 md:flex-row">
-              <div className="relative aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-card bg-surface md:w-28">
-                <Image src={x.image} alt={x.name} fill sizes="112px" className="content-img object-cover" style={{ objectPosition: x.imagePosition }} />
-              </div>
+              {hasPhoto(x.image) && (
+                <div className="relative aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-card bg-surface md:w-28">
+                  <Image src={x.image} alt={x.name} fill sizes="112px" className="content-img object-cover" style={{ objectPosition: x.imagePosition }} />
+                </div>
+              )}
               <div>
-                <h3 className="font-heading text-[20px] leading-[1.15] font-medium uppercase">{x.name}</h3>
-                <p className="font-heading mt-1.5 text-[14px] leading-[1.3] font-light text-ink-soft uppercase">{x.role}</p>
+                <h3 className="t-h3">{x.name}</h3>
+                <p className="t-label mt-1.5 text-ink-soft">{x.role}</p>
               </div>
             </li>
           ))}
@@ -133,14 +138,14 @@ function Teachers({ p }: { p: Program }) {
 function PriceRow() {
   const month = serviceById("month");
   return (
-    <section className="section pt-0 md:pt-0 lg:pt-0">
+    <section className="section">
       <div className="container-x">
         <Heading text={t.priceTitle} className="t-h2" />
         <div className="after-h2 flex flex-col items-center gap-6 border-y border-line py-8 text-center md:flex-row md:items-center md:justify-between md:text-left">
           <p className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 md:justify-start">
-            <span className="t-caps text-[15px] text-ink-soft">{t.priceLabel} ·</span>
+            <span className="t-label text-ink-soft">{t.priceLabel} ·</span>
             <span className="t-price">{month ? formatTenge(month.price) : ""}</span>
-            <span className="t-caps text-[15px] text-ink-soft">{site.ui.perMonth}</span>
+            <span className="t-label text-ink-soft">{site.ui.perMonth}</span>
           </p>
           <BookButton service="trial" className="btn-main md:w-auto">
             {site.ui.signUpTrial}
@@ -162,18 +167,18 @@ export default async function ProgramPage({ params }: Props) {
         title={nbHyphen(p.title)}
         caption={p.caption}
         crumbs={[{ label: site.ui.programsShort, href: "/programs" }]}
-        image={p.image}
+        image={p.heroImage ?? p.image}
         imageAlt={p.imageAlt}
-        imagePosition={p.imagePosition}
+        imagePosition={p.heroImagePosition ?? p.imagePosition}
       />
       <AboutProgram p={p} />
       <Learn p={p} />
-      <Steps title={t.lessonTitle} steps={p.lesson} className="section pt-0 md:pt-0 lg:pt-0" />
+      <Steps title={t.lessonTitle} steps={p.lesson} className="section" />
       <ForWhom title={t.forWhomTitle} />
       <Results p={p} />
       <Teachers p={p} />
       <PriceRow />
-      <section className="section pt-0 md:pt-0 lg:pt-0">
+      <section className="section">
         <div className="container-x">
           <Heading text={t.otherTitle} className="t-h2" />
           <div className="after-h2">

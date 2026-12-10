@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/Arrow";
 import { site, type ContactCard } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { HoverFill } from "@/components/ui/HoverFill";
@@ -26,7 +27,7 @@ function CardBody({ id }: { id: ContactCard["id"] }) {
       return (
         <>
           <span className="t-body">{c.address}</span>
-          <ExtLink href={c.gis2Url} className="t-body mt-2">
+          <ExtLink href={c.gis2Url} className="t-body mt-2 inline-flex items-center gap-2">
             {c.route}
           </ExtLink>
         </>
@@ -34,7 +35,7 @@ function CardBody({ id }: { id: ContactCard["id"] }) {
     case "sales":
       return (
         <>
-          <ExtLink href={sales.href} className="font-num text-[20px] whitespace-nowrap">
+          <ExtLink href={sales.href} className="font-num t-lead whitespace-nowrap">
             {sales.value}
           </ExtLink>
           <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
@@ -51,7 +52,7 @@ function CardBody({ id }: { id: ContactCard["id"] }) {
       return (
         <>
           <span className="t-body">{c.directorName}</span>
-          <ExtLink href={director.href} className="font-num mt-1 text-[20px] whitespace-nowrap">
+          <ExtLink href={director.href} className="font-num t-lead mt-1 whitespace-nowrap">
             {director.value}
           </ExtLink>
         </>
@@ -83,18 +84,18 @@ export function Contacts({ showTitle = true }: { showTitle?: boolean }) {
     <section id="contacts" className="section">
       <div className="container-x">
         {showTitle && <Heading text={c.title} className="t-h2" />}
-        <div className={`grid-x items-stretch gap-y-6 ${showTitle ? "after-h2" : ""}`}>
-          <BlurIn as="ul" childSelector="li" className="col-span-4 flex flex-col gap-6 md:col-span-8 md:gap-3 lg:col-start-1 lg:col-end-6">
+        <div className={`grid-x items-stretch gap-y-[var(--card-gap)] ${showTitle ? "after-h2" : ""}`}>
+          <BlurIn as="ul" childSelector="li" className="col-span-4 flex flex-col gap-card md:col-span-8 lg:col-start-1 lg:col-end-6">
             {c.cards.map((card) => (
-              <li key={card.id} className="m-center flex flex-col items-center gap-4 rounded-card bg-surface p-6 md:flex-row md:items-start">
+              <li key={card.id} className="m-center flex flex-col items-center gap-4 rounded-card bg-surface p-card md:flex-row md:items-start">
                 <ContactIcon id={card.id} className="mt-0.5 shrink-0 text-accent" />
                 <div className="m-center flex min-w-0 flex-col">
-                  <span className="t-caps mb-2 text-[12px] text-ink-soft">{card.label}</span>
+                  <span className="t-label mb-2 text-ink-soft">{card.label}</span>
                   <CardBody id={card.id} />
                 </div>
               </li>
             ))}
-            <li className="rounded-card bg-surface p-6">
+            <li className="rounded-card bg-surface p-card">
               <SocialButtons />
             </li>
           </BlurIn>
@@ -111,9 +112,9 @@ export function Contacts({ showTitle = true }: { showTitle?: boolean }) {
 export function Cta() {
   const t = site.cta;
   return (
-    <section id="contacts" className="section pt-0 md:pt-0 lg:pt-0">
+    <section id="contacts" className="section">
       <div className="container-x">
-        <div className="flex flex-col items-center gap-8 rounded-card bg-surface p-6 text-center md:flex-row md:items-end md:justify-between md:p-12 md:text-left lg:p-16">
+        <div className="flex flex-col items-center gap-8 rounded-card bg-surface p-card text-center md:flex-row md:items-end md:justify-between md:text-left">
           <div className="max-w-[720px]">
             <Heading text={t.title} className="t-h2" />
             <FadeReveal as="p" className="t-body section-lead mt-6 text-ink-soft">

@@ -190,6 +190,18 @@ await check("9. Заказ старше 24 ч → expired, callback отклон
 
 console.log("");
 
+await check("Группы по афише: малыши с 3 лет, PRO 10-17, женская 45+ без полей родителя", async () => {
+  const kid3 = await call("POST", "/api/payments/create", { body: { ...child, childAge: "3" } });
+  expect(kid3.status === 200, `малыши+3: ${kid3.status} ${kid3.text}`);
+  const pro9 = await call("POST", "/api/payments/create", { body: { ...child, group: "pro", childAge: "9" } });
+  expect(pro9.status === 422 && pro9.json?.errors?.includes("childAge"), `pro+9: ${pro9.status} ${pro9.text}`);
+  const women = await call("POST", "/api/payments/create", { body: { ...adult, group: "women" } });
+  expect(women.status === 200, `женская: ${women.status} ${women.text}`);
+  const unknown = await call("POST", "/api/payments/create", { body: { ...adult, group: "seniors" } });
+  expect(unknown.status === 422, `неизвестная группа: ${unknown.status}`);
+  return "3 года → заказ, PRO+9 → 422, 45+ без родителя → заказ, чужая группа → 422";
+});
+
 await check("Возраст: дети + 14 лет → 422 childAge; подростки + 14 → заказ", async () => {
   const bad = await call("POST", "/api/payments/create", { body: { ...child, childAge: "14" } });
   expect(bad.status === 422 && bad.json?.errors?.includes("childAge"), `дети+14: ${bad.status} ${bad.text}`);

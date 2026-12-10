@@ -7,13 +7,13 @@ import { maskPhone } from "@/lib/booking";
 const f = site.booking.form;
 
 export const inputCls =
-  "h-[52px] w-full border-0 border-b border-line bg-transparent text-[16px] tracking-[.02em] outline-none transition-colors focus-visible:border-ink";
+  "h-[52px] w-full border-0 border-b border-line bg-transparent t-body outline-none transition-colors focus-visible:border-ink";
 
 /** Ошибка под полем: Manrope 13px, --accent; показывается после попытки отправки. */
 export function FieldError({ id, text }: { id: string; text?: string }) {
   if (!text) return null;
   return (
-    <p id={id} className="mt-2 font-sans text-[13px] leading-[1.4] text-accent">
+    <p id={id} className="t-small mt-2 text-accent">
       {text}
     </p>
   );
@@ -21,7 +21,7 @@ export function FieldError({ id, text }: { id: string; text?: string }) {
 
 export function FieldLabel({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="t-caps text-[12px] text-ink-soft">
+    <label htmlFor={htmlFor} className="t-label text-ink-soft">
       {children}
     </label>
   );

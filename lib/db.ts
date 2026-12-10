@@ -28,6 +28,12 @@ async function devDb(): Promise<DevDb> {
   return g.__amaDevDb;
 }
 
+/**
+ * Есть ли где хранить данные: DATABASE_URL задан или это разработка (PGlite).
+ * false только в продакшене без DATABASE_URL: тогда формы работают без БД (см. lib/no-db.ts), а не падают с 500.
+ */
+export const dbConfigured = () => Boolean(process.env.DATABASE_URL) || process.env.NODE_ENV !== "production";
+
 let neonQuery: Query | null = null;
 
 export const query: Query = async <T = Row>(text: string, params: unknown[] = []) => {

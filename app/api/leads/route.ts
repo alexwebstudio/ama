@@ -1,5 +1,8 @@
 import { clientKey, json, only, readJson } from "@/lib/http";
-import { saveLead } from "@/lib/leads";
+import { dbConfigured } from "@/lib/db";
+import { saveLead, type LeadRow } from "@/lib/leads";
+import { deliverWithoutDb, noDbId } from "@/lib/no-db";
+import { leadMessage } from "@/lib/telegram";
 import { logEvent } from "@/lib/log";
 import { notifyLead } from "@/lib/notify";
 import { rateLimit } from "@/lib/rate-limit";
@@ -27,6 +30,13 @@ export async function POST(req: Request) {
 
     const v = validateLead(body);
     if (!v.ok) return json({ ok: false, errors: v.errors }, 422);
+
+    if (!dbConfigured()) {
+      // продакшен без БД: не падаем, заявка уходит в Telegram (или в лог), пользователь видит «Спасибо»
+      const lead: LeadRow = { id: noDbId("L"), type: v.data.type, status: "new", data: { name: v.data.name, phone: v.data.phone }, createdAt: new Date(), tgSent: false };
+      await deliverWithoutDb(leadMessage(lead), { leadId: lead.id });
+      return json({ ok: true });
+    }
 
     const lead = await saveLead(v.data);
     const sent = await notifyLead(lead);

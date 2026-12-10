@@ -1,8 +1,9 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { site, type GalleryItem } from "@/content/site";
+import { site, hasPhoto, type GalleryItem } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { useLenis } from "@/components/motion/SmoothScroll";
@@ -56,7 +57,7 @@ function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; in
 
   const item = items[index];
   const arrowCls =
-    "glass absolute top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full text-[20px] text-ink transition-colors hover:bg-ink hover:text-bg md:flex";
+    "glass absolute top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full t-lead text-ink hover:bg-accent hover:text-on-accent [transition:var(--btn-transition)] md:flex";
 
   return (
     <div
@@ -88,16 +89,16 @@ function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; in
         />
       </div>
 
-      <button ref={closeRef} type="button" onClick={onClose} className="t-caps hit absolute top-5 right-5 text-[14px] text-ink md:top-8 md:right-8">
-        {site.ui.closeGallery} ✕
+      <button ref={closeRef} type="button" onClick={onClose} className="t-label hit absolute top-5 right-5 text-ink md:top-8 md:right-8">
+        {site.ui.closeGallery}
       </button>
       <button type="button" onClick={prev} aria-label={site.ui.prev} className={`${arrowCls} left-6`}>
-        ←
+        <Arrow dir="left" size={18} />
       </button>
       <button type="button" onClick={next} aria-label={site.ui.next} className={`${arrowCls} right-6`}>
-        →
+        <Arrow dir="right" size={18} />
       </button>
-      <div className="font-num absolute bottom-6 left-1/2 -translate-x-1/2 text-[15px] text-ink-soft" aria-live="polite">
+      <div className="font-num t-small absolute bottom-6 left-1/2 -translate-x-1/2 text-ink-soft" aria-live="polite">
         {site.ui.photoOf(index + 1, total)}
       </div>
     </div>
@@ -107,14 +108,16 @@ function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; in
 /** Фотогалерея: ровная сетка 3 колонки (мобайл 2), все фото 4:5, 12 штук - последний ряд полный. По клику - лайтбокс. */
 export function Gallery() {
   const g = site.achievementsPage;
+  // заглушки «Здесь будет фото» не показываем
+  const items = g.gallery.filter((x) => hasPhoto(x.src));
   const [open, setOpen] = useState<number | null>(null);
   const close = useCallback(() => setOpen(null), []);
   return (
-    <section className="section pt-0 md:pt-0 lg:pt-0">
+    <section className="section">
       <div className="container-x">
         <Heading text={g.galleryTitle} className="t-h2" />
-        <BlurIn childSelector="[data-gallery-item]" className="after-h2 grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {g.gallery.map((item, i) => (
+        <BlurIn childSelector="[data-gallery-item]" className={`after-h2 grid gap-card ${items.length === 1 ? "mx-auto max-w-[480px] grid-cols-1 md:mx-0" : "grid-cols-2 lg:grid-cols-3"}`}>
+          {items.map((item, i) => (
             <button
               key={`${item.src}-${i}`}
               type="button"
@@ -137,7 +140,7 @@ export function Gallery() {
           ))}
         </BlurIn>
       </div>
-      {open !== null && <Lightbox items={g.gallery} index={open} onIndex={setOpen} onClose={close} />}
+      {open !== null && <Lightbox items={items} index={open} onIndex={setOpen} onClose={close} />}
     </section>
   );
 }

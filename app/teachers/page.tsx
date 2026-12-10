@@ -14,7 +14,7 @@ export default function TeachersPage() {
       <section className="section">
         <div className="container-x">
           <Founder nameAs="h2" />
-          <div className="mt-24">
+          <div className="mt-block">
             <TeamGrid withFacts />
           </div>
         </div>

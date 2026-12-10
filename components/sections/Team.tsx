@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { site } from "@/content/site";
+import { site, hasPhoto } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
 import { FadeReveal } from "@/components/motion/FadeReveal";
@@ -25,12 +25,12 @@ export function Founder({ nameAs = "h3" }: { nameAs?: "h2" | "h3" }) {
         />
       </BlurIn>
       <div className="m-center flex flex-col lg:col-span-6">
-        <p className="font-heading text-[13px] leading-[1.3] font-light tracking-[.2em] text-ink-soft uppercase">{f.label}</p>
+        <p className="t-label text-ink-soft">{f.label}</p>
         <Heading as={nameAs} text={f.name} className="t-founder mt-4" />
         <div aria-hidden="true" className="rule-gold mx-auto my-7 w-[120px] max-w-full md:mx-0" />
         <FadeReveal as="ul" childSelector="li" stagger={0.08} className="m-center flex flex-col gap-3">
           {f.roles.map((r) => (
-            <li key={r} className="font-heading text-[18px] leading-[1.3] font-light uppercase">
+            <li key={r} className="t-lead font-heading font-light uppercase">
               {r}
             </li>
           ))}
@@ -39,7 +39,7 @@ export function Founder({ nameAs = "h3" }: { nameAs?: "h2" | "h3" }) {
           {f.text}
         </FadeReveal>
         {/* девиз - выделен золотой плашкой (как маркер), при переносе плашка повторяется на каждой строке */}
-        <p className="font-heading mt-8 text-[22px] leading-[1.5] font-medium uppercase">
+        <p className="t-h3 mt-8 leading-[1.5]">
           <span className="bg-accent px-1.5 py-0.5 text-on-accent [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">{f.motto}</span>
         </p>
       </div>
@@ -47,12 +47,16 @@ export function Founder({ nameAs = "h3" }: { nameAs?: "h2" | "h3" }) {
   );
 }
 
-/** Команда: сетка 3 колонки (планшет 2, мобайл 1). Карточки не кликабельные, фото чуть увеличивается при наведении. */
+/** Команда: сетка 3 колонки (планшет и мобайл 2). Карточки не кликабельные, фото чуть увеличивается при наведении. */
 export function TeamGrid({ withFacts = false, nameAs = "h3" }: { withFacts?: boolean; nameAs?: "h2" | "h3" }) {
   const Name = nameAs;
+  const withPhoto = site.teachers.filter((t) => hasPhoto(t.image));
+  // пока нет портрета - текстовая карточка (имя, роль, факты) вместо пустой рамки
+  const noPhoto = site.teachers.filter((t) => !hasPhoto(t.image));
   return (
-    <BlurIn as="ul" childSelector="li" className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-      {site.teachers.map((t) => (
+    <>
+    <BlurIn as="ul" childSelector="li" className="grid-odd-center grid grid-cols-2 gap-card-rows lg:grid-cols-3">
+      {withPhoto.map((t) => (
         <li key={t.id} className="photo-card-host m-center flex flex-col">
           <div className="photo-card aspect-[4/5] w-full bg-surface">
             <div className="photo-card__zoom">
@@ -60,19 +64,19 @@ export function TeamGrid({ withFacts = false, nameAs = "h3" }: { withFacts?: boo
                 src={t.image}
                 alt={t.name}
                 fill
-                sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                sizes="(min-width: 1024px) 33vw, 50vw"
                 data-blur-scale=""
                 className="content-img object-cover"
                 style={{ objectPosition: t.imagePosition }}
               />
             </div>
           </div>
-          <Name className="font-heading mt-4 text-[20px] leading-[1.15] font-medium uppercase">{t.name}</Name>
-          <p className="font-heading mt-1.5 text-[14px] leading-[1.3] font-light text-ink-soft uppercase">{t.role}</p>
+          <Name className="t-h3 mt-4">{t.name}</Name>
+          <p className="t-label mt-1.5 text-ink-soft">{t.role}</p>
           {withFacts && (
             <ul className="mt-3 flex flex-col gap-1">
               {t.facts.map((x) => (
-                <li key={x} className="text-[14px] leading-[1.5] text-ink-soft">
+                <li key={x} className="t-small text-ink-soft">
                   {x}
                 </li>
               ))}
@@ -81,6 +85,24 @@ export function TeamGrid({ withFacts = false, nameAs = "h3" }: { withFacts?: boo
         </li>
       ))}
     </BlurIn>
+    {noPhoto.length > 0 && (
+      <BlurIn as="ul" childSelector="li" className="mt-[var(--card-gap)] grid grid-cols-1 gap-card md:grid-cols-3">
+        {noPhoto.map((t) => (
+          <li key={t.id} className="m-center flex flex-col rounded-card bg-surface p-card">
+            <Name className="t-h3">{t.name}</Name>
+            <p className="t-label mt-1.5 text-ink-soft">{t.role}</p>
+            <ul className="mt-3 flex flex-col gap-1">
+              {t.facts.map((x) => (
+                <li key={x} className="t-small text-ink-soft">
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </BlurIn>
+    )}
+    </>
   );
 }
 
@@ -93,10 +115,10 @@ export function TeamSection() {
         <div className="after-h2">
           <Founder />
         </div>
-        <div className="mt-24">
+        <div className="mt-block">
           <TeamGrid />
         </div>
-        <div className="mt-12 flex justify-center md:mt-16 md:justify-start">
+        <div className="mt-cta flex justify-center md:justify-start">
           <Button variant="link" href="/teachers">
             {site.ui.allTeam}
           </Button>

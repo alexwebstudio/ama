@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/Arrow";
 import Link from "next/link";
 import { Heading } from "@/components/ui/Heading";
 
@@ -10,11 +11,12 @@ export function LegalPage({ title, sections, back }: { title: string; sections: 
         <div className="after-h2 flex max-w-[64ch] flex-col gap-8">
           {sections.map((s) => (
             <div key={s.title}>
-              <h2 className="t-h4">{s.title}</h2>
+              <h2 className="t-h3">{s.title}</h2>
               <p className="t-body mt-3 text-ink-soft [overflow-wrap:anywhere]">{s.text}</p>
             </div>
           ))}
           <Link href="/" className="btn-link mt-6 self-start">
+            <Arrow dir="left" />
             {back}
           </Link>
         </div>

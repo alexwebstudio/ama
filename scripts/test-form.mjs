@@ -35,7 +35,7 @@ async function openForm(page, place) {
   return section;
 }
 
-/** parent / age - для платных услуг с группой «Дети» или «Подростки» (поле имени тогда «Имя ученика»). */
+/** parent / age - для платных услуг с группой, где нужен родитель (малыши, PRO, подростки) (поле имени тогда «Имя ученика»). */
 async function fill(form, { service, group, parent, age, name = "Тест Форма", phone = "7011234567" }) {
   await form.getByRole("radio", { name: service, exact: true }).click();
   if (group) await form.getByRole("radio", { name: group, exact: true }).click();
@@ -66,7 +66,7 @@ async function trialPaid(page, place, vp) {
   const name = `${vp.name} ${place}: пробное + дети (родитель, возраст) → /pay/mock → «Оплата прошла»`;
   try {
     const form = await openForm(page, place);
-    await fill(form, { service: "Пробное занятие", group: "Дети 5-12", parent: "Родитель Теста", age: "8" });
+    await fill(form, { service: "Пробное занятие", group: "10:30 · Малыши", parent: "Родитель Теста", age: "8" });
     const label = await submitBtn(form).innerText();
     const [res] = await Promise.all([page.waitForResponse(isApi("/api/payments/create")), submitBtn(form).click()]);
     await page.waitForURL(/\/pay\/mock\//);
@@ -93,7 +93,7 @@ async function quarterAmounts(page, place, vp) {
   const name = `${vp.name} ${place}: 3 месяца - 216 000 сразу / 240 000 в рассрочку`;
   try {
     const form = await openForm(page, place);
-    await fill(form, { service: "Абонемент на 3 месяца", group: "Подростки 13-17", parent: "Родитель Теста", age: "14" });
+    await fill(form, { service: "Абонемент на 3 месяца", group: "13:30 · Подростки", parent: "Родитель Теста", age: "14" });
     const full = (await submitBtn(form).innerText()).replace(/\s+/g, " ");
     await form.getByRole("radio", { name: /Рассрочка Kaspi/ }).click();
     const inst = (await submitBtn(form).innerText()).replace(/\s+/g, " ");
@@ -110,10 +110,10 @@ async function ageHint(page, place, vp) {
   const name = `${vp.name} ${place}: дети + 14 лет → подсказка, «Выбрать» ставит подростков`;
   try {
     const form = await openForm(page, place);
-    await fill(form, { service: "Пробное занятие", group: "Дети 5-12", parent: "Родитель Теста", age: "14" });
+    await fill(form, { service: "Пробное занятие", group: "10:30 · Малыши", parent: "Родитель Теста", age: "14" });
     await form.getByText("Для 14 лет подойдёт подростковая группа").waitFor({ timeout: 3000 });
     await form.getByRole("button", { name: "Выбрать" }).click();
-    const teens = await form.getByRole("radio", { name: "Подростки 13-17", exact: true }).getAttribute("aria-checked");
+    const teens = await form.getByRole("radio", { name: "13:30 · Подростки", exact: true }).getAttribute("aria-checked");
     const [res] = await Promise.all([page.waitForResponse(isApi("/api/payments/create")), submitBtn(form).click()]);
     await page.waitForURL(/\/pay\/mock\//);
     log(teens === "true" && res.ok(), name, `подростки выбраны: ${teens}, заказ ${res.status()}`);

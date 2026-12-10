@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode, MouseEventHandler } from "react";
 import { HoverFill } from "./HoverFill";
+import { Arrow, type ArrowDir } from "./Arrow";
 import { useBooking } from "@/components/booking/BookingProvider";
 import type { GroupId, ServiceId } from "@/content/site";
 
@@ -18,9 +19,9 @@ type Props = {
   height?: number;
   disabled?: boolean;
   type?: "button" | "submit";
-  /** стрелка справа; по умолчанию ↗ у primary/inverse и → у ссылки */
-  arrow?: string | false;
-  arrowLeft?: string;
+  /** стрелка справа (SVG): по умолчанию up-right у primary/inverse и right у ссылки */
+  arrow?: ArrowDir | false;
+  arrowLeft?: ArrowDir;
   ariaLabel?: string;
   /** идёт отправка (кнопка остаётся активной) */
   ariaBusy?: boolean;
@@ -41,7 +42,7 @@ export function Button({
   ariaBusy,
 }: Props) {
   const isLink = variant === "link";
-  const arrowChar = arrow === false ? null : arrow ?? (isLink ? "→" : "↗");
+  const arrowDir: ArrowDir | null = arrow === false ? null : (arrow ?? (isLink ? "right" : "up-right"));
   const cls = isLink
     ? `btn-link hover-fill-host ${className}`
     : `btn btn--${variant} ${className}`;
@@ -49,16 +50,16 @@ export function Button({
 
   const content = isLink ? (
     <>
-      {arrowLeft && <span aria-hidden="true">{arrowLeft}</span>}
+      {arrowLeft && <Arrow dir={arrowLeft} />}
       <HoverFill>{children}</HoverFill>
-      {arrowChar && <span aria-hidden="true">{arrowChar}</span>}
+      {arrowDir && <Arrow dir={arrowDir} />}
     </>
   ) : (
     <>
       <span>{children}</span>
-      {arrowChar && (
+      {arrowDir && (
         <span className="btn__arrow" aria-hidden="true">
-          {arrowChar}
+          <Arrow dir={arrowDir} />
         </span>
       )}
     </>
@@ -118,7 +119,7 @@ export function BookButton({
   variant?: Variant;
   className?: string;
   height?: number;
-  arrow?: string | false;
+  arrow?: ArrowDir | false;
 }) {
   const { open } = useBooking();
   return (

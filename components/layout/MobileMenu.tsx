@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
@@ -30,7 +31,7 @@ export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
     <div
       id="mobile-menu"
       data-lenis-prevent=""
-      className="no-scrollbar flex h-[calc(100%-56px)] flex-col overflow-y-auto px-5 pb-5 lg:hidden"
+      className="no-scrollbar relative flex h-[calc(100%-96px)] flex-col overflow-y-auto px-5 pb-5 lg:hidden"
     >
       <nav aria-label={site.ui.menu}>
         <ul className="flex flex-col">
@@ -40,11 +41,11 @@ export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
                 href={navHref(item.href, pathname)}
                 onClick={(e) => go(e, item.href)}
                 aria-current={pathname === item.href ? "page" : undefined}
-                className="hover-fill-host font-heading flex h-[52px] items-center justify-between text-[24px] leading-none font-medium"
+                className="hover-fill-host t-menu flex h-[52px] items-center justify-between"
               >
                 <HoverFill>{item.label}</HoverFill>
-                <span aria-hidden="true" className="text-[18px] text-ink-soft">
-                  →
+                <span aria-hidden="true" className="text-ink-soft">
+                  <Arrow dir="right" size={16} />
                 </span>
               </Link>
             </li>
@@ -55,8 +56,8 @@ export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
       <ul className="mt-6 flex flex-col gap-3" data-menu-item="">
         {c.phones.map((p) => (
           <li key={p.href} className="flex items-baseline justify-between gap-4">
-            <span className="t-caps text-[12px] text-ink-soft">{p.label}</span>
-            <a href={p.href} className="font-num text-[17px] whitespace-nowrap">
+            <span className="t-label text-ink-soft">{p.label}</span>
+            <a href={p.href} className="font-num t-lead whitespace-nowrap">
               {p.value}
             </a>
           </li>

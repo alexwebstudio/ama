@@ -1,11 +1,13 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
 import { HoverFill } from "@/components/ui/HoverFill";
 import { BookButton } from "@/components/ui/Button";
 import { SocialButtons } from "@/components/ui/SocialButtons";
+import { Logo } from "@/components/ui/Logo";
 import { useLenis, scrollToTarget } from "@/components/motion/SmoothScroll";
 import { navHref } from "./Header";
 
@@ -38,11 +40,15 @@ export function Footer() {
         <div className="grid-x footer-text relative z-[1] gap-y-10 text-center md:text-left">
           {/* полное название академии (бренд-шрифт, как подпись в hero) и под ним описание */}
           <div className="col-span-4 md:col-span-8 lg:col-start-1 lg:col-end-5">
-            <p className="font-brand text-[31px] leading-[1.1] text-ink">{site.brand.name}</p>
-            <p className="mx-auto mt-3 max-w-[34ch] text-on-dark-soft md:mx-0">{f.text}</p>
+            {/* логотип вместо текста; само изображение не перехватывает клики */}
+            {/* мобайл - вертикальный логотип 96px; с 768px - как в шапке (горизонтальный) 120px. Целиком, без обрезки */}
+            {/* логотип поднят на 15px отрицательным отступом сверху (не transform): над ним только поле подвала */}
+            <Logo variant="stacked" className="pointer-events-none mx-auto -mt-[15px] h-24 object-contain md:hidden" />
+            <Logo variant="header" className="pointer-events-none -mt-[15px] hidden h-[120px] object-contain md:block" />
+            <p className="mx-auto mt-8 max-w-[34ch] text-on-dark-soft md:mx-0">{f.text}</p>
           </div>
 
-          <nav aria-label={site.ui.menu} className="col-span-4 md:col-span-2 lg:col-start-5 lg:col-end-8">
+          <nav aria-label={site.ui.menu} className="col-span-4 md:col-span-2 lg:col-start-5 lg:col-end-7">
             <ul className="t-nav footer-nav flex flex-col items-center gap-4 md:items-start">
               {site.nav.map((item) => (
                 <li key={item.href}>
@@ -52,7 +58,7 @@ export function Footer() {
             </ul>
           </nav>
 
-          <div className="col-span-4 flex flex-col items-center gap-3 md:col-span-3 md:items-start lg:col-start-8 lg:col-end-10">
+          <div className="col-span-4 flex flex-col items-center gap-3 md:col-span-3 md:items-start lg:col-start-7 lg:col-end-9">
             {c.phones.map((p) => (
               <FLink key={p.href} href={p.href}>
                 <span className="font-num footer-phone">{p.value}</span>
@@ -61,10 +67,18 @@ export function Footer() {
             <span className="text-on-dark-soft">{c.address}</span>
           </div>
 
-          <div className="col-span-4 flex flex-col items-center gap-3 md:col-span-3 md:items-start lg:col-start-10 lg:col-end-13">
-            {/* только в подвале: соцсети иконками без текста, над кнопкой записи */}
+          {/* мобайл и планшет: соцсети иконками над кнопкой записи */}
+          <div className="col-span-4 flex flex-col items-center gap-3 md:col-span-3 md:items-start lg:hidden">
             <SocialButtons compact />
-            <BookButton service="trial" height={44} className="mt-2">
+            <BookButton service="trial" className="btn-main mt-2 md:w-auto">
+              {site.ui.signUp}
+            </BookButton>
+          </div>
+          {/* десктоп: кол. 9-12, столбиком на всю ширину колонки, правый край = край контейнера (как «Наверх»);
+              pl-6 + межколоночный 24px = 48px от контактов */}
+          <div className="hidden flex-col gap-3 lg:col-start-9 lg:col-end-13 lg:flex lg:pl-6">
+            <SocialButtons align="start" />
+            <BookButton service="trial" className="w-full">
               {site.ui.signUp}
             </BookButton>
           </div>
@@ -91,8 +105,9 @@ export function Footer() {
               <HoverFill>{f.credit.label}</HoverFill>
             </a>
           </span>
-          <button type="button" className="hover-fill-host self-center md:self-start lg:self-auto" onClick={() => scrollToTarget(lenis, 0)}>
+          <button type="button" className="hover-fill-host inline-flex items-center self-center whitespace-nowrap md:self-start lg:self-auto" onClick={() => scrollToTarget(lenis, 0)}>
             <HoverFill>{site.ui.toTop}</HoverFill>
+            <Arrow dir="up" className="ml-2" />
           </button>
         </div>
       </div>

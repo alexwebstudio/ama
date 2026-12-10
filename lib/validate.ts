@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { GroupId, PayMode } from "@/content/site";
+import { site, type GroupId, type PayMode } from "@/content/site";
 import { AGE_MAX, AGE_MIN, NAME_MAX, NAME_MIN, ageFit, needsParent, parseAge, phoneDigits, type LeadField } from "@/lib/lead";
 import { PAID_SERVICE_IDS, type PaidServiceId } from "@/lib/prices";
 
@@ -19,7 +19,8 @@ const phone = z
   .refine((d) => /^77\d{9}$/.test(d))
   .transform((d) => `+${d}`);
 
-const group = z.enum(["kids", "teens", "adults"]);
+// группы - из site.groups (тот же список, что в форме)
+const group = z.enum(site.groups.map((g) => g.id) as [GroupId, ...GroupId[]]);
 
 const leadSchema = z.object({
   service: z.enum(["consult", "partner"]),

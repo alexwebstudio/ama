@@ -4,7 +4,7 @@ import { groupById, groupForAge, serviceById, site, type GroupId, type PayMode, 
 export type LeadInput = {
   service: ServiceId;
   group: GroupId | null;
-  /** имя родителя: только платные услуги + группа «Дети» или «Подростки» */
+  /** имя родителя: только платные услуги + группа с parent: true (малыши, PRO, подростки) */
   parentName: string;
   /** возраст ребёнка строкой из поля ввода (те же условия, что у parentName) */
   childAge: string;
@@ -37,9 +37,9 @@ export function hasPayModes(service: ServiceId | null): boolean {
   return !!serviceById(service)?.fullPrice;
 }
 
-/** Поля «Имя родителя» и «Возраст ребёнка»: платная услуга + детская или подростковая группа. */
+/** Поля «Имя родителя» и «Возраст ребёнка»: платная услуга + группа, где нужен родитель (site.groups[].parent). */
 export function needsParent(service: ServiceId | null, group: GroupId | null): boolean {
-  return isPaid(service) && (group === "kids" || group === "teens");
+  return isPaid(service) && !!groupById(group)?.parent;
 }
 
 /** Только цифры телефона: 77XXXXXXXXX (11 цифр, мобильный Казахстана). */

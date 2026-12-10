@@ -1,50 +1,40 @@
-import Image from "next/image";
 import { site } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { FadeReveal } from "@/components/motion/FadeReveal";
-import { BlurIn } from "@/components/motion/BlurIn";
 import { Button } from "@/components/ui/Button";
-import { StatsRow } from "@/components/ui/StatsRow";
 
 /**
- * Второй блок. Десктоп: текст слева (до 600px) по центру высоты фото; фото 3:2 справа (7-12), ниже 4 цифры.
- * Мобайл: текст и ссылка по центру, под ними фото, цифры 2×2.
+ * Второй блок «Открой в себе модель» (слоган с афиши). Всё по центру: H2, 3 абзаца и кнопка в колонке 640px
+ * (мобайл - на всю ширину контейнера). Ниже 4 преимущества: мобайл 2×2, десктоп 4 в ряд, без крупных цифр.
  */
 export function About() {
   const { about } = site;
   return (
     <section id="about" className="section">
-      <div className="container-x">
-        <Heading text={about.title} className="t-h2 mx-auto max-w-[1100px] md:text-center" />
+      <div className="container-x text-center">
+        <Heading text={about.title} className="t-h2 mx-auto text-center" />
 
-        <div className="grid-x after-h2 items-start gap-y-10 lg:items-center">
-          <FadeReveal
-            childSelector="p"
-            className="m-center col-span-4 flex flex-col gap-[18px] pt-2 md:col-span-6 md:max-w-[46ch] lg:order-1 lg:col-start-1 lg:col-end-7 lg:max-w-[600px] lg:pt-0"
-          >
-            {about.paragraphs.map((p) => (
-              <p key={p} className="t-body about-text">
-                {p}
-              </p>
-            ))}
-            <Button variant="link" href="/about" className="mt-4 self-center md:self-start">
-              {site.ui.aboutMore}
-            </Button>
-          </FadeReveal>
-          <BlurIn className="relative col-span-4 aspect-[4/3] overflow-hidden rounded-card bg-surface md:col-span-8 md:aspect-[3/2] lg:order-2 lg:col-start-7 lg:col-end-13">
-            <Image
-              src={about.image}
-              alt={about.imageAlt}
-              fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              data-blur-scale=""
-              className="content-img object-cover"
-              style={{ objectPosition: about.imagePosition }}
-            />
-          </BlurIn>
+        <FadeReveal childSelector="p" className="after-h2 mx-auto flex max-w-[640px] flex-col gap-[18px]">
+          {about.paragraphs.map((p) => (
+            <p key={p} className="t-body about-text text-center">
+              {p}
+            </p>
+          ))}
+        </FadeReveal>
+        <div className="mt-cta flex justify-center">
+          <Button variant="link" href="/about">
+            {about.cta}
+          </Button>
         </div>
 
-        <StatsRow stats={about.stats} className="mt-16 md:mt-[120px]" />
+        <FadeReveal as="ul" childSelector="li" stagger={0.08} className="mt-block grid grid-cols-2 gap-card lg:grid-cols-4">
+          {about.advantages.map((a) => (
+            <li key={a.title} className="flex flex-col items-center rounded-card bg-surface p-card text-center">
+              <h3 className="advantage-title">{a.title}</h3>
+              <p className="t-small mt-3 text-ink-soft">{a.text}</p>
+            </li>
+          ))}
+        </FadeReveal>
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ import { site } from "@/content/site";
 import { pageMeta } from "@/lib/meta";
 import { PageHero } from "@/components/sections/PageHero";
 import { ProgramCards } from "@/components/sections/ProgramCards";
+import { Schedule } from "@/components/sections/Schedule";
 import { Prices } from "@/components/sections/Prices";
 import { Cta } from "@/components/sections/Contacts";
 
@@ -17,6 +18,7 @@ export default function ProgramsPage() {
           <ProgramCards />
         </div>
       </section>
+      <Schedule />
       <Prices />
       <Cta />
     </>

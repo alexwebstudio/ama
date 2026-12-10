@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { site, type Review } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { BlurIn } from "@/components/motion/BlurIn";
-import { Button } from "@/components/ui/Button";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 
 const SPEED = 40; // px/с
@@ -25,16 +24,13 @@ function Card({ r, hidden }: { r: Review; hidden?: boolean }) {
   return (
     <figure
       aria-hidden={hidden || undefined}
-      className="flex h-[260px] w-[380px] shrink-0 flex-col rounded-card bg-surface p-7"
+      className="flex h-[260px] w-[380px] shrink-0 flex-col rounded-card bg-surface p-card"
     >
-      <div className="flex items-center justify-between">
-        <Stars n={r.rating} />
-        <span className="t-small text-ink-soft">{site.ui.reviewsSource}</span>
-      </div>
-      <blockquote className="clamp-5 mt-4 text-[15px] leading-[1.6]">{r.text}</blockquote>
+      <Stars n={r.rating} />
+      <blockquote className="t-body clamp-5 mt-4">{r.text}</blockquote>
       <figcaption className="mt-auto pt-4">
         <div aria-hidden="true" className="mb-4 h-px w-12 bg-line" />
-        <div className="t-caps text-[14px] leading-[1.1]">{r.name}</div>
+        <div className="t-label">{r.name}</div>
       </figcaption>
     </figure>
   );
@@ -43,12 +39,12 @@ function Card({ r, hidden }: { r: Review; hidden?: boolean }) {
 /** Отзыв на мобайле: карточка по центру, высота по тексту. */
 function MobileCard({ r }: { r: Review }) {
   return (
-    <figure className="flex flex-col items-center rounded-card bg-surface p-6 text-center">
+    <figure className="flex flex-col items-center rounded-card bg-surface p-card text-center">
       <Stars n={r.rating} />
-      <blockquote className="mt-4 text-[15px] leading-[1.65]">{r.text}</blockquote>
+      <blockquote className="t-body mt-4">{r.text}</blockquote>
       <figcaption className="mt-5">
         <div aria-hidden="true" className="mx-auto mb-4 h-px w-12 bg-line" />
-        <div className="t-caps text-[14px] leading-[1.1]">{r.name}</div>
+        <div className="t-label">{r.name}</div>
       </figcaption>
     </figure>
   );
@@ -56,10 +52,10 @@ function MobileCard({ r }: { r: Review }) {
 
 /**
  * Отзывы. Десктоп (с 768px): бесконечная лента - список продублирован, translateX 0 → −50%, ~40px/с.
- * Мобайл: 3 отзыва столбиком, без прокрутки. Под блоком по центру - ссылка на все отзывы в 2ГИС.
+ * Мобайл: 3 отзыва столбиком, без прокрутки. Рейтинг и внешние ссылки на отзывы убраны по просьбе заказчика (итерация 7).
  */
 export function Reviews() {
-  const { reviewsSection, reviews, contacts } = site;
+  const { reviewsSection, reviews } = site;
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const tween = useRef<gsap.core.Tween | null>(null);
@@ -98,16 +94,8 @@ export function Reviews() {
   return (
     <section id="reviews" className="section overflow-x-clip">
       <div className="container-x">
-        <div className="grid-x gap-y-6">
-          <Heading text={reviewsSection.title} className="t-h2 col-span-4 md:col-span-6 lg:col-start-1 lg:col-end-9" />
-          {/* с 768px: ссылка на 2ГИС справа от заголовка */}
-          <div className="col-span-4 hidden self-end md:col-span-2 md:block md:justify-self-end lg:col-start-10 lg:col-end-13">
-            <Button href={contacts.gis2Url} variant="link">
-              {reviewsSection.ratingLink}
-            </Button>
-          </div>
-        </div>
-        <BlurIn as="ul" childSelector="li" stagger={0.12} className="after-h2 flex flex-col gap-6 md:hidden">
+        <Heading text={reviewsSection.title} className="t-h2" />
+        <BlurIn as="ul" childSelector="li" stagger={0.12} className="after-h2 flex flex-col gap-card md:hidden">
           {reviews.slice(0, 3).map((r, i) => (
             <li key={i}>
               <MobileCard r={r} />
@@ -132,7 +120,7 @@ export function Reviews() {
         onFocus={pause}
         onBlur={play}
       >
-        <div ref={trackRef} className="flex w-max gap-4 pr-4 will-change-transform">
+        <div ref={trackRef} className="gap-card flex w-max pr-4 md:will-change-transform">
           {reviews.map((r, i) => (
             <Card key={i} r={r} />
           ))}
@@ -142,14 +130,6 @@ export function Reviews() {
         </div>
       </div>
 
-      {/* мобайл: одна главная кнопка под отзывами (.btn задаёт display сам - видимость через обёртку) */}
-      <div className="container-x mt-12 md:hidden">
-        <div className="flex w-full justify-center">
-          <Button href={contacts.gis2Url} className="btn-main">
-            {reviewsSection.allLink}
-          </Button>
-        </div>
-      </div>
     </section>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useGSAP, prefersReducedMotion, markReady, onEnter } from "@/lib/gsap";
+import { useGSAP, prefersReducedMotion, markReady, onEnter, isLite, liteReveal } from "@/lib/gsap";
 import { splitStaggerSet, splitStaggerTo, type SplitMode } from "@/lib/effects";
 import type { MotionProps } from "./types";
 
@@ -30,6 +30,11 @@ export function SplitStagger({
       const el = ref.current;
       if (!el) return;
       if (prefersReducedMotion()) return markReady(el);
+      if (isLite()) {
+        // телефон: без blur/scale/маски - только лёгкое появление; при загрузке страницы - сразу видно
+        if (trigger !== "load") liteReveal([el]);
+        return markReady(el);
+      }
       let cancelled = false;
       let revert: (() => void) | undefined;
       let st: { kill: () => void } | undefined;

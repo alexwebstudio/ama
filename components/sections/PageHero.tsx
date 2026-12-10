@@ -5,7 +5,8 @@ import { Heading } from "@/components/ui/Heading";
 import { HeroPhoto } from "./Hero";
 import { FadeReveal } from "@/components/motion/FadeReveal";
 
-/** Малый hero внутренних страниц: тот же фон и затемнение, что у главной, 70svh; крошки, H1 и подпись по центру. */
+/** Малый hero внутренних страниц: тот же фон и затемнение, что у главной, 70svh; крошки, H1 и подпись по центру.
+ * Фото обложек - только залы и студия академии, без лиц людей. */
 export function PageHero({
   title,
   image,
@@ -27,7 +28,7 @@ export function PageHero({
       <HeroPhoto src={image} alt={imageAlt} pos={imagePosition} />
       <div className="absolute bottom-10 flex flex-col items-center text-center md:bottom-14 md:items-start md:text-left" style={{ left: "var(--edge)", right: "var(--edge)" }}>
         <FadeReveal as="nav" trigger="load" aria-label={site.ui.breadcrumbs}>
-          <ol className="t-caps flex flex-wrap items-center justify-center gap-2 text-[13px] text-ink-soft md:justify-start">
+          <ol className="t-label flex flex-wrap items-center justify-center gap-2 text-ink-soft md:justify-start">
             {[{ label: site.ui.home, href: "/" }, ...crumbs].map((c) => (
               <Fragment key={c.href}>
                 <li>
@@ -51,7 +52,7 @@ export function PageHero({
           className="t-h2 mt-5 max-w-[16ch] !text-[clamp(40px,7vw,104px)] !leading-[.95]"
         />
         {caption && (
-          <FadeReveal as="p" trigger="load" delay={0.5} className="t-caps mt-5 text-[14px] text-ink-soft md:text-[16px]">
+          <FadeReveal as="p" trigger="load" delay={0.5} className="t-label mt-5 text-ink-soft">
             {caption}
           </FadeReveal>
         )}

@@ -1,19 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
-import { site, showHref, type Show } from "@/content/site";
+import { site, showHref, hasPhoto, type Show } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
 import { BlurIn } from "@/components/motion/BlurIn";
 
+/** Фото показа без заглушек «Здесь будет фото». */
+export const showPhotos = (show: Show) => show.images.filter(hasPhoto);
+
+/** Показ без фото (пока заказчик не прислал): текстовая карточка вместо пустой рамки. */
+export function ShowTextCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "h2" | "h3" }) {
+  const Title = headingAs;
+  return (
+    <Link href={showHref(show.id)} className="m-center flex h-full flex-col rounded-card bg-surface p-card transition-colors duration-500 hover:bg-surface-2">
+      <span className="t-num text-ink-soft">{show.num}</span>
+      <Title className="t-h3 mt-1">{show.title}</Title>
+      <div aria-hidden="true" className="rule-gold mx-auto mt-3 w-16 md:mx-0" />
+      <p className="t-label mt-3 text-ink-soft">{show.place}</p>
+    </Link>
+  );
+}
+
 /** Карточка показа: фото 3:4, номер, название, золотая линия, город. Ведёт на страницу показа. */
 export function ShowCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "h2" | "h3" }) {
   const Title = headingAs;
+  const photos = showPhotos(show);
+  if (!photos.length) return <ShowTextCard show={show} headingAs={headingAs} />;
   return (
     <Link href={showHref(show.id)} className="photo-card-host group block">
       <div className="photo-card aspect-[3/4] bg-surface">
         <div className="photo-card__zoom">
           <Image
-            src={show.images[1]}
+            src={photos[1] ?? photos[0]}
             alt={show.title}
             fill
             sizes="(min-width: 1024px) 25vw, 50vw"
@@ -24,9 +42,36 @@ export function ShowCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "
       </div>
       <div className="m-center mt-4">
         <span className="t-num text-ink-soft">{show.num}</span>
-        <Title className="font-heading mt-1 text-[17px] leading-[1.1] font-medium uppercase md:text-[22px]">{show.title}</Title>
+        <Title className="t-h3 mt-1">{show.title}</Title>
         <div aria-hidden="true" className="rule-gold mx-auto mt-3 w-16 md:mx-0 md:w-[120px]" />
-        <p className="font-heading mt-3 text-[13px] leading-[1.3] font-light text-ink-soft uppercase">{show.place}</p>
+        <p className="t-label mt-3 text-ink-soft">{show.place}</p>
+      </div>
+    </Link>
+  );
+}
+
+/** Мобайл: показ = 1 большое фото + 2 маленьких, под ними название и город. */
+function ShowMobile({ show }: { show: Show }) {
+  const photos = showPhotos(show);
+  return (
+    <Link href={showHref(show.id)} className="block">
+      <div className="photo-card aspect-[4/3] bg-surface">
+        <Image src={photos[0]} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover" />
+      </div>
+      {/* 2 маленьких - только когда есть оба (без дыры в сетке) */}
+      {photos.length >= 3 && (
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {photos.slice(1, 3).map((src, i) => (
+          <div key={`${i}-${src}`} className="photo-card aspect-square bg-surface">
+            <Image src={src} alt="" fill sizes="50vw" className="content-img object-cover" />
+          </div>
+        ))}
+      </div>
+      )}
+      <div className="m-center mt-4">
+        <span className="t-num text-ink-soft">{show.num}</span>
+        <h3 className="t-h3 mt-1">{show.title}</h3>
+        <p className="t-label mt-2 text-ink-soft">{show.place}</p>
       </div>
     </Link>
   );
@@ -39,7 +84,10 @@ export function ShowCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "
  * Карточка ведёт на страницу показа /achievements/[id].
  */
 export function Shows() {
-  const { showsSection, shows } = site;
+  const { showsSection } = site;
+  // показы с фото - карточками с фото; без фото - текстовыми карточками ниже (без пустых рамок)
+  const shows = site.shows.filter((x) => showPhotos(x).length > 0);
+  const textShows = site.shows.filter((x) => showPhotos(x).length === 0);
   return (
     <section id="shows" className="section">
       <div className="container-x">
@@ -50,17 +98,36 @@ export function Shows() {
           </Button>
         </div>
 
+        <ul className="after-h2 flex flex-col gap-14 md:hidden">
+          {shows.map((show) => (
+            <li key={show.id}>
+              <ShowMobile show={show} />
+            </li>
+          ))}
+          {textShows.map((show) => (
+            <li key={show.id} className="-mt-8">
+              <ShowTextCard show={show} />
+            </li>
+          ))}
+        </ul>
+
         <BlurIn
           as="ul"
           childSelector="li"
           stagger={0.12}
-          className="after-h2 grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 lg:grid-cols-4 lg:items-start"
+          className="after-h2 hidden grid-cols-2 items-start md:grid gap-card-rows lg:grid-cols-4"
         >
+          {/* «лесенка» только когда все 4 показа с фото; иначе ровный ряд, текстовые карточки рядом */}
           {shows.map((show, i) => (
-            <li key={show.id} className={i % 2 === 1 ? "mt-10 md:mt-16 lg:mt-0" : ""}>
-              <div style={{ ["--step" as string]: i }} className="lg:mt-[calc(var(--step)*48px)]">
+            <li key={show.id} className={textShows.length ? "" : i % 2 === 1 ? "md:mt-16 lg:mt-0" : ""}>
+              <div style={{ ["--step" as string]: i }} className={textShows.length ? "" : "lg:mt-[calc(var(--step)*48px)]"}>
                 <ShowCard show={show} />
               </div>
+            </li>
+          ))}
+          {textShows.map((show) => (
+            <li key={show.id}>
+              <ShowTextCard show={show} />
             </li>
           ))}
         </BlurIn>

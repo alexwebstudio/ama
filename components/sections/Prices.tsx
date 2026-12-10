@@ -27,7 +27,7 @@ export function Prices() {
         <Heading text={pricesSection.title} className="t-h2 mx-auto md:text-center" />
         <BlurIn
           childSelector="[data-price-card]"
-          className="after-h2 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-4 xl:grid-cols-3 md:[&>*:last-child]:col-span-2 xl:[&>*:last-child]:col-span-1"
+          className="after-h2 grid grid-cols-1 gap-card md:grid-cols-2 xl:grid-cols-3 md:[&>*:last-child]:col-span-2 xl:[&>*:last-child]:col-span-1"
         >
           {prices.map((card) => {
             const service = serviceById(card.serviceId);
@@ -36,15 +36,15 @@ export function Prices() {
               <article
                 key={card.serviceId}
                 data-price-card=""
-                className={`m-center relative flex flex-col justify-between gap-10 rounded-card p-6 md:min-h-[420px] md:px-6 md:py-8 lg:px-8 lg:py-9 xl:min-h-[480px] ${
+                className={`m-center relative flex flex-col justify-between gap-10 rounded-card p-card md:min-h-[420px] xl:min-h-[480px] ${
                   card.dark ? "border border-line bg-surface-2" : "bg-surface"
                 }`}
               >
                 <div>
                   <div className="flex flex-col items-center gap-3 md:flex-row md:items-start md:justify-between md:gap-4">
-                    <h3 className="t-h4">{card.title}</h3>
+                    <h3 className="t-h3">{card.title}</h3>
                     {service.badge && service.fullPrice && (
-                      <span className="t-caps rounded-full border border-line px-3 py-1.5 text-[12px] leading-none font-normal whitespace-nowrap text-ink-soft">
+                      <span className="t-label rounded-full border border-line px-3 py-1.5 leading-none whitespace-nowrap text-ink-soft">
                         {service.badge}
                       </span>
                     )}
@@ -54,7 +54,7 @@ export function Prices() {
                 </div>
                 <div>
                   {service.fullPrice && (
-                    <div className="font-num text-[18px] text-ink-soft line-through decoration-1">{formatTenge(service.fullPrice)}</div>
+                    <div className="font-num t-lead text-ink-soft line-through decoration-1">{formatTenge(service.fullPrice)}</div>
                   )}
                   <div className="flex items-baseline justify-center gap-2 md:justify-start">
                     <span className="t-price whitespace-nowrap">{formatTenge(service.price)}</span>
@@ -71,8 +71,8 @@ export function Prices() {
           })}
         </BlurIn>
 
-        <div className="mt-10 flex flex-col items-center gap-8 md:mt-12">
-          <p className="t-caps flex items-center justify-center gap-3 text-center text-[14px]">
+        <div className="mt-cta flex flex-col items-center gap-8">
+          <p className="t-label flex items-center justify-center gap-3 text-center">
             <CardIcon />
             {site.ui.installment}
           </p>

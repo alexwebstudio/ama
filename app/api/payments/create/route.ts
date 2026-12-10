@@ -2,7 +2,10 @@ import { clientKey, json, only, readJson } from "@/lib/http";
 import { logEvent } from "@/lib/log";
 import { notifyOrder } from "@/lib/notify";
 import { paymentsMode, provider } from "@/lib/payments";
-import { createOrder } from "@/lib/payments/orders";
+import { createOrder, type Order } from "@/lib/payments/orders";
+import { dbConfigured } from "@/lib/db";
+import { deliverWithoutDb, noDbId } from "@/lib/no-db";
+import { orderMessage } from "@/lib/telegram";
 import { serverPrice } from "@/lib/prices";
 import { rateLimit } from "@/lib/rate-limit";
 import { validatePayment } from "@/lib/validate";
@@ -33,6 +36,17 @@ export async function POST(req: Request) {
     if (!v.ok) return json({ ok: false, errors: v.errors }, 422);
 
     const price = serverPrice(v.data.serviceId, v.data.payVariant);
+    if (!dbConfigured()) {
+      // продакшен без БД: заказ негде хранить, оплату не начинаем. Заявка уходит менеджеру, он перезвонит
+      const order: Order = {
+        orderId: noDbId("AMA"), serviceId: v.data.serviceId, payVariant: price.payVariant, amount: price.amount, currency: price.currency,
+        status: "pending", lead: v.data.lead, createdAt: new Date(), paidAt: null, providerPaymentId: null, tgSent: false,
+      };
+      await deliverWithoutDb(`⚠️ Без оплаты на сайте, перезвонить
+${orderMessage(order) ?? ""}`, { orderId: order.orderId });
+      return json({ ok: true, paymentUrl: null });
+    }
+
     const order = await createOrder({ ...v.data, payVariant: price.payVariant }, price);
     // сообщение уходит сразу: заявка не потеряется, даже если оплата не дойдёт
     const sent = await notifyOrder(order);
@@ -43,8 +57,9 @@ export async function POST(req: Request) {
       return json({ ok: true, orderId: order.orderId, paymentUrl: url });
     } catch (e) {
       // заказ и сообщение уже есть - менеджер перезвонит
+      // пользователю «Спасибо» вместо ошибки: заявка уже у менеджера
       logEvent("payment_link_failed", { orderId: order.orderId, message: e instanceof Error ? e.message : "unknown" }, "error");
-      return json({ ok: false, error: "payment_unavailable" }, 503);
+      return json({ ok: true, orderId: order.orderId, paymentUrl: null, fallback: "manager" });
     }
   } catch (e) {
     logEvent("order_error", { message: e instanceof Error ? e.message : "unknown" }, "error");
