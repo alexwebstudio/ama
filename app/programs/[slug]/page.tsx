@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { programById, serviceById, site, teacherById, type Program, hasPhoto } from "@/content/site";
+import { programById, serviceById, site, teacherById, type Program, hasPhoto, isRealPhoto } from "@/content/site";
 import { formatTenge, nbHyphen } from "@/lib/format";
 import { PageHero } from "@/components/sections/PageHero";
 import { Steps } from "@/components/sections/Steps";
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, images: [{ url: hasPhoto(p.image) ? p.image : site.seo.ogImage }] },
+    openGraph: { title, description, url: path, images: [{ url: isRealPhoto(p.image) ? p.image : site.seo.ogImage }] },
   };
 }
 

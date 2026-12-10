@@ -123,10 +123,14 @@ const img = (path: string) => `/images/${path}?v=${IMG_VERSION}`;
 /** Заглушка «Здесь будет фото»: всё, для чего нет фото от академии. Список нужных фото - docs/photos.md */
 const PH = img("placeholder.jpg");
 /**
- * Есть ли настоящее фото. Слоты с PH («Здесь будет фото») на сайте не показываются: карточка без фото
- * не рендерится или становится текстовой (программы, показы, преподаватели). Что нужно собрать - docs/photos.md.
+ * Заглушки «Здесь будет фото» показываются на своих местах, пока заказчик не пришлёт фото (что собрать - docs/photos.md).
+ * false - слоты без фото скрываются: карточка становится текстовой, сетка перестраивается без дыр.
  */
-export const hasPhoto = (src?: string | null): src is string => !!src && src !== PH;
+export const SHOW_PLACEHOLDERS = true;
+/** Настоящее фото (не заглушка): для превью в соцсетях (openGraph). */
+export const isRealPhoto = (src?: string | null): src is string => !!src && src !== PH;
+/** Показывать ли картинку в слоте: настоящее фото или заглушка, если SHOW_PLACEHOLDERS. */
+export const hasPhoto = (src?: string | null): src is string => !!src && (SHOW_PLACEHOLDERS || src !== PH);
 
 // цены - из content/prices.ts (тот же файл читает сервер), здесь только для показа
 
