@@ -33,7 +33,7 @@ export async function POST(req: Request) {
 
     if (!dbConfigured()) {
       // продакшен без БД: не падаем, заявка уходит в Telegram (или в лог), пользователь видит «Спасибо»
-      const lead: LeadRow = { id: noDbId("L"), type: v.data.type, status: "new", data: { name: v.data.name, phone: v.data.phone }, createdAt: new Date(), tgSent: false };
+      const lead: LeadRow = { id: noDbId("L"), type: v.data.type, status: "new", data: { name: v.data.name, phone: v.data.phone, program: v.data.program }, createdAt: new Date(), tgSent: false };
       await deliverWithoutDb(leadMessage(lead), { leadId: lead.id });
       return json({ ok: true });
     }

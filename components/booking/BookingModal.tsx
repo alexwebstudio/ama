@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { site, type GroupId, type ServiceId } from "@/content/site";
+import { site, type GroupId, type ProgramId, type ServiceId } from "@/content/site";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { blurInSet, blurInTo } from "@/lib/effects";
 import { BookingForm, type BookingFormStatus } from "./BookingForm";
@@ -14,11 +14,13 @@ const IDP = "bk";
 export function BookingModal({
   initialService,
   initialGroup,
+  initialProgram,
   restore,
   onClosed,
 }: {
   initialService?: ServiceId;
   initialGroup?: GroupId;
+  initialProgram?: ProgramId;
   restore?: BookingState;
   onClosed: () => void;
 }) {
@@ -128,6 +130,7 @@ export function BookingModal({
             variant="modal"
             initialService={initialService}
             initialGroup={initialGroup}
+            initialProgram={initialProgram}
             restore={restore}
             onClose={finish}
             onStatus={onStatus}

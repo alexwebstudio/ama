@@ -1,9 +1,11 @@
-import { groupById, groupForAge, serviceById, site, type GroupId, type PayMode, type ServiceId } from "@/content/site";
+import { groupById, groupForAge, serviceById, site, type GroupId, type PayMode, type ProgramId, type ServiceId } from "@/content/site";
 
 /** Данные формы записи (одинаковы в попапе и на странице). */
 export type LeadInput = {
   service: ServiceId;
   group: GroupId | null;
+  /** программа, из попапа которой открыли форму */
+  program?: ProgramId | null;
   /** имя родителя: только платные услуги + группа с parent: true (малыши, PRO, подростки) */
   parentName: string;
   /** возраст ребёнка строкой из поля ввода (те же условия, что у parentName) */

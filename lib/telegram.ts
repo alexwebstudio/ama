@@ -1,5 +1,5 @@
 import "server-only";
-import { groupById, serviceById, site } from "@/content/site";
+import { groupById, programById, serviceById, site } from "@/content/site";
 import { formatTenge } from "@/lib/format";
 import { devAppend, logEvent } from "@/lib/log";
 import type { LeadRow } from "@/lib/leads";
@@ -25,6 +25,7 @@ const lines = (title: string, rows: [string, string | number | null | undefined]
 
 export function leadMessage(lead: LeadRow): string {
   return lines(lead.type === "partner" ? tg.partner : tg.consult, [
+    [tg.program, lead.data.program && programById(lead.data.program)?.title],
     [tg.name, lead.data.name],
     [tg.phone, lead.data.phone],
     [tg.time, time(lead.createdAt)],
@@ -39,6 +40,7 @@ export function orderMessage(order: Order, opts: { test?: boolean } = {}): strin
   const title = `${opts.test ? tg.testPrefix : ""}${tg[kind]}`;
   return lines(title, [
     [tg.service, serviceById(order.serviceId)?.title],
+    [tg.program, order.lead.program && programById(order.lead.program)?.title],
     [tg.payVariant, order.payVariant ? site.payment.payVariant[order.payVariant] : null],
     [tg.group, g ? `${g.title} (${g.ages})` : null],
     [tg.student, order.lead.studentName],
