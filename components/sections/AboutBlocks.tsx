@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Fragment } from "react";
 import { site, hasPhoto, isRealPhoto } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { DashList } from "@/components/ui/DashList";
@@ -25,15 +24,17 @@ export function History() {
           <div className="m-center col-span-4 md:col-span-8 lg:col-start-1 lg:col-end-7">
             <Heading text={a.historyTitle} className="t-h2" />
             <FadeReveal childSelector="p" className="after-h2 flex flex-col gap-[18px] md:max-w-[68ch]">
-              {a.history.map((p, i) => (
-                <Fragment key={p}>
-                  <p className="t-body">{p}</p>
-                  {i === 0 && photo("my-[calc(var(--block-gap)-18px)] lg:hidden")}
-                </Fragment>
-              ))}
-              {/* мобайл: полный текст «Открой в себе модель» с главной (на главной на мобайле - короткая версия) */}
-              {site.about.paragraphs.map((p) => (
+              {/* мобайл: короткие абзацы (historyShort); с 768px - полный текст */}
+              <p className="t-body md:hidden">{a.historyShort[0]}</p>
+              <p className="t-body max-md:hidden">{a.history[0]}</p>
+              {photo("my-[calc(var(--block-gap)-18px)] lg:hidden")}
+              {a.historyShort.slice(1).map((p) => (
                 <p key={p} className="t-body md:hidden">
+                  {p}
+                </p>
+              ))}
+              {a.history.slice(1).map((p) => (
+                <p key={p} className="t-body max-md:hidden">
                   {p}
                 </p>
               ))}
@@ -51,7 +52,7 @@ export function FounderSection() {
   return (
     <section className="section">
       <div className="container-x">
-        <Founder nameAs="h2" />
+        <Founder nameAs="h2" textShort={a.founderShort} />
       </div>
     </section>
   );

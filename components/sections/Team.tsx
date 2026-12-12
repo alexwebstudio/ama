@@ -8,8 +8,9 @@ import { BlurIn } from "@/components/motion/BlurIn";
 /**
  * Основатель - большой блок: фото 4:5 слева (кол. 1-6), справа по центру подпись, имя,
  * один золотой разделитель, 3 строки капсом, абзац и девиз. Мобайл: фото сверху.
+ * textShort - короткий текст для мобайла (на /about), без него везде полный.
  */
-export function Founder({ nameAs = "h3" }: { nameAs?: "h2" | "h3" }) {
+export function Founder({ nameAs = "h3", textShort }: { nameAs?: "h2" | "h3"; textShort?: string[] }) {
   const f = site.founder;
   return (
     <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
@@ -36,7 +37,16 @@ export function Founder({ nameAs = "h3" }: { nameAs?: "h2" | "h3" }) {
             </li>
           ))}
         </FadeReveal>
-        <FadeReveal as="p" className="t-body mt-7 max-w-[52ch] text-ink-soft">
+        {textShort && (
+          <FadeReveal childSelector="p" className="mt-7 flex flex-col gap-[18px] md:hidden">
+            {textShort.map((p) => (
+              <p key={p} className="t-body text-ink-soft">
+                {p}
+              </p>
+            ))}
+          </FadeReveal>
+        )}
+        <FadeReveal as="p" className={`t-body mt-7 max-w-[52ch] text-ink-soft ${textShort ? "max-md:hidden" : ""}`}>
           {f.text}
         </FadeReveal>
         {/* девиз - выделен золотой плашкой (как маркер), при переносе плашка повторяется на каждой строке */}
