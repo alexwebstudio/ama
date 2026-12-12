@@ -10,7 +10,7 @@ import { FadeReveal } from "@/components/motion/FadeReveal";
 import { useAccordion } from "@/lib/accordion";
 import { pad2 } from "@/lib/format";
 
-/** Десктоп: пункт-аккордеон. Вся строка кликабельна, справа кружок +/−; внутри абзац (без фото). */
+/** Пункт-аккордеон (десктоп и мобайл). Вся строка кликабельна, справа кружок +/−; внутри абзац (без фото). */
 function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boolean; onToggle: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -66,7 +66,7 @@ function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boole
 /**
  * Почему выбирают нас.
  * Десктоп (с 768px): слева 5 пунктов-аккордеонов (первый открыт, открыт всегда один), справа «Ваш ребёнок получает».
- * Мобайл: без аккордеона - все пункты раскрыты (номер → заголовок → текст), без фото, из «получает» 4 пункта и ссылка на /about.
+ * Мобайл: те же вкладки-аккордеоны, что на десктопе (ниже - «получает»: 4 пункта и ссылка на /about).
  */
 export function Why() {
   const w = site.whySection;
@@ -76,25 +76,12 @@ export function Why() {
       <div className="container-x">
         <Heading text={w.title} className="t-h2" />
 
-        {/* мобайл: всё раскрыто */}
-        <ol className="after-h2 flex flex-col gap-10 md:hidden">
-          {w.reasons.map((r, i) => (
-            <li key={r.title} className="m-center flex flex-col">
-              <FadeReveal>
-                <span className="t-num">{pad2(i + 1)}</span>
-                <h3 className="t-h3 mt-3">{r.title}</h3>
-                <p className="t-body mt-4 text-ink-soft">{r.text}</p>
-              </FadeReveal>
-            </li>
-          ))}
-        </ol>
-
         <div className="grid-x after-h2 items-start gap-y-12">
           <FadeReveal
             as="ul"
             childSelector="li"
             stagger={0.08}
-            className="hidden border-t border-line [overflow-anchor:none] md:col-span-4 md:block lg:col-start-1 lg:col-end-8"
+            className="col-span-4 border-t border-line [overflow-anchor:none] md:col-span-4 lg:col-start-1 lg:col-end-8"
           >
             {w.reasons.map((r, i) => (
               <ReasonRow key={r.title} r={r} i={i} open={openIndex === i} onToggle={() => setOpenIndex(openIndex === i ? null : i)} />
@@ -105,11 +92,9 @@ export function Why() {
             <h3 className="t-h3">{w.benefitsTitle}</h3>
             <div aria-hidden="true" className="rule-gold mt-6 w-full" />
             {/* .dash-list задаёт display сам - видимость переключаем обёрткой */}
-            <div className="mt-8 md:hidden">
-              <DashList items={w.benefits.slice(0, 4)} dots className="gap-[14px]" />
-            </div>
-            <div className="mt-8 hidden md:block">
-              <DashList items={w.benefits} dots className="gap-[14px]" />
+            {/* один список: на мобайле видны первые 4 пункта, с 768px - все */}
+            <div className="mt-8">
+              <DashList items={w.benefits} dots className="gap-[14px] max-md:[&>li:nth-child(n+5)]:hidden" />
             </div>
             <div className="mt-8 md:hidden">
               <Button variant="link" href="/about">

@@ -5,6 +5,7 @@ import { site, type Review } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { OnlyMobile, OnlyDesktop } from "@/components/ui/Only";
 
 const SPEED = 40; // px/с
 
@@ -95,15 +96,19 @@ export function Reviews() {
     <section id="reviews" className="section overflow-x-clip">
       <div className="container-x">
         <Heading text={reviewsSection.title} className="t-h2" />
-        <BlurIn as="ul" childSelector="li" stagger={0.12} className="after-h2 flex flex-col gap-card md:hidden">
-          {reviews.slice(0, 3).map((r, i) => (
-            <li key={i}>
-              <MobileCard r={r} />
-            </li>
-          ))}
-        </BlurIn>
+        {/* мобайл: 3 карточки; десктоп - лента. В DOM остаётся только своя версия */}
+        <OnlyMobile>
+          <BlurIn as="ul" childSelector="li" stagger={0.12} className="after-h2 flex flex-col gap-card md:hidden">
+            {reviews.slice(0, 3).map((r, i) => (
+              <li key={i}>
+                <MobileCard r={r} />
+              </li>
+            ))}
+          </BlurIn>
+        </OnlyMobile>
       </div>
 
+      <OnlyDesktop>
       {/* full-bleed лента с растворяющимися краями */}
       <div
         ref={viewportRef}
@@ -129,6 +134,7 @@ export function Reviews() {
           ))}
         </div>
       </div>
+      </OnlyDesktop>
 
     </section>
   );

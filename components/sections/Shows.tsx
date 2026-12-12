@@ -4,6 +4,7 @@ import { site, showHref, hasPhoto, type Show } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
 import { BlurIn } from "@/components/motion/BlurIn";
+import { OnlyMobile, OnlyDesktop } from "@/components/ui/Only";
 
 /** Фото показа без заглушек «Здесь будет фото». */
 export const showPhotos = (show: Show) => show.images.filter(hasPhoto);
@@ -50,30 +51,12 @@ export function ShowCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "
   );
 }
 
-/** Мобайл: показ = 1 большое фото + 2 маленьких, под ними название и город. */
-function ShowMobile({ show }: { show: Show }) {
-  const photos = showPhotos(show);
+/** Мобайл: одно фото (первое фото первого показа с фото), по нажатию - страница «Достижения». */
+function ShowsMobilePhoto({ show }: { show: Show }) {
+  const src = showPhotos(show)[0];
   return (
-    <Link href={showHref(show.id)} className="block">
-      <div className="photo-card aspect-[4/3] bg-surface">
-        {/* фото с подиума вертикальные: в кадре 4:3 держим верх (голова и образ), а не середину */}
-        <Image src={photos[0]} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover object-[50%_20%]" />
-      </div>
-      {/* 2 маленьких - только когда есть оба (без дыры в сетке) */}
-      {photos.length >= 3 && (
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        {photos.slice(1, 3).map((src, i) => (
-          <div key={`${i}-${src}`} className="photo-card aspect-square bg-surface">
-            <Image src={src} alt="" fill sizes="50vw" className="content-img object-cover object-[50%_20%]" />
-          </div>
-        ))}
-      </div>
-      )}
-      <div className="m-center mt-4">
-        <span className="t-num text-ink-soft">{show.num}</span>
-        <h3 className="t-h3 mt-1">{show.title}</h3>
-        <p className="t-label mt-2 text-ink-soft">{show.place}</p>
-      </div>
+    <Link href="/achievements" aria-label={site.ui.allAchievements} className="photo-card mt-[var(--head-gap)] block aspect-[4/3] bg-surface md:hidden">
+      <Image src={src} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover object-[50%_20%]" />
     </Link>
   );
 }
@@ -81,7 +64,8 @@ function ShowMobile({ show }: { show: Show }) {
 /**
  * Наши ученики на международных подиумах - компактно, без переключателей.
  * Заголовок, рядом кнопка «Все достижения» (с 768px - справа, мобайл - под заголовком).
- * Ниже 4 показа «лесенкой»: каждая следующая карточка ниже на шаг (десктоп - 48px, мобайл/планшет - через одну).
+ * С 768px ниже 4 показа «лесенкой»: каждая следующая карточка ниже на шаг (десктоп - 48px, планшет - через одну).
+ * Мобайл: одно фото, по нажатию - страница «Достижения».
  * Карточка ведёт на страницу показа /achievements/[id].
  */
 export function Shows() {
@@ -99,19 +83,14 @@ export function Shows() {
           </Button>
         </div>
 
-        <ul className="after-h2 flex flex-col gap-14 md:hidden">
-          {shows.map((show) => (
-            <li key={show.id}>
-              <ShowMobile show={show} />
-            </li>
-          ))}
-          {textShows.map((show) => (
-            <li key={show.id} className="-mt-8">
-              <ShowTextCard show={show} />
-            </li>
-          ))}
-        </ul>
+        {/* мобайл: одно фото со ссылкой на «Достижения»; десктоп - карточки показов, как было. В DOM остаётся только своя версия */}
+        {shows[0] && (
+          <OnlyMobile>
+            <ShowsMobilePhoto show={shows[0]} />
+          </OnlyMobile>
+        )}
 
+        <OnlyDesktop>
         <BlurIn
           as="ul"
           childSelector="li"
@@ -132,6 +111,7 @@ export function Shows() {
             </li>
           ))}
         </BlurIn>
+        </OnlyDesktop>
       </div>
     </section>
   );

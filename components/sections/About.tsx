@@ -18,9 +18,15 @@ export function About() {
         <div className="grid-x gap-y-[var(--block-gap)] lg:items-stretch">
           <div className="col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-6 lg:items-start lg:text-left">
             <Heading text={about.title} className="t-h2 text-center lg:text-left" />
+            {/* мобайл: короткий текст, полный - на /about; с 768px - полный, как было */}
             <FadeReveal childSelector="p" className="after-h2 flex max-w-[640px] flex-col gap-[18px]">
+              {about.paragraphsShort.map((p) => (
+                <p key={p} className="t-body about-text text-center md:hidden">
+                  {p}
+                </p>
+              ))}
               {about.paragraphs.map((p) => (
-                <p key={p} className="t-body about-text text-center lg:text-left">
+                <p key={p} className="t-body about-text text-center max-md:hidden lg:text-left">
                   {p}
                 </p>
               ))}
