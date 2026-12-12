@@ -63,6 +63,7 @@ function AboutProgram({ p }: { p: Program }) {
               sizes="(min-width: 1024px) 50vw, 100vw"
               data-blur-scale=""
               className="content-img object-cover"
+              style={{ objectPosition: p.aboutImagePosition }}
             />
           </BlurIn>
           )}

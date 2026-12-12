@@ -43,6 +43,7 @@ export type Program = {
   /** второе фото - в блоке «О программе» */
   aboutImage: string;
   aboutImageAlt: string;
+  aboutImagePosition?: string;
 };
 
 export type Service = {
@@ -308,13 +309,13 @@ const siteRaw = {
         "Понимание, как работать с фотографом",
       ],
       teacherIds: ["shum"],
-      image: PH,
-      imageAlt: "Съёмка на белом фоне в фотостудии",
-      imagePosition: "50% 40%",
-      heroImage: img("ama/hall-studio-3.jpg"),
-      heroImagePosition: "50% 50%",
-      aboutImage: PH,
-      aboutImageAlt: "Фотограф снимает модель в студии",
+      // фото с урока фотопозирования (фотограф Тамара Шум): главное - карточка и первый экран, второе - «О программе»
+      image: img("ama/photo-red-fabric.jpg"),
+      imageAlt: "Ученица в красном платье на уроке фотопозирования, за ней летит красная ткань",
+      imagePosition: "50% 22%",
+      aboutImage: img("ama/photo-red-full.jpg"),
+      aboutImageAlt: "Ученица позирует в полный рост с красной тканью",
+      aboutImagePosition: "50% 38%",
     },
     {
       id: "acting",
