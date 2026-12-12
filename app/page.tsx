@@ -14,8 +14,9 @@ import { Contacts } from "@/components/sections/Contacts";
 import { BookingSection } from "@/components/sections/BookingSection";
 
 export default function Home() {
+  // мобайл: порядок блоков через CSS order (.home-flow в globals.css), на десктопе - как в разметке
   return (
-    <>
+    <div className="home-flow">
       <Hero />
       <About />
       <ForWhom />
@@ -32,6 +33,6 @@ export default function Home() {
       <Faq />
       <BookingSection />
       <Contacts />
-    </>
+    </div>
   );
 }

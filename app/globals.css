@@ -614,3 +614,22 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
    Только карточки с текстом (rounded-card без картинки внутри) и строки расписания.
    У фото и картинок (и заглушек «Здесь будет фото») обводки нет. Вне слоя - перекрывает border-line утилит. */
 .rounded-card:not(img):not(:has(img)), .schedule-card { border: 1px solid var(--accent); }
+
+/* ───────── Главная на мобайле: порядок блоков «про что это → решение → доверие и запись» ─────────
+   Разметка (и десктоп) не меняется: Hero, Открой в себе модель, Для кого, Расписание, Программы, Подиумы, Команда,
+   Почему, Цены, Отзывы, Вопросы, Запись, Контакты. До 767px: Программы → Расписание → Цены, затем Подиумы и Почему. */
+@media (max-width: 767px) {
+  .home-flow { display: flex; flex-direction: column; }
+  .home-flow > #top { order: 1; }
+  .home-flow > #about { order: 2; }
+  .home-flow > #for-whom { order: 3; }
+  .home-flow > #programs { order: 4; }
+  .home-flow > #schedule { order: 5; }
+  .home-flow > #prices { order: 6; }
+  .home-flow > #shows { order: 7; }
+  .home-flow > #why { order: 8; }
+  .home-flow > #reviews { order: 9; }
+  .home-flow > #faq { order: 10; }
+  .home-flow > #booking { order: 11; }
+  .home-flow > #contacts { order: 12; }
+}
