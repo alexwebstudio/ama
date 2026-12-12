@@ -5,6 +5,7 @@ import "./globals.css";
 import { site } from "@/content/site";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { BookingProvider } from "@/components/booking/BookingProvider";
+import { ProgramPopupProvider } from "@/components/programs/ProgramPopupProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 
@@ -102,9 +103,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SmoothScroll>
           <BookingProvider>
-            <Header />
-            <main id="main">{children}</main>
-            <Footer />
+            <ProgramPopupProvider>
+              <Header />
+              <main id="main">{children}</main>
+              <Footer />
+            </ProgramPopupProvider>
           </BookingProvider>
         </SmoothScroll>
       </body>

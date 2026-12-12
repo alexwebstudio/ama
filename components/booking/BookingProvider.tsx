@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { setScrollLock, useLenis } from "@/components/motion/SmoothScroll";
-import type { GroupId, ServiceId } from "@/content/site";
+import type { GroupId, ProgramId, ServiceId } from "@/content/site";
 import type { BookingState } from "./types";
 
 const BookingModal = dynamic(() => import("./BookingModal").then((m) => m.BookingModal), { ssr: false });
@@ -13,6 +13,8 @@ export type OpenOptions = {
   service?: ServiceId;
   /** предвыбор группы */
   group?: GroupId;
+  /** программа (кнопка в попапе программы) */
+  program?: ProgramId;
   /** данные прошлой попытки (страница «Оплата не прошла») */
   restore?: BookingState;
 };
@@ -56,6 +58,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
           key={state.key}
           initialService={state.service}
           initialGroup={state.group}
+          initialProgram={state.program}
           restore={state.restore}
           onClosed={close}
         />

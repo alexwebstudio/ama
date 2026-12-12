@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { groupById, priceFor, serviceById, site, type GroupId, type ServiceId } from "@/content/site";
+import { groupById, priceFor, programById, serviceById, site, type GroupId, type ProgramId, type ServiceId } from "@/content/site";
 import { gsap, useGSAP, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 import { AGE_MIN, ageFit, hasPayModes, isPaid, leadErrors, needsGroup, needsParent, parseAge, phoneDigits, yearsGen, type LeadField } from "@/lib/lead";
 import { formatTenge } from "@/lib/format";
@@ -22,6 +22,7 @@ function normalize(raw: Partial<BookingState> | undefined, fallback: BookingStat
   return {
     service: raw.service!,
     group: groupById(raw.group ?? null)?.id ?? null,
+    program: programById(raw.program ?? "")?.id ?? null,
     parentName: typeof raw.parentName === "string" ? raw.parentName : "",
     childAge: typeof raw.childAge === "string" ? raw.childAge : "",
     name: typeof raw.name === "string" ? raw.name : "",
@@ -97,6 +98,7 @@ export function BookingForm({
   variant,
   initialService,
   initialGroup,
+  initialProgram,
   restore,
   onClose,
   onStatus,
@@ -106,6 +108,7 @@ export function BookingForm({
   variant: "modal" | "inline";
   initialService?: ServiceId;
   initialGroup?: GroupId;
+  initialProgram?: ProgramId;
   /** данные прошлой попытки оплаты (страница «Оплата не прошла») */
   restore?: Partial<BookingState>;
   /** кнопка «Закрыть» на экране «Спасибо!» в попапе */
@@ -118,13 +121,14 @@ export function BookingForm({
       normalize(restore, {
         service: initialService ?? "consult",
         group: initialGroup ?? null,
+        program: initialProgram ?? null,
         parentName: "",
         childAge: "",
         name: "",
         phone: "",
         payMode: "full",
       }),
-    [restore, initialService, initialGroup],
+    [restore, initialService, initialGroup, initialProgram],
   );
   const [s, setS] = useState<BookingState>(initial);
   const [initialShow] = useState(() => ({ group: needsGroup(s.service), parent: needsParent(s.service, s.group), pay: hasPayModes(s.service) }));
@@ -263,6 +267,12 @@ export function BookingForm({
 
   return (
     <form ref={rootRef} noValidate onSubmit={submit} className="relative mx-auto flex w-full max-w-[520px] flex-col scroll-mt-28">
+      {/* форму открыли из попапа программы */}
+      {s.program && (
+        <p className="t-label mb-6 text-ink-soft">
+          {f.program}: <span className="text-ink">{programById(s.program)?.title}</span>
+        </p>
+      )}
       {/* 1. Что вас интересует? */}
       <div data-field="service">
         <GroupLabel id={`${idp}-service`}>{f.service}</GroupLabel>

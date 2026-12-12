@@ -2,10 +2,13 @@ import "server-only";
 import { query } from "@/lib/db";
 import type { LeadData } from "@/lib/validate";
 
-/** Бесплатные заявки (консультация, сотрудничество) в таблице leads. */
-export type LeadRow = { id: string; type: LeadData["type"]; status: string; data: { name: string; phone: string }; createdAt: Date; tgSent: boolean };
+/** то, что лежит в jsonb-поле data */
+type LeadContent = Omit<LeadData, "type">;
 
-type Db = { id: string | number; type: LeadData["type"]; status: string; data: { name: string; phone: string }; created_at: string | Date; tg_sent: boolean };
+/** Бесплатные заявки (консультация, сотрудничество) в таблице leads. */
+export type LeadRow = { id: string; type: LeadData["type"]; status: string; data: LeadContent; createdAt: Date; tgSent: boolean };
+
+type Db = { id: string | number; type: LeadData["type"]; status: string; data: LeadContent; created_at: string | Date; tg_sent: boolean };
 
 const toLead = (r: Db): LeadRow => ({
   id: String(r.id),
@@ -19,7 +22,7 @@ const toLead = (r: Db): LeadRow => ({
 export async function saveLead(lead: LeadData): Promise<LeadRow> {
   const rows = await query<Db>(`INSERT INTO leads (type, status, data) VALUES ($1, 'new', $2::jsonb) RETURNING *`, [
     lead.type,
-    JSON.stringify({ name: lead.name, phone: lead.phone }),
+    JSON.stringify({ name: lead.name, phone: lead.phone, program: lead.program }),
   ]);
   return toLead(rows[0]);
 }

@@ -4,6 +4,7 @@ import { PageHero } from "@/components/sections/PageHero";
 import { ProgramCards } from "@/components/sections/ProgramCards";
 import { Schedule } from "@/components/sections/Schedule";
 import { Prices } from "@/components/sections/Prices";
+import { ProgramPopups } from "@/components/programs/ProgramPopups";
 import { Cta } from "@/components/sections/Contacts";
 
 export const metadata = pageMeta("programs", "/programs");
@@ -21,6 +22,7 @@ export default function ProgramsPage() {
       <Schedule />
       <Prices />
       <Cta />
+      <ProgramPopups />
     </>
   );
 }

@@ -7,7 +7,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["", 1, "monthly"],
     ["/about", 0.8, "monthly"],
     ["/programs", 0.9, "monthly"],
-    ...site.programs.map((p): [string, number, "monthly"] => [`/programs/${p.id}`, 0.7, "monthly"]),
     ["/teachers", 0.8, "monthly"],
     ["/achievements", 0.8, "monthly"],
     ...site.shows.map((x): [string, number, "monthly"] => [`/achievements/${x.id}`, 0.6, "monthly"]),
