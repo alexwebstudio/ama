@@ -46,8 +46,8 @@ export function Footer() {
             {/* логотип поднят на 15px отрицательным отступом сверху (не transform): над ним только поле подвала */}
             {/* тот же горизонтальный логотип, что на десктопе: мобайл 100px (≈306px в ширину, влезает в 360), с 768px - 120px */}
             <Logo variant="header" className="pointer-events-none mx-auto -mt-[15px] h-[100px] w-auto object-contain md:mx-0 md:h-[120px]" />
-            {/* мобайл: каждая строка по центру, колонка 306px = ширина логотипа (все строки ровно в две), между строками отступ; с 768px - слева, столбиком */}
-            <ul className="footer-about mx-auto mt-8 flex max-w-[306px] flex-col gap-3 text-on-dark-soft md:mx-0 md:w-fit md:max-w-none md:gap-0">
+            {/* мобайл: каждая строка по центру, колонка 306px = ширина логотипа (все строки ровно в две), одним текстом без отступов; с 768px - слева, столбиком */}
+            <ul className="footer-about mx-auto mt-8 flex max-w-[306px] flex-col text-on-dark-soft md:mx-0 md:w-fit md:max-w-none">
               {f.lines.map((l) => (
                 <li key={l.emoji} className="[text-wrap:balance] md:flex md:items-start md:gap-2">
                   <span aria-hidden="true" className="footer-emoji max-md:mr-1.5">
