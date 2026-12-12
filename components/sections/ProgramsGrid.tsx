@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import { site, hasPhoto, type Program } from "@/content/site";
 import { Arrow } from "@/components/ui/Arrow";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
+import { ProgramLink } from "@/components/programs/ProgramLink";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { nbHyphen } from "@/lib/format";
 
@@ -11,11 +11,10 @@ import { nbHyphen } from "@/lib/format";
 function ProgramCard({ p }: { p: Program }) {
   if (!hasPhoto(p.image)) return <ProgramTextCard p={p} />;
   return (
-    <Link
-      href={`/programs/${p.id}`}
-      data-program-card=""
+    <ProgramLink
+      id={p.id}
       className="photo-card-host group relative block md:aspect-[3/4] md:overflow-hidden md:rounded-card"
-      aria-label={`${p.num} ${p.title}`}
+      ariaLabel={`${p.num} ${p.title}`}
     >
       <span className="photo-card block aspect-video bg-surface md:absolute md:inset-0 md:aspect-auto">
       <span className="photo-card__zoom">
@@ -46,16 +45,15 @@ function ProgramCard({ p }: { p: Program }) {
         <span className="t-h3 pcard-title md:mt-3">{nbHyphen(p.title)}</span>
         <span className="t-label pcard-cap mt-2 text-ink-soft md:text-on-photo md:opacity-85">{p.caption}</span>
       </span>
-    </Link>
+    </ProgramLink>
   );
 }
 
 /** Программа без фото (пока заказчик не прислал): текстовая карточка вместо пустой рамки. */
 export function ProgramTextCard({ p, headingAs: H = "span" }: { p: Program; headingAs?: "h2" | "h3" | "span" }) {
   return (
-    <Link
-      href={`/programs/${p.id}`}
-      data-program-card=""
+    <ProgramLink
+      id={p.id}
       className="group m-center flex min-h-[200px] flex-col rounded-card bg-surface p-card transition-colors duration-500 hover:bg-surface-2 md:min-h-[240px]"
     >
       <span className="t-num text-ink-soft">{p.num}</span>
@@ -65,7 +63,7 @@ export function ProgramTextCard({ p, headingAs: H = "span" }: { p: Program; head
         {site.programsPage.more}
         <Arrow dir="right" />
       </span>
-    </Link>
+    </ProgramLink>
   );
 }
 

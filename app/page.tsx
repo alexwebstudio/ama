@@ -10,12 +10,14 @@ import { Why } from "@/components/sections/Why";
 import { Prices } from "@/components/sections/Prices";
 import { Reviews } from "@/components/sections/Reviews";
 import { Faq } from "@/components/sections/Faq";
+import { ProgramPopups } from "@/components/programs/ProgramPopups";
 import { Contacts } from "@/components/sections/Contacts";
 import { BookingSection } from "@/components/sections/BookingSection";
 
 export default function Home() {
   // мобайл: порядок блоков через CSS order (.home-flow в globals.css), на десктопе - как в разметке
   return (
+    <>
     <div className="home-flow">
       <Hero />
       <About />
@@ -34,5 +36,7 @@ export default function Home() {
       <BookingSection />
       <Contacts />
     </div>
+    <ProgramPopups />
+    </>
   );
 }

@@ -4,9 +4,13 @@ const nextConfig: NextConfig = {
   // встроенный Postgres для локальной разработки (lib/db.ts): не собирать в бандл и не тащить в продакшен
   serverExternalPackages: ["@electric-sql/pglite"],
   outputFileTracingExcludes: { "*": ["node_modules/@electric-sql/**", ".data/**"] },
-  // удалённые программы (итерация 11): старые адреса ведут на список программ
+  // страниц программ нет (итерация 13): старые адреса открывают попап; удалённые в итерации 11 ведут на список
   async redirects() {
-    return ["style", "confidence", "management"].map((slug) => ({ source: `/programs/${slug}`, destination: "/programs", statusCode: 301 as const }));
+    const to = (slug: string, destination: string) => ({ source: `/programs/${slug}`, destination, statusCode: 301 as const });
+    return [
+      ...["defile", "photo-video", "acting"].map((slug) => to(slug, `/programs#${slug}`)),
+      ...["style", "confidence", "management"].map((slug) => to(slug, "/programs")),
+    ];
   },
   // Фото по умолчанию - качество 75 (AVIF/WebP), 90 - для отдельных крупных фото.
   images: {
