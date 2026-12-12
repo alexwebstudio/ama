@@ -115,7 +115,8 @@ export function Cta() {
     <section id="contacts" className="section">
       <div className="container-x">
         <div className="flex flex-col items-center gap-8 rounded-card bg-surface p-card text-center md:flex-row md:items-end md:justify-between md:text-left">
-          <div className="max-w-[720px]">
+          {/* десктоп: заголовок и описание сдвинуты вправо на 20px */}
+          <div className="max-w-[720px] lg:ml-5">
             <Heading text={t.title} className="t-h2" />
             <FadeReveal as="p" className="t-body section-lead mt-6 text-ink-soft">
               {t.text}
