@@ -50,7 +50,7 @@ const PAGES = [
   ["home", "/"],
   ["about", "/about"],
   ["programs", "/programs"],
-  ...["defile", "photo-video", "acting", "style", "confidence", "management"].map((s) => [`program-${s}`, `/programs/${s}`]),
+  ...["defile", "photo-video", "acting"].map((s) => [`program-${s}`, `/programs/${s}`]),
   ["teachers", "/teachers"],
   ["achievements", "/achievements"],
   ...["dubai", "turkiye", "kfd", "bozjyra"].map((s) => [`show-${s}`, `/achievements/${s}`]),

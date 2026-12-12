@@ -23,7 +23,7 @@ function ProgramCard({ p }: { p: Program }) {
           src={p.image}
           alt={p.imageAlt}
           fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, calc(100vw - 40px)"
+          sizes="(min-width: 768px) 33vw, calc(100vw - 40px)"
           data-blur-scale=""
           className="content-img object-cover"
           style={{ objectPosition: p.imagePosition }}
@@ -69,7 +69,7 @@ export function ProgramTextCard({ p, headingAs: H = "span" }: { p: Program; head
   );
 }
 
-/** Программы на главной: сетка 3×2, планшет - 2 колонки, мобайл - по одной карточке в ряд. */
+/** Программы на главной: 3 карточки в ряд с 768px, мобайл - по одной карточке в ряд. */
 export function ProgramsGrid() {
   const { programsSection, programs } = site;
   return (
@@ -78,7 +78,7 @@ export function ProgramsGrid() {
         <Heading text={programsSection.title} className="t-h2" />
         <BlurIn
           childSelector="[data-program-card]"
-          className="after-h2 grid grid-cols-1 gap-card-rows md:gap-card md:grid-cols-2 lg:grid-cols-3"
+          className="after-h2 grid grid-cols-1 gap-card-rows md:gap-card md:grid-cols-3"
         >
           {programs.map((p) => (
             <ProgramCard key={p.id} p={p} />

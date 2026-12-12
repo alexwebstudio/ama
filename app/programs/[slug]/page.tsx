@@ -63,6 +63,7 @@ function AboutProgram({ p }: { p: Program }) {
               sizes="(min-width: 1024px) 50vw, 100vw"
               data-blur-scale=""
               className="content-img object-cover"
+              style={{ objectPosition: p.aboutImagePosition }}
             />
           </BlurIn>
           )}
@@ -159,8 +160,7 @@ function PriceRow() {
 export default async function ProgramPage({ params }: Props) {
   const p = programById((await params).slug);
   if (!p) notFound();
-  const i = site.programs.findIndex((x) => x.id === p.id);
-  const others = [1, 2, 3].map((k) => site.programs[(i + k) % site.programs.length]);
+  const others = site.programs.filter((x) => x.id !== p.id);
   return (
     <>
       <PageHero
