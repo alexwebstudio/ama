@@ -8,17 +8,17 @@ import { HoverFill } from "@/components/ui/HoverFill";
 import { nbHyphen } from "@/lib/format";
 
 /** Карточка программы: фото 4:5 → номер → название → подпись → «Подробнее →». Вся карточка - ссылка на /programs/[id]. */
-function ProgramCard({ p, headingAs: H }: { p: Program; headingAs: "h2" | "h3" }) {
+function ProgramCard({ p, headingAs: H, wide }: { p: Program; headingAs: "h2" | "h3"; wide: boolean }) {
   if (!hasPhoto(p.image)) return <ProgramTextCard p={p} headingAs={H} />;
   return (
     <Link href={`/programs/${p.id}`} data-program-card="" className="photo-card-host hover-fill-host group m-center flex flex-col">
-      <span className="photo-card block aspect-[4/5] w-full bg-surface">
+      <span className={`photo-card block aspect-[4/5] w-full bg-surface ${wide ? "md:aspect-[4/3]" : ""}`}>
         <span className="photo-card__zoom">
           <Image
             src={p.image}
             alt={p.imageAlt}
             fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+            sizes={`(min-width: 768px) ${wide ? 50 : 33}vw, 100vw`}
             data-blur-scale=""
             className="content-img object-cover"
             style={{ objectPosition: p.imagePosition }}
@@ -36,12 +36,13 @@ function ProgramCard({ p, headingAs: H }: { p: Program; headingAs: "h2" | "h3" }
   );
 }
 
-/** Сетка карточек программ: 3 колонки (планшет 2, мобайл 1), gap 24px. */
+/** Сетка карточек программ, gap 24px: с 768px все в один ряд (3 карточки или 2 пошире, фото 4:3), мобайл - по одной. */
 export function ProgramCards({ programs = site.programs, headingAs = "h2" }: { programs?: Program[]; headingAs?: "h2" | "h3" }) {
+  const wide = programs.length === 2;
   return (
-    <BlurIn childSelector="[data-program-card]" className="grid grid-cols-1 gap-card-rows md:grid-cols-2 lg:grid-cols-3">
+    <BlurIn childSelector="[data-program-card]" className={`grid grid-cols-1 gap-card-rows ${wide ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
       {programs.map((p) => (
-        <ProgramCard key={p.id} p={p} headingAs={headingAs} />
+        <ProgramCard key={p.id} p={p} headingAs={headingAs} wide={wide} />
       ))}
     </BlurIn>
   );
