@@ -20,7 +20,14 @@ export function Steps({ title, steps, className = "section", tight = false }: { 
               <div className="t-num">{step.num}</div>
               <h3 className={`t-h3 md:mt-10 ${tight ? "mt-3" : "mt-6"}`}>{step.title}</h3>
               <FadeReveal as="p" className="t-body mt-3 max-w-[46ch] text-ink-soft max-md:mx-auto">
-                {step.text}
+                {step.textShort ? (
+                  <>
+                    <span className="md:hidden">{step.textShort}</span>
+                    <span className="max-md:hidden">{step.text}</span>
+                  </>
+                ) : (
+                  step.text
+                )}
               </FadeReveal>
             </li>
           ))}
