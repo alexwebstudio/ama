@@ -5,6 +5,7 @@ import { Schedule } from "@/components/sections/Schedule";
 import { ProgramsGrid } from "@/components/sections/ProgramsGrid";
 import { Shows } from "@/components/sections/Shows";
 import { TeamSection } from "@/components/sections/Team";
+import { OnlyDesktop } from "@/components/ui/Only";
 import { Why } from "@/components/sections/Why";
 import { Prices } from "@/components/sections/Prices";
 import { Reviews } from "@/components/sections/Reviews";
@@ -21,7 +22,10 @@ export default function Home() {
       <Schedule />
       <ProgramsGrid />
       <Shows />
-      <TeamSection />
+      {/* команда на мобайле не показывается (есть страница «Преподаватели») */}
+      <OnlyDesktop>
+        <TeamSection className="max-md:hidden" />
+      </OnlyDesktop>
       <Why />
       <Prices />
       <Reviews />

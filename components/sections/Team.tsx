@@ -108,9 +108,9 @@ export function TeamGrid({ withFacts = false, nameAs = "h3" }: { withFacts?: boo
 }
 
 /** Главная - «Команда профессионалов»: основатель + сетка из 6 преподавателей + ссылка на всю команду. */
-export function TeamSection() {
+export function TeamSection({ className = "" }: { className?: string }) {
   return (
-    <section id="team" className="section">
+    <section id="team" className={`section ${className}`}>
       <div className="container-x">
         <Heading text={site.teachersSection.title} className="t-h2" />
         <div className="after-h2">
