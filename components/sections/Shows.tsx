@@ -51,12 +51,20 @@ export function ShowCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "
   );
 }
 
-/** Мобайл: одно фото (первое фото первого показа с фото), по нажатию - страница «Достижения». */
-function ShowsMobilePhoto({ show }: { show: Show }) {
+/** Мобайл: показ = одно фото, под ним номер, название и город; ведёт на страницу показа. */
+function ShowMobile({ show }: { show: Show }) {
   const src = showPhotos(show)[0];
   return (
-    <Link href="/achievements" aria-label={site.ui.allAchievements} className="photo-card mt-[var(--head-gap)] block aspect-[4/3] bg-surface md:hidden">
-      <Image src={src} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover object-[50%_20%]" />
+    <Link href={showHref(show.id)} className="block">
+      <div className="photo-card aspect-[4/3] bg-surface">
+        {/* фото с подиума вертикальные: в кадре 4:3 держим верх (голова и образ), а не середину */}
+        <Image src={src} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover object-[50%_20%]" />
+      </div>
+      <div className="m-center mt-4">
+        <span className="t-num text-ink-soft">{show.num}</span>
+        <h3 className="t-h3 mt-1">{show.title}</h3>
+        <p className="t-label mt-2 text-ink-soft">{show.place}</p>
+      </div>
     </Link>
   );
 }
@@ -65,7 +73,7 @@ function ShowsMobilePhoto({ show }: { show: Show }) {
  * Наши ученики на международных подиумах - компактно, без переключателей.
  * Заголовок, рядом кнопка «Все достижения» (с 768px - справа, мобайл - под заголовком).
  * С 768px ниже 4 показа «лесенкой»: каждая следующая карточка ниже на шаг (десктоп - 48px, планшет - через одну).
- * Мобайл: одно фото, по нажатию - страница «Достижения».
+ * Мобайл: 4 показа столбиком, у каждого одно фото и подпись.
  * Карточка ведёт на страницу показа /achievements/[id].
  */
 export function Shows() {
@@ -83,12 +91,21 @@ export function Shows() {
           </Button>
         </div>
 
-        {/* мобайл: одно фото со ссылкой на «Достижения»; десктоп - карточки показов, как было. В DOM остаётся только своя версия */}
-        {shows[0] && (
-          <OnlyMobile>
-            <ShowsMobilePhoto show={shows[0]} />
-          </OnlyMobile>
-        )}
+        {/* мобайл: 4 показа, по одному фото с подписью; десктоп - карточки показов, как было. В DOM остаётся только своя версия */}
+        <OnlyMobile>
+          <ul className="after-h2 flex flex-col gap-14 md:hidden">
+            {shows.map((show) => (
+              <li key={show.id}>
+                <ShowMobile show={show} />
+              </li>
+            ))}
+            {textShows.map((show) => (
+              <li key={show.id} className="-mt-8">
+                <ShowTextCard show={show} />
+              </li>
+            ))}
+          </ul>
+        </OnlyMobile>
 
         <OnlyDesktop>
         <BlurIn
