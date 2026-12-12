@@ -108,26 +108,22 @@ export function Contacts({ showTitle = true }: { showTitle?: boolean }) {
   );
 }
 
-/**
- * CTA-блок внутренних страниц.
- * С 768px - как остальные блоки: H2 по левому краю контейнера, под ним (after-h2) карточка: текст слева, кнопка справа.
- * Мобайл: одна карточка, всё по центру.
- */
+/** CTA-блок внутренних страниц: карточка, всё по центру. */
 export function Cta() {
   const t = site.cta;
   return (
     <section id="contacts" className="section">
       <div className="container-x">
-        <div className="max-md:rounded-[var(--radius-card)] max-md:border max-md:border-accent max-md:bg-surface max-md:p-card">
-          <Heading text={t.title} className="t-h2 md:max-w-none" />
-          <div className="mt-6 flex flex-col items-center gap-8 text-center md:mt-[var(--head-gap)] md:flex-row md:justify-between md:rounded-[var(--radius-card)] md:border md:border-accent md:bg-surface md:p-card md:text-left">
-            <FadeReveal as="p" className="t-body section-lead text-ink-soft md:max-w-[68ch]!">
+        <div className="flex flex-col items-center gap-8 rounded-card bg-surface p-card text-center md:flex-row md:items-end md:justify-between md:text-left">
+          <div className="max-w-[720px]">
+            <Heading text={t.title} className="t-h2" />
+            <FadeReveal as="p" className="t-body section-lead mt-6 text-ink-soft">
               {t.text}
             </FadeReveal>
-            <BookButton service="trial" className="btn-main shrink-0 md:w-auto">
-              {t.button}
-            </BookButton>
           </div>
+          <BookButton service="trial" className="btn-main shrink-0 md:w-auto">
+            {t.button}
+          </BookButton>
         </div>
       </div>
     </section>
