@@ -84,7 +84,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       document.documentElement.classList.remove("js-wait");
       return;
     }
-    const instance = new Lenis({ lerp: 0.1, smoothWheel: !prefersReducedMotion() });
+    const instance = new Lenis({ lerp: 0.065, smoothWheel: !prefersReducedMotion() });
     instance.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => instance.raf(t * 1000);
     gsap.ticker.add(tick);

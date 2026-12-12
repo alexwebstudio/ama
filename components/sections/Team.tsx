@@ -6,8 +6,8 @@ import { FadeReveal } from "@/components/motion/FadeReveal";
 import { BlurIn } from "@/components/motion/BlurIn";
 
 /**
- * Основатель - большой блок: фото 4:5 слева (кол. 1-6), справа по центру подпись, имя,
- * один золотой разделитель, 3 строки капсом, абзац и девиз. Мобайл: фото сверху.
+ * Основатель - большой блок: фото 4:5 слева (кол. 1-6), справа девиз на плашке, подпись, имя,
+ * один золотой разделитель, абзац и 3 строки капсом. Мобайл: фото сверху.
  * textShort - короткий текст для мобайла (на /about), без него везде полный.
  */
 export function Founder({ nameAs = "h3", textShort }: { nameAs?: "h2" | "h3"; textShort?: string[] }) {
@@ -26,19 +26,15 @@ export function Founder({ nameAs = "h3", textShort }: { nameAs?: "h2" | "h3"; te
         />
       </BlurIn>
       <div className="m-center flex flex-col lg:col-span-6">
+        {/* девиз над именем - выделен золотой плашкой (как маркер), при переносе плашка повторяется на каждой строке */}
+        <p className="t-h3 mb-8 leading-[1.5]">
+          <span className="bg-accent px-1.5 py-0.5 text-on-accent [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">{f.motto}</span>
+        </p>
         <p className="t-label text-ink-soft">{f.label}</p>
         <Heading as={nameAs} text={f.name} className="t-founder mt-4" />
         <div aria-hidden="true" className="rule-gold mx-auto my-7 w-[120px] max-w-full md:mx-0" />
-        {/* мобайл: строки регалий уже колонки описания (300px), переносы ровные */}
-        <FadeReveal as="ul" childSelector="li" stagger={0.08} className="m-center flex flex-col gap-3 max-md:mx-auto max-md:w-full max-md:max-w-[300px]">
-          {f.roles.map((r) => (
-            <li key={r} className="t-lead font-heading font-light uppercase max-md:[text-wrap:balance]">
-              {r}
-            </li>
-          ))}
-        </FadeReveal>
         {textShort && (
-          <FadeReveal childSelector="p" className="mt-7 flex flex-col gap-[18px] md:hidden">
+          <FadeReveal childSelector="p" className="flex flex-col gap-[18px] md:hidden">
             {textShort.map((p) => (
               <p key={p} className="t-body text-ink-soft">
                 {p}
@@ -46,13 +42,17 @@ export function Founder({ nameAs = "h3", textShort }: { nameAs?: "h2" | "h3"; te
             ))}
           </FadeReveal>
         )}
-        <FadeReveal as="p" className={`t-body mt-7 max-w-[52ch] text-ink-soft ${textShort ? "max-md:hidden" : ""}`}>
+        <FadeReveal as="p" className={`t-body max-w-[52ch] text-ink-soft ${textShort ? "max-md:hidden" : ""}`}>
           {f.text}
         </FadeReveal>
-        {/* девиз - выделен золотой плашкой (как маркер), при переносе плашка повторяется на каждой строке */}
-        <p className="t-h3 mt-8 leading-[1.5]">
-          <span className="bg-accent px-1.5 py-0.5 text-on-accent [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">{f.motto}</span>
-        </p>
+        {/* мобайл: строки регалий уже колонки описания (300px), переносы ровные */}
+        <FadeReveal as="ul" childSelector="li" stagger={0.08} className="m-center mt-7 flex flex-col gap-3 max-md:mx-auto max-md:w-full max-md:max-w-[300px]">
+          {f.roles.map((r) => (
+            <li key={r} className="t-lead font-heading font-light uppercase max-md:[text-wrap:balance]">
+              {r}
+            </li>
+          ))}
+        </FadeReveal>
       </div>
     </div>
   );
@@ -117,6 +117,18 @@ export function TeamGrid({ withFacts = false, nameAs = "h3" }: { withFacts?: boo
   );
 }
 
+/** Преподаватели под блоком основателя: заголовок по центру (отступ сверху как между секциями) и сетка карточек. */
+export function TeamList({ withFacts = false }: { withFacts?: boolean }) {
+  return (
+    <>
+      <Heading text={site.teachersSection.teamTitle} className="t-h2 mx-auto mt-[var(--section-y)] text-center" />
+      <div className="after-h2">
+        <TeamGrid withFacts={withFacts} />
+      </div>
+    </>
+  );
+}
+
 /** Главная - «Команда профессионалов»: основатель + сетка из 6 преподавателей + ссылка на всю команду. */
 export function TeamSection({ className = "" }: { className?: string }) {
   return (
@@ -126,9 +138,7 @@ export function TeamSection({ className = "" }: { className?: string }) {
         <div className="after-h2">
           <Founder />
         </div>
-        <div className="mt-block">
-          <TeamGrid />
-        </div>
+        <TeamList />
         <div className="mt-cta flex justify-center md:justify-start">
           <Button variant="link" href="/teachers">
             {site.ui.allTeam}
