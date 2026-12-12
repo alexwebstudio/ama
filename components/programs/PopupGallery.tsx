@@ -1,0 +1,139 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { site, type Program } from "@/content/site";
+import { prefersReducedMotion } from "@/lib/gsap";
+import { Arrow } from "@/components/ui/Arrow";
+
+const t = site.programsPage;
+const AUTOPLAY = 2000;
+
+/**
+ * Галерея попапа: нативная прокрутка с прилипанием (свайп), стрелки, точки. Мобайл - одно фото, с 768px - три в ряд.
+ * Листается сама каждые 2 с по кругу. Человек полистал сам (стрелка, точка, свайп) - больше не листается,
+ * курсор над фото - пауза. Снизу фото уходят в фон попапа.
+ */
+export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
+  const track = useRef<HTMLUListElement>(null);
+  const stopped = useRef(false);
+  const paused = useRef(false);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  // first - первое видимое фото, visible - сколько фото видно сразу
+  const [pos, setPos] = useState({ first: 0, visible: 1 });
+  const many = p.gallery.length > 1;
+
+  const measure = useCallback(() => {
+    const el = track.current;
+    const step = (el?.firstElementChild as HTMLElement | null)?.getBoundingClientRect().width;
+    if (!el || !step) return null;
+    const visible = Math.max(1, Math.round(el.clientWidth / step));
+    return { el, step, visible, first: Math.round(el.scrollLeft / step), last: p.gallery.length - visible };
+  }, [p.gallery.length]);
+
+  const update = useCallback(() => {
+    const m = measure();
+    if (m) setPos((s) => (s.first === m.first && s.visible === m.visible ? s : { first: m.first, visible: m.visible }));
+  }, [measure]);
+
+  const goTo = useCallback(
+    (i: number) => {
+      const m = measure();
+      if (m) m.el.scrollTo({ left: Math.min(i, m.last) * m.step, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    },
+    [measure],
+  );
+
+  /** на шаг вперёд или назад, по кругу */
+  const move = useCallback(
+    (dir: 1 | -1) => {
+      const m = measure();
+      if (!m) return;
+      const next = m.first + dir;
+      goTo(next < 0 ? m.last : next > m.last ? 0 : next);
+    },
+    [goTo, measure],
+  );
+
+  const byHand = (fn: () => void) => () => {
+    stopped.current = true;
+    fn();
+  };
+
+  useEffect(() => {
+    if (!active) return;
+    stopped.current = false;
+    paused.current = false;
+    track.current?.scrollTo({ left: 0 });
+    update();
+    window.addEventListener("resize", update);
+    const timer = many && !prefersReducedMotion() ? window.setInterval(() => !stopped.current && !paused.current && !document.hidden && move(1), AUTOPLAY) : 0;
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("resize", update);
+    };
+  }, [active, many, move, update]);
+
+  const arrow =
+    "glass absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full t-lead text-ink gold-fill [transition:var(--btn-transition)] md:size-14";
+  return (
+    <div
+      className="relative"
+      // только настоящее движение мыши: попап может открыться прямо под неподвижным курсором
+      onMouseMove={(e) => {
+        if (e.movementX || e.movementY) paused.current = true;
+      }}
+      onMouseLeave={() => (paused.current = false)}
+      onTouchStart={(e) => {
+        paused.current = true;
+        touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }}
+      onTouchMove={(e) => {
+        if (!touch.current) return;
+        const dx = Math.abs(e.touches[0].clientX - touch.current.x);
+        if (dx > 8 && dx > Math.abs(e.touches[0].clientY - touch.current.y)) stopped.current = true;
+      }}
+      onTouchEnd={() => (paused.current = false)}
+      onTouchCancel={() => (paused.current = false)}
+      onWheel={(e) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stopped.current = true;
+      }}
+    >
+      <ul ref={track} data-popup-track="" onScroll={update} aria-label={t.gallery(p.title)} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
+        {p.gallery.map((g) => (
+          <li key={g.src} className={`relative h-[40svh] shrink-0 snap-start bg-surface md:h-[480px] ${many ? "w-full md:w-1/3" : "w-full"}`}>
+            <Image
+              src={g.src}
+              alt={g.alt}
+              fill
+              sizes={many ? "(min-width: 768px) 360px, 100vw" : "(min-width: 768px) 1080px, 100vw"}
+              className="content-img object-cover"
+              style={{ objectPosition: g.position }}
+            />
+          </li>
+        ))}
+      </ul>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-px h-1/2" style={{ background: "linear-gradient(180deg, transparent, var(--bg))" }} />
+      {many && (
+        <>
+          <button type="button" aria-label={site.ui.prev} onClick={byHand(() => move(-1))} className={`${arrow} left-3 md:left-6`}>
+            <Arrow dir="left" size={18} />
+          </button>
+          <button type="button" aria-label={site.ui.next} onClick={byHand(() => move(1))} className={`${arrow} right-3 md:right-6`}>
+            <Arrow dir="right" size={18} />
+          </button>
+          <div className="absolute inset-x-0 bottom-14 flex justify-center md:right-10 md:bottom-4 md:left-auto">
+            {p.gallery.map((g, i) => {
+              const on = i >= pos.first && i < pos.first + pos.visible;
+              return (
+                <button key={g.src} type="button" aria-label={t.openPhoto(i + 1, p.gallery.length)} aria-current={on || undefined} onClick={byHand(() => goTo(i))} className="flex h-6 w-4 items-center justify-center">
+                  <span className={`size-1.5 rounded-full transition-colors duration-300 ${on ? "bg-accent" : "bg-[rgba(237,232,223,.4)]"}`} />
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

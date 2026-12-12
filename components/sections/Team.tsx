@@ -68,7 +68,7 @@ export function TeamGrid({ withFacts = false, nameAs = "h3" }: { withFacts?: boo
     <>
     <BlurIn as="ul" childSelector="li" className="grid-odd-center grid grid-cols-2 gap-card-rows lg:grid-cols-3">
       {withPhoto.map((t) => (
-        <li key={t.id} className="photo-card-host m-center flex flex-col">
+        <li key={t.id} id={t.id} className="anchor photo-card-host m-center flex flex-col">
           <div className="photo-card aspect-[4/5] w-full bg-surface">
             <div className="photo-card__zoom">
               <Image

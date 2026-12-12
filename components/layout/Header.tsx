@@ -15,9 +15,9 @@ import { MobileMenuPanel } from "./MobileMenu";
 import { Logo } from "@/components/ui/Logo";
 
 /** Лого в шапке: горизонтальный логотип академии ссылкой на главную. В открытом мобильном меню 40px. */
-export function HeaderLogo({ className = "", menuOpen = false, small = false, top = menuOpen, onClick }: { className?: string; onClick?: () => void; menuOpen?: boolean; small?: boolean; /** прижать к верху строки (открытое меню и его закрытие) */ top?: boolean }) {
+export function HeaderLogo({ className = "", menuOpen = false, small = false, top = menuOpen }: { className?: string; menuOpen?: boolean; small?: boolean; /** прижать к верху строки (открытое меню и его закрытие) */ top?: boolean }) {
   return (
-    <Link href="/" onClick={onClick} aria-label={site.ui.homeLabel} className={`hit inline-flex items-center ${top ? "self-start lg:self-center" : "self-center"} ${className}`}>
+    <Link href="/" aria-label={site.ui.homeLabel} className={`hit inline-flex items-center ${top ? "self-start lg:self-center" : "self-center"} ${className}`}>
       {/* вверху страницы: мобайл 44px, десктоп 56px; в плашке после скролла: 40 / 44px; в открытом меню 40px */}
       <Logo
         variant="header"
@@ -90,10 +90,10 @@ export function Header() {
   const glassRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const { open: openBooking } = useBooking();
-  // открыт попап программы: меню отключено, на месте бургера кнопка закрытия попапа, шапка стеклянная
-  const { openId: program, close: closeProgram, book: bookProgram } = useProgramPopup();
-  const popup = program !== null;
+  // открыт попап программы: шапка целиком плавно уезжает вверх, при закрытии возвращается
+  const popup = useProgramPopup().openId !== null;
   const lenis = useLenis();
   const active = useActiveSection(NAV_IDS, onHome);
   // есть ли на странице тёмный hero (главная или малый hero); без него шапка сразу стеклянная
@@ -121,7 +121,7 @@ export function Header() {
     };
   }, []);
 
-  const mode: Mode = menu === "open" ? "panel" : popup ? "glass" : !scrolled && hasHero && menu === "closed" ? "top" : compact ? "compact" : "glass";
+  const mode: Mode = menu === "open" ? "panel" : !scrolled && hasHero && menu === "closed" ? "top" : compact ? "compact" : "glass";
 
   // морф между состояниями
   useGSAP(
@@ -216,7 +216,6 @@ export function Header() {
   }, [menu, lenis, closeMenu]);
 
   const btnVisible = menu === "closed";
-  const cross = popup || menu === "open";
 
   return (
     <>
@@ -236,7 +235,8 @@ export function Header() {
       <header
         ref={cardRef}
         data-menu={menu}
-        className="fixed top-2 left-1/2 z-50 h-14 w-full -translate-x-1/2 lg:top-0 overflow-hidden lg:h-20 lg:w-[min(1440px,100%)]"
+        inert={popup}
+        className={`fixed top-2 left-1/2 z-50 h-14 w-full -translate-x-1/2 lg:top-0 overflow-hidden lg:h-20 lg:w-[min(1440px,100%)] transition-[translate,opacity] duration-500 ease-out ${popup ? "-translate-y-[160%] opacity-0" : ""}`}
         style={{ color: "var(--ink)" }}
       >
         {/* стекло - отдельный слой, проявляется при морфе */}
@@ -247,9 +247,9 @@ export function Header() {
           ref={rowRef}
           className={`relative flex justify-between px-5 lg:h-full lg:items-center lg:px-10 ${menu === "closed" ? "h-14 items-center" : "h-24 items-start pt-6"}`}
         >
-          <HeaderLogo onClick={popup ? () => closeProgram(true) : undefined} className="relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
+          <HeaderLogo className="relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
 
-          <nav aria-label={site.ui.menu} inert={popup} className={`hidden min-w-0 flex-1 justify-center px-6 transition-opacity duration-300 lg:flex ${popup ? "opacity-0" : ""}`}>
+          <nav aria-label={site.ui.menu} className="hidden min-w-0 flex-1 justify-center px-6 lg:flex">
             <ul className="flex gap-7 xl:gap-10">
               {site.nav.map((item) => {
                 const isActive = isNavActive(item.href, pathname, active);
@@ -277,7 +277,7 @@ export function Header() {
             <button
               ref={btnRef}
               type="button"
-              onClick={() => (program ? bookProgram(program) : openBooking())}
+              onClick={() => openBooking()}
               tabIndex={btnVisible ? 0 : -1}
               aria-hidden={!btnVisible}
               className="btn btn--primary hit header-btn h-10 shrink-0 rounded-full px-[18px] lg:px-5"
@@ -289,23 +289,24 @@ export function Header() {
               </span>
             </button>
 
-            {/* бургер без подписи: две линии 24px, зона нажатия 48×48. При открытом попапе программы - крестик, он есть и на десктопе */}
+            {/* бургер без подписи: две линии 24px, зона нажатия 48×48 */}
             <button
+              ref={toggleRef}
               type="button"
-              className={`flex size-12 items-center justify-center ${popup ? "" : "lg:hidden"}`}
-              aria-expanded={popup ? undefined : menu === "open"}
-              aria-controls={popup ? undefined : "mobile-menu"}
-              aria-label={cross ? site.ui.close : site.ui.menu}
-              onClick={() => (popup ? closeProgram() : menu === "open" ? closeMenu() : setMenu("open"))}
+              className="flex size-12 items-center justify-center lg:hidden"
+              aria-expanded={menu === "open"}
+              aria-controls="mobile-menu"
+              aria-label={menu === "open" ? site.ui.close : site.ui.menu}
+              onClick={() => (menu === "open" ? closeMenu() : setMenu("open"))}
             >
               <span aria-hidden="true" className="relative block h-[9px] w-6">
                 <span
                   className="absolute top-0 left-0 h-[1.5px] w-6 bg-current transition-transform duration-300"
-                  style={{ transform: cross ? "translateY(3.75px) rotate(45deg)" : "none" }}
+                  style={{ transform: menu === "open" ? "translateY(3.75px) rotate(45deg)" : "none" }}
                 />
                 <span
                   className="absolute bottom-0 left-0 h-[1.5px] w-6 bg-current transition-transform duration-300"
-                  style={{ transform: cross ? "translateY(-3.75px) rotate(-45deg)" : "none" }}
+                  style={{ transform: menu === "open" ? "translateY(-3.75px) rotate(-45deg)" : "none" }}
                 />
               </span>
             </button>
