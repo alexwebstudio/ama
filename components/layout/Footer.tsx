@@ -46,12 +46,11 @@ export function Footer() {
             {/* логотип поднят на 15px отрицательным отступом сверху (не transform): над ним только поле подвала */}
             {/* тот же горизонтальный логотип, что на десктопе: мобайл 100px (≈306px в ширину, влезает в 360), с 768px - 120px */}
             <Logo variant="header" className="pointer-events-none mx-auto -mt-[15px] h-[100px] w-auto object-contain md:mx-0 md:h-[120px]" />
-            {/* мобайл: блок по центру, строки внутри него друг под другом; с 768px - слева.
-                Уже 450px текст не влезает в одну строку: колонка 280px, перенос ровно пополам */}
-            <ul className="footer-about mx-auto mt-8 flex w-fit flex-col text-left text-on-dark-soft max-[449px]:max-w-[280px] max-[449px]:gap-2 md:mx-0">
+            {/* мобайл: каждая строка по центру, колонка 306px = ширина логотипа (все строки ровно в две), между строками отступ; с 768px - слева, столбиком */}
+            <ul className="footer-about mx-auto mt-8 flex max-w-[306px] flex-col gap-3 text-on-dark-soft md:mx-0 md:w-fit md:max-w-none md:gap-0">
               {f.lines.map((l) => (
-                <li key={l.emoji} className="flex items-start gap-2">
-                  <span aria-hidden="true" className="footer-emoji">
+                <li key={l.emoji} className="[text-wrap:balance] md:flex md:items-start md:gap-2">
+                  <span aria-hidden="true" className="footer-emoji max-md:mr-1.5">
                     {l.emoji}
                   </span>
                   <span className="[text-wrap:balance]">{nbHyphen(l.text)}</span>
