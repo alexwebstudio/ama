@@ -31,6 +31,12 @@ export function History() {
                   {i === 0 && photo("my-[calc(var(--block-gap)-18px)] lg:hidden")}
                 </Fragment>
               ))}
+              {/* мобайл: полный текст «Открой в себе модель» с главной (на главной на мобайле - короткая версия) */}
+              {site.about.paragraphs.map((p) => (
+                <p key={p} className="t-body md:hidden">
+                  {p}
+                </p>
+              ))}
             </FadeReveal>
           </div>
           {photo("hidden lg:block lg:col-start-8 lg:col-end-13 lg:aspect-[4/3]")}
