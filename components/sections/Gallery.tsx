@@ -7,17 +7,42 @@ import { site, hasPhoto, type GalleryItem } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { useLenis } from "@/components/motion/SmoothScroll";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, prefersReducedMotion, SLIDE, useGSAP } from "@/lib/gsap";
 
-/** Полноэкранный просмотр: стрелки, Esc, свайп; прокрутка страницы на это время остановлена. */
+/** Полноэкранный просмотр: стрелки, Esc, свайп; фото плавно сдвигаются (SLIDE); прокрутка страницы на это время остановлена. */
 function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; index: number; onIndex: (i: number) => void; onClose: () => void }) {
   const lenis = useLenis();
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const touchX = useRef<number | null>(null);
   const total = items.length;
-  const prev = useCallback(() => onIndex((index - 1 + total) % total), [index, total, onIndex]);
-  const next = useCallback(() => onIndex((index + 1) % total), [index, total, onIndex]);
+  // фото, которое уезжает, и направление
+  const [leaving, setLeaving] = useState<{ i: number; dir: 1 | -1 } | null>(null);
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      if (total < 2) return;
+      if (!prefersReducedMotion()) setLeaving({ i: index, dir });
+      onIndex((index + dir + total) % total);
+    },
+    [index, total, onIndex],
+  );
+  const prev = useCallback(() => step(-1), [step]);
+  const next = useCallback(() => step(1), [step]);
+  // соседние фото уже загружены, чтобы при листании не въезжала пустота
+  const mounted = [...new Set([index, (index + 1) % total, (index - 1 + total) % total, ...(leaving ? [leaving.i] : [])])];
+
+  useGSAP(
+    () => {
+      const slide = (i: number) => ref.current?.querySelector(`[data-slide="${i}"]`) ?? null;
+      const cur = slide(index);
+      if (!cur) return;
+      gsap.killTweensOf("[data-slide]");
+      if (!leaving) return void gsap.set(cur, { xPercent: 0 });
+      gsap.fromTo(cur, { xPercent: 100 * leaving.dir }, { xPercent: 0, ...SLIDE, onComplete: () => setLeaving(null) });
+      gsap.to(slide(leaving.i), { xPercent: -100 * leaving.dir, ...SLIDE });
+    },
+    { dependencies: [index, leaving], scope: ref },
+  );
 
   useEffect(() => {
     lenis?.stop();
@@ -55,7 +80,6 @@ function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; in
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose, prev, next]);
 
-  const item = items[index];
   const arrowCls =
     "glass absolute top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full t-lead text-ink gold-fill [transition:var(--btn-transition)] md:flex";
 
@@ -76,17 +100,28 @@ function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; in
         if (Math.abs(dx) > 50) (dx > 0 ? prev : next)();
       }}
     >
-      <div className="pointer-events-none flex h-[calc(100svh-140px)] w-[calc(100vw-32px)] items-center justify-center md:w-[calc(100vw-200px)]">
-        {/* размер по самому фото, чтобы скругление было у снимка, а не у пустой рамки */}
-        <Image
-          key={item.src}
-          src={item.src}
-          alt={item.alt}
-          width={1600}
-          height={2000}
-          sizes="100vw"
-          className="h-auto max-h-full w-auto max-w-full rounded-card object-contain"
-        />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {mounted.map((i) => (
+          <div
+            key={i}
+            data-slide={i}
+            aria-hidden={i !== index || undefined}
+            className={`absolute inset-0 flex items-center justify-center ${i === index || i === leaving?.i ? "" : "invisible"}`}
+          >
+            <div className="flex h-[calc(100svh-140px)] w-[calc(100vw-32px)] items-center justify-center md:w-[calc(100vw-200px)]">
+              {/* размер по самому фото, чтобы скругление было у снимка, а не у пустой рамки */}
+              <Image
+                src={items[i].src}
+                alt={items[i].alt}
+                width={1600}
+                height={2000}
+                sizes="100vw"
+                loading="eager"
+                className="h-auto max-h-full w-auto max-w-full rounded-card object-contain"
+              />
+            </div>
+          </div>
+        ))}
       </div>
 
       <button ref={closeRef} type="button" onClick={onClose} className="t-label hit absolute top-5 right-5 text-ink md:top-8 md:right-8">

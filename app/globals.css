@@ -617,6 +617,14 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
   .gold-fill:hover, .group:hover .gold-fill { color: var(--on-accent); border-color: transparent; }
 }
 
+/* Золотая кнопка (попапы программ) - наоборот: сразу золото, при наведении прозрачный фон и обводка 1px золотом */
+.btn--gold { border: 1px solid transparent; color: var(--on-accent); }
+.btn--gold::before { inset: -1px; opacity: 1; }
+@media (hover: hover) {
+  .btn.btn--gold:hover:not(:disabled):not([aria-disabled="true"])::before { opacity: 0; }
+  .btn--gold:hover:not(:disabled) { border-color: var(--accent); color: var(--ink); }
+}
+
 /* ───────── Карточки сайта: обводка 1px золотом (--accent) ─────────
    Только карточки с текстом (rounded-card без картинки внутри) и строки расписания.
    У фото и картинок (и заглушек «Здесь будет фото») обводки нет. Вне слоя - перекрывает border-line утилит. */

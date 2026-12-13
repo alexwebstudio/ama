@@ -46,3 +46,6 @@ export function liteReveal(targets: HTMLElement[]) {
       gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out", stagger: 0.06, overwrite: true, clearProps: "opacity,transform" }),
   });
 }
+
+/** Перелистывание фото во всех галереях сайта: одно плавное движение. */
+export const SLIDE = { duration: 0.8, ease: "power2.inOut" } as const;

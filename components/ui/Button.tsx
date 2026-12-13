@@ -7,7 +7,7 @@ import { Arrow, type ArrowDir } from "./Arrow";
 import { useBooking } from "@/components/booking/BookingProvider";
 import type { GroupId, ServiceId } from "@/content/site";
 
-type Variant = "primary" | "inverse" | "outline" | "link";
+type Variant = "primary" | "inverse" | "outline" | "gold" | "link";
 
 type Props = {
   children: ReactNode;
