@@ -44,7 +44,6 @@ export function orderMessage(order: Order, opts: { test?: boolean } = {}): strin
     [tg.payVariant, order.payVariant ? site.payment.payVariant[order.payVariant] : null],
     [tg.group, g ? `${g.title} (${g.ages})` : null],
     [tg.student, order.lead.studentName],
-    [tg.parent, order.lead.parentName],
     [tg.age, order.lead.childAge],
     [tg.phone, order.lead.phone],
     [tg.amount, money(order.amount)],

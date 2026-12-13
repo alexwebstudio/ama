@@ -37,7 +37,7 @@ const dbOrder = async (id) => (await call("GET", `/api/dev/test-db?order=${id}`)
 const lastLead = async () => (await call("GET", `/api/dev/test-db?lead=last`)).json?.lead;
 const apiStatus = async (id) => (await call("GET", `/api/payments/status?orderId=${id}`)).json?.status;
 
-const child = { service: "trial", group: "kids", parentName: "Айгерим", childAge: "8", name: "Алия", phone: "+7 707 123 45 67" };
+const child = { service: "trial", group: "kids", childAge: "8", name: "Алия", phone: "+7 707 123 45 67" };
 const adult = { service: "month", group: "adults", name: "Дана", phone: "+7 701 555 44 33" };
 
 async function createOrder(body = adult) {
@@ -100,7 +100,7 @@ await check("2. Заказ создан → pending, «Ожидает оплат
   expect(o?.status === "pending", `status=${o?.status}`);
   const tg = since(m).tg;
   expect(tg.includes("⏳ Ожидает оплаты") && tg.includes(`#${paidOrder}`), "нет «Ожидает оплаты»");
-  expect(tg.includes("Родитель: Айгерим") && tg.includes("Возраст: 8"), "нет родителя или возраста в сообщении");
+  expect(!tg.includes("Родитель") && tg.includes("Возраст: 8"), "в сообщении нет возраста или остался родитель");
   expect(!tg.includes("✅ Оплачено"), "«Оплачено» ушло раньше оплаты");
   return `${paidOrder}, ${o.amount} ${o.currency}`;
 });
@@ -190,7 +190,7 @@ await check("9. Заказ старше 24 ч → expired, callback отклон
 
 console.log("");
 
-await check("Группы по афише: малыши с 3 лет, PRO 10-17, женская 45+ без полей родителя", async () => {
+await check("Группы по афише: малыши с 3 лет, PRO 10-17, женская 45+ без возраста", async () => {
   const kid3 = await call("POST", "/api/payments/create", { body: { ...child, childAge: "3" } });
   expect(kid3.status === 200, `малыши+3: ${kid3.status} ${kid3.text}`);
   const pro9 = await call("POST", "/api/payments/create", { body: { ...child, group: "pro", childAge: "9" } });
@@ -199,14 +199,14 @@ await check("Группы по афише: малыши с 3 лет, PRO 10-17, 
   expect(women.status === 200, `женская: ${women.status} ${women.text}`);
   const unknown = await call("POST", "/api/payments/create", { body: { ...adult, group: "seniors" } });
   expect(unknown.status === 422, `неизвестная группа: ${unknown.status}`);
-  return "3 года → заказ, PRO+9 → 422, 45+ без родителя → заказ, чужая группа → 422";
+  return "3 года → заказ, PRO+9 → 422, 45+ без возраста → заказ, чужая группа → 422";
 });
 
 await check("Возраст: дети + 14 лет → 422 childAge; подростки + 14 → заказ", async () => {
   const bad = await call("POST", "/api/payments/create", { body: { ...child, childAge: "14" } });
   expect(bad.status === 422 && bad.json?.errors?.includes("childAge"), `дети+14: ${bad.status} ${bad.text}`);
-  const noParent = await call("POST", "/api/payments/create", { body: { ...child, parentName: "" } });
-  expect(noParent.status === 422 && noParent.json?.errors?.includes("parentName"), `без родителя: ${noParent.status}`);
+  const noAge = await call("POST", "/api/payments/create", { body: { ...child, childAge: "" } });
+  expect(noAge.status === 422 && noAge.json?.errors?.includes("childAge"), `без возраста: ${noAge.status}`);
   const ok = await call("POST", "/api/payments/create", { body: { ...child, group: "teens", childAge: "14" } });
   expect(ok.status === 200, `подростки+14: ${ok.status}`);
   return "сервер отклонил 14 лет в детской группе";
@@ -281,7 +281,7 @@ await check("Симулятор /pay/mock/[orderId] открывается, cron
 
 await check("Логи без телефонов и имён", async () => {
   const ev = read(EVENTS);
-  expect(!/\+?7\s?7\d{2}\s?\d{3}/.test(ev) && !ev.includes("Айгерим") && !ev.includes("Алия"), "в events.log есть персональные данные");
+  expect(!/\+?7\s?7\d{2}\s?\d{3}/.test(ev) && !ev.includes("Алия"), "в events.log есть персональные данные");
   return "events.log чистый";
 });
 
