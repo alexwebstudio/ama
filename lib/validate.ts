@@ -37,7 +37,6 @@ const paymentSchema = z.object({
   group,
   program,
   payMode: z.enum(["full", "installment"]).optional(),
-  parentName: z.string().max(200).optional(),
   childAge: z.union([z.string().max(5), z.number()]).optional(),
   name,
   phone,
@@ -48,13 +47,13 @@ export type LeadData = { type: "consult" | "partner"; name: string; phone: strin
 export type PaymentRequest = {
   serviceId: PaidServiceId;
   payVariant: PayMode | null;
-  lead: { group: GroupId; studentName: string; parentName: string | null; childAge: number | null; phone: string; program?: ProgramId };
+  lead: { group: GroupId; studentName: string; childAge: number | null; phone: string; program?: ProgramId };
 };
 
 type Result<T> = { ok: true; data: T } | { ok: false; errors: LeadField[] | ["service"] };
 
 const fieldsOf = (error: z.ZodError): LeadField[] => {
-  const known: LeadField[] = ["group", "parentName", "childAge", "name", "phone"];
+  const known: LeadField[] = ["group", "name", "childAge", "phone"];
   const set = new Set(error.issues.map((i) => String(i.path[0])));
   return known.filter((f) => set.has(f));
 };
@@ -69,7 +68,7 @@ export function validateLead(body: Record<string, unknown>): Result<LeadData> {
   return { ok: true, data: { type: r.data.service, name: r.data.name, phone: r.data.phone, ...(r.data.program ? { program: r.data.program } : {}) } };
 }
 
-/** Платная запись: услуга из прайса, группа из списка, для детей и подростков - родитель и возраст в диапазоне группы. */
+/** Платная запись: услуга из прайса, группа из списка, для детей и подростков - возраст в диапазоне группы. */
 export function validatePayment(body: Record<string, unknown>): Result<PaymentRequest> {
   const r = paymentSchema.safeParse(body);
   if (!r.success) {
@@ -78,11 +77,8 @@ export function validatePayment(body: Record<string, unknown>): Result<PaymentRe
   }
   const d = r.data;
   const errors: LeadField[] = [];
-  let parentName: string | null = null;
   let childAge: number | null = null;
   if (needsParent(d.service, d.group)) {
-    parentName = (d.parentName ?? "").trim();
-    if (parentName.length < NAME_MIN || parentName.length > NAME_MAX) errors.push("parentName");
     childAge = parseAge(String(d.childAge ?? ""));
     if (childAge === null || childAge < AGE_MIN || childAge > AGE_MAX || !ageFit(childAge, d.group).fits) errors.push("childAge");
   }
@@ -92,7 +88,7 @@ export function validatePayment(body: Record<string, unknown>): Result<PaymentRe
     data: {
       serviceId: d.service,
       payVariant: d.service === "quarter" ? (d.payMode ?? "full") : null,
-      lead: { group: d.group, studentName: d.name, parentName, childAge, phone: d.phone, ...(d.program ? { program: d.program } : {}) },
+      lead: { group: d.group, studentName: d.name, childAge, phone: d.phone, ...(d.program ? { program: d.program } : {}) },
     },
   };
 }

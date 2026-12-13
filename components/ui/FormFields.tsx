@@ -52,12 +52,14 @@ export function TextField({
 /** Телефон с маской +7. */
 export function PhoneField({
   id,
+  label = f.phone,
   value,
   onChange,
   onBlur,
   error,
 }: {
   id: string;
+  label?: string;
   value: string;
   onChange: (v: string) => void;
   onBlur?: () => void;
@@ -66,7 +68,7 @@ export function PhoneField({
   return (
     <TextField
       id={id}
-      label={f.phone}
+      label={label}
       name="tel"
       type="tel"
       inputMode="tel"

@@ -9,6 +9,7 @@ import { gsap, useGSAP, isLite, prefersReducedMotion } from "@/lib/gsap";
 import { blurInSet, blurInTo } from "@/lib/effects";
 import { Arrow } from "@/components/ui/Arrow";
 import { Button } from "@/components/ui/Button";
+import { PopupShell, POPUP_BAR } from "@/components/ui/PopupShell";
 import { PopupGallery } from "./PopupGallery";
 import { useProgramPopup } from "./ProgramPopupProvider";
 
@@ -95,19 +96,19 @@ function PopupBody({ p }: { p: Program }) {
   );
 }
 
-/** Прилипшая панель внизу попапа: слева цена, справа «Записаться». Видна при любой прокрутке. */
+/** Прилипшая панель внизу попапа, видна при любой прокрутке: слева цена, справа «Записаться». Мобайл - цена над кнопкой во всю ширину, как в форме записи. */
 function PopupBar({ id }: { id: ProgramId }) {
   const { book } = useProgramPopup();
   const month = serviceById("month");
   const trial = serviceById("trial");
   return (
-    <div className="flex shrink-0 items-center justify-between gap-4 border-t border-line bg-bg px-5 py-3 md:px-10 md:py-4">
+    <div className={`flex shrink-0 items-center justify-between gap-4 max-md:flex-col md:border-t md:border-line md:bg-bg md:px-10 md:py-4 ${POPUP_BAR} max-md:pt-4`}>
       <div className="flex flex-wrap items-baseline gap-x-2 md:gap-x-3">
-        <span className="t-price max-md:text-[length:var(--fs-h3)]">{month ? formatTenge(month.price) : ""}</span>
+        <span className="t-price">{month ? formatTenge(month.price) : ""}</span>
         <span className="t-label text-ink-soft">{site.ui.perMonth}</span>
         {trial && <span className="t-body ml-5 text-ink-soft max-lg:hidden">{t.trialPrice(formatTenge(trial.price))}</span>}
       </div>
-      <Button className="shrink-0" onClick={() => book(id)}>
+      <Button variant="gold" className="shrink-0 max-md:w-full" onClick={() => book(id)}>
         {site.ui.signUp}
       </Button>
     </div>
@@ -117,7 +118,8 @@ function PopupBar({ id }: { id: ProgramId }) {
 /**
  * Попапы программ: один компонент для главной и «Программ». Все три попапа сразу в HTML (закрытые - hidden),
  * поэтому текст виден поисковикам, а фото грузятся только при открытии (loading=lazy).
- * Шапка сайта на это время уезжает вверх (Header). Прокручивается только середина попапа: крестик на фото и панель с ценой видны всегда.
+ * Шапка сайта на это время уезжает вверх (Header). Прокручивается только середина попапа: закрытие и панель с ценой видны всегда.
+ * Мобайл - та же оболочка, что у попапа записи (PopupShell).
  */
 export function ProgramPopups() {
   const { openId, close, sync } = useProgramPopup();
@@ -192,40 +194,25 @@ export function ProgramPopups() {
       ref={overlayRef}
       hidden={!shown}
       data-popup-overlay=""
-      className={`fixed inset-0 z-[45] flex items-center justify-center p-2 md:px-6 md:py-10 ${openId ? "" : "pointer-events-none"}`}
+      className={`fixed inset-0 z-[45] flex items-center justify-center md:px-6 md:py-10 ${openId ? "" : "pointer-events-none"}`}
       style={{ background: "var(--overlay)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
     >
       {site.programs.map((p) => (
-        <div
+        <PopupShell
           key={p.id}
+          id={p.id}
           hidden={shown !== p.id}
-          data-popup-panel=""
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`popup-${p.id}`}
-          className="relative flex max-h-full w-full max-w-[1080px] flex-col overflow-hidden rounded-[var(--radius-sm)] bg-bg"
+          labelledBy={`popup-${p.id}`}
+          onClose={() => close()}
+          panelClass="md:max-h-full md:max-w-[1080px] md:rounded-[var(--radius-sm)]"
+          bar={<PopupBar id={p.id} />}
         >
-          <div data-popup-scroll="" data-lenis-prevent="" tabIndex={-1} className="no-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain outline-none">
-            <PopupGallery p={p} active={openId === p.id} />
-            <PopupBody p={p} />
-          </div>
-          <PopupBar id={p.id} />
-          {/* крестик на фото, вне прокрутки; тёмная подложка - виден на любом кадре */}
-          <button
-            type="button"
-            aria-label={site.ui.close}
-            onClick={() => close()}
-            className="glass gold-fill absolute top-3 right-3 z-20 flex size-12 items-center justify-center rounded-full text-ink [transition:var(--btn-transition)] md:top-4 md:right-4"
-            style={{ background: "rgba(18, 17, 16, .82)" }}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-              <path d="M5 5l14 14M19 5 5 19" />
-            </svg>
-          </button>
-        </div>
+          <PopupGallery p={p} active={openId === p.id} />
+          <PopupBody p={p} />
+        </PopupShell>
       ))}
     </div>
   );

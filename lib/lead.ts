@@ -6,18 +6,16 @@ export type LeadInput = {
   group: GroupId | null;
   /** программа, из попапа которой открыли форму */
   program?: ProgramId | null;
-  /** имя родителя: только платные услуги + группа с parent: true (малыши, PRO, подростки) */
-  parentName: string;
-  /** возраст ребёнка строкой из поля ввода (те же условия, что у parentName) */
+  /** возраст ребёнка строкой из поля ввода: только платные услуги + группа с parent: true (малыши, PRO, подростки) */
   childAge: string;
-  /** имя ученика (или просто «Имя» для взрослых и бесплатных заявок) */
+  /** имя ученика (для детских групп - имя ребёнка) */
   name: string;
   phone: string;
   /** только для «3 месяцев»: сразу со скидкой или рассрочка Kaspi */
   payMode: PayMode;
 };
 
-export type LeadField = "group" | "parentName" | "childAge" | "name" | "phone";
+export type LeadField = "group" | "name" | "childAge" | "phone";
 
 /** лимиты, общие для формы и сервера (lib/validate.ts) */
 export const NAME_MIN = 2;
@@ -39,7 +37,7 @@ export function hasPayModes(service: ServiceId | null): boolean {
   return !!serviceById(service)?.fullPrice;
 }
 
-/** Поля «Имя родителя» и «Возраст ребёнка»: платная услуга + группа, где нужен родитель (site.groups[].parent). */
+/** Детская группа (site.groups[].parent) в платной услуге: поле «Возраст», подписи «Имя ребёнка» и «Телефон родителя». */
 export function needsParent(service: ServiceId | null, group: GroupId | null): boolean {
   return isPaid(service) && !!groupById(group)?.parent;
 }
@@ -75,14 +73,12 @@ export function ageFit(age: number, group: GroupId | null): { fits: boolean; sug
 export function leadErrors(s: Omit<LeadInput, "payMode">): LeadField[] {
   const errors: LeadField[] = [];
   if (needsGroup(s.service) && !s.group) errors.push("group");
+  const n = s.name.trim().length;
+  if (n < NAME_MIN || n > NAME_MAX) errors.push("name");
   if (needsParent(s.service, s.group)) {
-    const p = s.parentName.trim().length;
-    if (p < NAME_MIN || p > NAME_MAX) errors.push("parentName");
     const age = parseAge(s.childAge);
     if (age === null || age < AGE_MIN || age > AGE_MAX || !ageFit(age, s.group).fits) errors.push("childAge");
   }
-  const n = s.name.trim().length;
-  if (n < NAME_MIN || n > NAME_MAX) errors.push("name");
   if (!phoneValid(s.phone)) errors.push("phone");
   return errors;
 }

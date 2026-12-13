@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { site, type GroupId, type ProgramId, type ServiceId } from "@/content/site";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { blurInSet, blurInTo } from "@/lib/effects";
+import { PopupShell } from "@/components/ui/PopupShell";
 import { BookingForm, type BookingFormStatus } from "./BookingForm";
 import type { BookingState } from "./types";
 
@@ -26,7 +27,6 @@ export function BookingModal({
 }) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
   const closing = useRef(false);
   const status = useRef<BookingFormStatus>({ dirty: false, done: false });
   const onStatus = useCallback((st: BookingFormStatus) => {
@@ -60,7 +60,10 @@ export function BookingModal({
   /* ── Esc, ловушка фокуса, возврат фокуса ── */
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus({ preventScroll: true });
+    // видимая кнопка закрытия: мобайл - крестик, с 768px - «Закрыть»
+    Array.from(panelRef.current?.querySelectorAll<HTMLElement>("[data-popup-close]") ?? [])
+      .find((n) => n.offsetParent !== null)
+      ?.focus({ preventScroll: true });
     const html = document.documentElement;
     html.style.overflow = "hidden";
     return () => {
@@ -106,38 +109,31 @@ export function BookingModal({
         if (e.target === e.currentTarget) requestClose();
       }}
     >
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`${IDP}-title`}
-        className="flex h-[100dvh] w-full flex-col overflow-hidden rounded-t-[var(--radius)] bg-bg md:h-auto md:rounded-card md:max-h-[calc(100svh-80px)] md:w-[min(680px,calc(100vw-48px))] md:border md:border-line"
+      {/* одна колонка: на мобайле - весь экран, с 768px - панель по центру, высота по содержимому */}
+      <PopupShell
+        id="booking"
+        labelledBy={`${IDP}-title`}
+        panelRef={panelRef}
+        onClose={requestClose}
+        title={
+          <h2 id={`${IDP}-title`} className="t-label text-ink-soft">
+            {b.title}
+          </h2>
+        }
+        panelClass="md:max-h-[calc(100svh-80px)] md:w-[min(680px,calc(100vw-48px))] md:rounded-card md:border md:border-line"
+        scrollClass="scroll-pb-32 px-5 pt-6 md:mb-8 md:pt-2 md:scroll-pb-0 md:px-10 md:pb-2"
       >
-        {/* одна колонка: на мобайле - полноэкранный лист, с 768px - панель по центру, высота по содержимому */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col px-5 pt-5 pb-4 md:px-10 md:pt-8 md:pb-8">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 id={`${IDP}-title`} className="t-label text-ink-soft">
-              {b.title}
-            </h2>
-            <button ref={closeRef} type="button" onClick={requestClose} className="t-label -my-2 py-2">
-              {b.close}
-            </button>
-          </div>
-          {/* прокрутка внутри панели (Lenis не перехватывает) */}
-          <div data-lenis-prevent="" className="no-scrollbar -mx-5 min-h-0 flex-1 overflow-y-auto px-5 pt-2 pb-2 md:-mx-10 md:px-10">
-          <BookingForm
-            idp={IDP}
-            variant="modal"
-            initialService={initialService}
-            initialGroup={initialGroup}
-            initialProgram={initialProgram}
-            restore={restore}
-            onClose={finish}
-            onStatus={onStatus}
-          />
-          </div>
-        </div>
-      </div>
+        <BookingForm
+          idp={IDP}
+          variant="modal"
+          initialService={initialService}
+          initialGroup={initialGroup}
+          initialProgram={initialProgram}
+          restore={restore}
+          onClose={finish}
+          onStatus={onStatus}
+        />
+      </PopupShell>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { site, type Program } from "@/content/site";
-import { prefersReducedMotion } from "@/lib/gsap";
+import { gsap, prefersReducedMotion, SLIDE } from "@/lib/gsap";
 import { Arrow } from "@/components/ui/Arrow";
 
 const t = site.programsPage;
@@ -11,7 +11,7 @@ const AUTOPLAY = 2000;
 
 /**
  * Галерея попапа: нативная прокрутка с прилипанием (свайп), стрелки, точки. Мобайл - одно фото, с 768px - три в ряд.
- * Листается сама каждые 2 с по кругу. Человек полистал сам (стрелка, точка, свайп) - больше не листается,
+ * Листается сама каждые 2 с по кругу, движение плавное (SLIDE). Человек полистал сам (стрелка, точка, свайп) - больше не листается,
  * курсор над фото - пауза. Снизу фото уходят в фон попапа.
  */
 export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
@@ -19,6 +19,8 @@ export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
   const stopped = useRef(false);
   const paused = useRef(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
+  // к какому фото едем сейчас; null - стоим
+  const target = useRef<number | null>(null);
   // first - первое видимое фото, visible - сколько фото видно сразу
   const [pos, setPos] = useState({ first: 0, visible: 1 });
   const many = p.gallery.length > 1;
@@ -36,12 +38,31 @@ export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
     if (m) setPos((s) => (s.first === m.first && s.visible === m.visible ? s : { first: m.first, visible: m.visible }));
   }, [measure]);
 
+  /** остановить перелистывание: свайп перехватывает ленту в любой момент */
+  const halt = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    gsap.killTweensOf(el);
+    el.style.scrollSnapType = "";
+    target.current = null;
+  }, []);
+
   const goTo = useCallback(
     (i: number) => {
       const m = measure();
-      if (m) m.el.scrollTo({ left: Math.min(i, m.last) * m.step, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      if (!m) return;
+      const to = Math.min(i, m.last);
+      const left = to * m.step;
+      halt();
+      if (prefersReducedMotion()) return void (m.el.scrollLeft = left);
+      target.current = to;
+      // прилипание на время движения выключено, иначе оно дёргает ленту
+      m.el.style.scrollSnapType = "none";
+      // возврат с последнего фото на первое - длиннее, путь больше
+      const far = Math.abs(to - m.first) > 2;
+      gsap.to(m.el, { scrollLeft: left, ...SLIDE, ...(far ? { duration: 1.2 } : {}), onComplete: halt });
     },
-    [measure],
+    [halt, measure],
   );
 
   /** на шаг вперёд или назад, по кругу */
@@ -49,7 +70,7 @@ export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
     (dir: 1 | -1) => {
       const m = measure();
       if (!m) return;
-      const next = m.first + dir;
+      const next = (target.current ?? m.first) + dir;
       goTo(next < 0 ? m.last : next > m.last ? 0 : next);
     },
     [goTo, measure],
@@ -69,10 +90,11 @@ export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
     window.addEventListener("resize", update);
     const timer = many && !prefersReducedMotion() ? window.setInterval(() => !stopped.current && !paused.current && !document.hidden && move(1), AUTOPLAY) : 0;
     return () => {
+      halt();
       window.clearInterval(timer);
       window.removeEventListener("resize", update);
     };
-  }, [active, many, move, update]);
+  }, [active, halt, many, move, update]);
 
   const arrow =
     "glass absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full t-lead text-ink gold-fill [transition:var(--btn-transition)] md:size-14";
@@ -86,6 +108,7 @@ export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
       onMouseLeave={() => (paused.current = false)}
       onTouchStart={(e) => {
         paused.current = true;
+        if (!(e.target as Element).closest("button")) halt();
         touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       }}
       onTouchMove={(e) => {
@@ -96,7 +119,10 @@ export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
       onTouchEnd={() => (paused.current = false)}
       onTouchCancel={() => (paused.current = false)}
       onWheel={(e) => {
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stopped.current = true;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+          stopped.current = true;
+          halt();
+        }
       }}
     >
       <ul ref={track} data-popup-track="" onScroll={update} aria-label={t.gallery(p.title)} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">

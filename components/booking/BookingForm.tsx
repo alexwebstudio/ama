@@ -8,6 +8,7 @@ import { AGE_MIN, ageFit, hasPayModes, isPaid, leadErrors, needsGroup, needsPare
 import { formatTenge } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { PhoneField, TextField } from "@/components/ui/FormFields";
+import { POPUP_BAR } from "@/components/ui/PopupShell";
 import { BOOKING_STORAGE_KEY, type BookingState } from "./types";
 
 const b = site.booking;
@@ -23,7 +24,6 @@ function normalize(raw: Partial<BookingState> | undefined, fallback: BookingStat
     service: raw.service!,
     group: groupById(raw.group ?? null)?.id ?? null,
     program: programById(raw.program ?? "")?.id ?? null,
-    parentName: typeof raw.parentName === "string" ? raw.parentName : "",
     childAge: typeof raw.childAge === "string" ? raw.childAge : "",
     name: typeof raw.name === "string" ? raw.name : "",
     phone: typeof raw.phone === "string" ? raw.phone : "",
@@ -65,8 +65,8 @@ function FieldErr({ id, text }: { id: string; text?: string }) {
   );
 }
 
-/** Плавное появление блока (высота + opacity, .5s): группа, поля родителя и способ оплаты. */
-function useReveal(show: boolean, ref: RefObject<HTMLDivElement | null>) {
+/** Плавное появление блока (размер + opacity, .5s): группа и способ оплаты - по высоте, возраст ребёнка - по ширине. */
+function useReveal(show: boolean, ref: RefObject<HTMLDivElement | null>, prop: "height" | "width" = "height") {
   const first = useRef(true);
   useGSAP(
     () => {
@@ -77,7 +77,7 @@ function useReveal(show: boolean, ref: RefObject<HTMLDivElement | null>) {
         return;
       }
       gsap.killTweensOf(el);
-      const vars = show ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 };
+      const vars = show ? { [prop]: "auto", opacity: 1 } : { [prop]: 0, opacity: 0 };
       if (prefersReducedMotion()) gsap.set(el, vars);
       else gsap.to(el, { ...vars, duration: 0.5, ease: "power2.inOut", onComplete: () => ScrollTrigger.refresh() });
     },
@@ -87,8 +87,8 @@ function useReveal(show: boolean, ref: RefObject<HTMLDivElement | null>) {
 
 /**
  * Форма записи - один экран, без шагов (до 520px, по центру). Одна и та же в попапе и на странице.
- * Что интересует → группа (только для пробного и абонементов) → имя родителя и возраст ребёнка (платные + дети/подростки)
- * → имя (ученика) → телефон → кнопка.
+ * Что интересует → группа (только для пробного и абонементов) → имя (платные + дети/подростки: имя ребёнка и возраст
+ * в одной строке) → телефон → кнопка. В попапе на мобайле сверху заголовок с подсказкой, кнопка - в прилипшей панели (PopupShell).
  * Бесплатные (консультация, сотрудничество) → /api/leads → «Спасибо!»; платные → /api/payments/create → страница оплаты.
  * Скрытое поле company - ловушка для ботов (люди его не видят и не заполняют).
  * Кнопка всегда активна; ошибки - под полями после попытки отправки, со скроллом к первой.
@@ -122,7 +122,6 @@ export function BookingForm({
         service: initialService ?? "consult",
         group: initialGroup ?? null,
         program: initialProgram ?? null,
-        parentName: "",
         childAge: "",
         name: "",
         phone: "",
@@ -140,7 +139,7 @@ export function BookingForm({
 
   const rootRef = useRef<HTMLFormElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
-  const parentRef = useRef<HTMLDivElement>(null);
+  const ageRef = useRef<HTMLDivElement>(null);
   const payRef = useRef<HTMLDivElement>(null);
 
   const update = (patch: Partial<BookingState>) => setS((prev) => ({ ...prev, ...patch }));
@@ -148,7 +147,7 @@ export function BookingForm({
   const withPay = hasPayModes(s.service);
   const withParent = needsParent(s.service, s.group);
   useReveal(withGroup, groupRef);
-  useReveal(withParent, parentRef);
+  useReveal(withParent, ageRef, "width");
   useReveal(withPay, payRef);
 
   const paid = isPaid(s.service);
@@ -169,7 +168,7 @@ export function BookingForm({
       : undefined;
   const ageErr = ageHint ?? err("childAge");
 
-  const dirty = s.name.trim() !== "" || s.parentName.trim() !== "" || s.phone.replace(/\D/g, "").length > 1;
+  const dirty = s.name.trim() !== "" || s.phone.replace(/\D/g, "").length > 1;
   // тело в фигурных скобках: эффект не должен ничего возвращать (иначе React примет результат за cleanup)
   useEffect(() => {
     onStatus?.({ dirty, done });
@@ -196,7 +195,6 @@ export function BookingForm({
     const body: BookingState = {
       ...s,
       group: withGroup ? s.group : null,
-      parentName: withParent ? s.parentName : "",
       childAge: withParent ? s.childAge : "",
       payMode: withPay ? s.payMode : "full",
     };
@@ -263,10 +261,17 @@ export function BookingForm({
     );
   }
 
+  const modal = variant === "modal";
   const label = sending === "pay" ? f.redirecting : sending ? f.sending : paid ? f.submitPay(formatTenge(amount)) : f.submitLead;
 
   return (
-    <form ref={rootRef} noValidate onSubmit={submit} className="relative mx-auto flex w-full max-w-[520px] flex-col scroll-mt-28">
+    <form ref={rootRef} noValidate onSubmit={submit} className={`relative mx-auto flex w-full max-w-[520px] flex-col scroll-mt-28 ${modal ? "max-md:min-h-full" : ""}`}>
+      {modal && (
+        <div className="mb-7 md:hidden">
+          <p className="t-h3">{b.title}</p>
+          <p className="t-body mt-3 text-ink-soft">{site.bookingSection.text}</p>
+        </div>
+      )}
       {/* форму открыли из попапа программы */}
       {s.program && (
         <p className="t-label mb-6 text-ink-soft">
@@ -315,63 +320,59 @@ export function BookingForm({
         </div>
       </div>
 
-      {/* 3. Имя родителя и возраст ребёнка - платные услуги + дети или подростки */}
-      <div
-        ref={parentRef}
-        className="overflow-hidden"
-        style={{ height: initialShow.parent ? "auto" : 0, opacity: initialShow.parent ? 1 : 0 }}
-        inert={!withParent}
-      >
-        <div data-field="parentName" className="pt-7">
-          <TextField
-            id={`${idp}-parent`}
-            label={f.parentName}
-            name="parent-name"
-            autoComplete="name"
-            maxLength={60}
-            value={s.parentName}
-            onChange={(e) => update({ parentName: e.target.value })}
-            error={err("parentName")}
-          />
+      {/* 3. Имя; детские группы - имя ребёнка и возраст в одной строке */}
+      <div className="mt-7">
+        <div className="flex">
+          <div data-field="name" className="min-w-0 flex-1">
+            <TextField
+              id={`${idp}-name`}
+              label={withParent ? f.childName : f.name}
+              name="name"
+              autoComplete="name"
+              value={s.name}
+              onChange={(e) => update({ name: e.target.value })}
+              error={err("name")}
+            />
+          </div>
+          <div
+            ref={ageRef}
+            data-field="childAge"
+            className="shrink-0 overflow-hidden"
+            style={{ width: initialShow.parent ? "auto" : 0, opacity: initialShow.parent ? 1 : 0 }}
+            inert={!withParent}
+          >
+            <div className="ml-4 w-20 md:w-28">
+              <TextField
+                id={`${idp}-age`}
+                label={f.childAge}
+                name="child-age"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={2}
+                value={s.childAge}
+                onChange={(e) => update({ childAge: e.target.value.replace(/\D/g, "").slice(0, 2) })}
+                aria-invalid={!!(withParent && ageErr)}
+                aria-describedby={withParent && ageErr ? `${idp}-age-err` : undefined}
+              />
+            </div>
+          </div>
         </div>
-        <div data-field="childAge" className="pt-6">
-          <TextField
-            id={`${idp}-age`}
-            label={f.childAge}
-            name="child-age"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={2}
-            value={s.childAge}
-            onChange={(e) => update({ childAge: e.target.value.replace(/\D/g, "").slice(0, 2) })}
-            error={ageErr}
-          />
-          {fit && !fit.fits && fit.suggest && (
-            <button
-              type="button"
-              onClick={() => update({ group: fit.suggest })}
-              className="t-label hit mt-2 text-ink underline underline-offset-4 hover:text-accent"
-            >
-              {f.ageChoose}
-            </button>
-          )}
-        </div>
+        {/* ошибка возраста - под строкой: в узкое поле не помещается */}
+        {withParent && <FieldErr id={`${idp}-age-err`} text={ageErr} />}
+        {fit && !fit.fits && fit.suggest && (
+          <button
+            type="button"
+            onClick={() => update({ group: fit.suggest })}
+            className="t-label hit mt-2 text-ink underline underline-offset-4 hover:text-accent"
+          >
+            {f.ageChoose}
+          </button>
+        )}
       </div>
 
-      {/* 4. Имя (ученика), 5. Телефон */}
-      <div data-field="name" className="mt-7">
-        <TextField
-          id={`${idp}-name`}
-          label={withParent ? f.studentName : f.name}
-          name="name"
-          autoComplete="name"
-          value={s.name}
-          onChange={(e) => update({ name: e.target.value })}
-          error={err("name")}
-        />
-      </div>
+      {/* 4. Телефон */}
       <div data-field="phone" className="mt-6">
-        <PhoneField id={`${idp}-phone`} value={s.phone} onChange={(v) => update({ phone: v })} error={phoneErr} />
+        <PhoneField id={`${idp}-phone`} label={withParent ? f.parentPhone : f.phone} value={s.phone} onChange={(v) => update({ phone: v })} error={phoneErr} />
       </div>
 
       {/* 5. Для «3 месяцев» - сразу или в рассрочку */}
@@ -407,15 +408,19 @@ export function BookingForm({
           {sendError === "rate" ? f.rateLimited : f.sendError}
         </p>
       )}
-      <Button type="submit" arrow={paid ? "up-right" : "right"} className="mt-8 w-full" ariaBusy={!!sending}>
-        {label}
-      </Button>
-      <p className="t-small mt-4 text-center text-ink-soft">
-        {f.agreePrefix}
-        <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">
-          {f.agreeLink}
-        </Link>
-      </p>
+      {/* попап на мобайле: та же прилипшая панель с кнопкой, что у попапа программы */}
+      {modal && <div aria-hidden="true" className="h-8 shrink-0 grow md:hidden" />}
+      <div className={modal ? `max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 ${POPUP_BAR}` : ""}>
+        <Button type="submit" arrow={paid ? "up-right" : "right"} className={`mt-8 w-full ${modal ? "max-md:mt-0" : ""}`} ariaBusy={!!sending}>
+          {label}
+        </Button>
+        <p className={`t-small mt-4 text-center text-ink-soft ${modal ? "max-md:mt-2" : ""}`}>
+          {f.agreePrefix}
+          <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">
+            {f.agreeLink}
+          </Link>
+        </p>
+      </div>
     </form>
   );
 }
