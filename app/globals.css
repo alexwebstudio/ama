@@ -22,12 +22,17 @@
   --dark: #121110;        /* = --bg: подвал не выделяется */
   --on-dark: #EDE8DF;
   --on-dark-soft: #A39C90;
-  --accent: #C2A27A;      /* золото - одним плоским цветом */
-  --accent-soft: #2A251D; /* фон выбранной карточки в форме */
+  /* золото - тёмная шампань, как в презентации (сняты пипеткой с её заголовков) */
+  --accent: #C3B397;      /* сплошное золото: линии, иконки, точки, обводки */
+  --accent-dark: #968266;
+  --accent-light: #DED2BA;
+  --accent-soft: #282521; /* фон выбранной карточки в форме: --accent 12% на фоне */
   --on-accent: #121110;
   --btn-hover: var(--accent);
   /* золото заголовка hero: им же заливаются все кнопки при наведении */
-  --gold: linear-gradient(100deg, #8A6A3B 0%, #C9A46A 18%, #F8ECD4 32%, #D8B77E 45%, #A7824B 60%, #F3E3C3 75%, #B8925A 100%);
+  --gold: linear-gradient(100deg,
+    #7B6A53 0%, #BCAD92 22%, #EEE3CB 40%, #CEC0A7 55%,
+    #968266 72%, #DED2BA 88%, #BCAD92 100%);
   --danger: #E0937F;      /* ошибки в формах */
 
   /* скругления: фото, карточки, карта, форма, попап, меню - 24px; поля и чипы - 14px; кнопки - пилюли */
@@ -36,9 +41,9 @@
 
   /* золото с белым - «фольга», как в презентации */
   --gold: linear-gradient(100deg,
-    #8A6A3B 0%, #C9A46A 18%, #F8ECD4 32%, #D8B77E 45%,
-    #A7824B 60%, #F3E3C3 75%, #B8925A 100%);
-  --gold-line: linear-gradient(90deg, transparent, #C9A46A 20%, #F8ECD4 50%, #C9A46A 80%, transparent);
+    #7B6A53 0%, #BCAD92 22%, #EEE3CB 40%, #CEC0A7 55%,
+    #968266 72%, #DED2BA 88%, #BCAD92 100%);
+  --gold-line: linear-gradient(90deg, transparent, #BCAD92 20%, #EEE3CB 50%, #BCAD92 80%, transparent);
 
   /* «сатин» - мягкий световой блик на чёрном */
   --satin: radial-gradient(60% 45% at 70% 20%, rgba(255, 255, 255, .035), transparent 70%),
@@ -56,7 +61,7 @@
   --photo-shade: rgba(0, 0, 0, .78);
   --on-photo: rgba(255, 255, 255, .96);
 
-  /* гарнитуры: заголовки и подписи (Oswald), бренд AMA (Inter Tight, как лого LUMEN), текст и цифры (Manrope), подпись студии (Unbounded) */
+  /* гарнитуры: заголовки и подписи (Oswald), бренд AMA в hero (Bodoni Moda, как в презентации), текст и цифры (Manrope), подпись студии (Unbounded) */
   --font-heading: "Oswald", "Arial Narrow", Arial, sans-serif;
   --font-body: var(--font-manrope-cyr), var(--font-manrope-lat), var(--font-manrope-ext), Arial, sans-serif;
   --font-credit: "Unbounded", Arial, sans-serif;
@@ -538,15 +543,16 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
   .hero-trust li:first-child { padding-left: 0; }
 }
 
-/* Hero: H1 = название академии. Бренд-шрифт Inter Tight (латиница), капс. Самый крупный текст страницы */
+/* Hero: H1 = название академии. Бренд-шрифт Bodoni Moda (дидона с волосяными линиями, как в презентации; только латиница), капс.
+   Оптический размер на максимум - самые тонкие волосяные линии. Самый крупный текст страницы */
 @font-face {
-  font-family: "Inter Tight";
-  src: url("/fonts/InterTight-Variable-Latin.woff2") format("woff2");
-  font-weight: 100 900; font-style: normal; font-display: swap;
+  font-family: "Bodoni Moda";
+  src: url("/fonts/BodoniModa-Variable-Latin.woff2") format("woff2-variations"), url("/fonts/BodoniModa-Variable-Latin.woff2") format("woff2");
+  font-weight: 400 900; font-style: normal; font-display: swap;
 }
 .hero-h1 {
-  font-family: "Inter Tight", var(--font-body);
-  font-weight: 500; font-size: min(15vw, 64px); line-height: .95; letter-spacing: .02em; text-transform: uppercase;
+  font-family: "Bodoni Moda", Didot, "Times New Roman", serif;
+  font-weight: 400; font-variation-settings: "opsz" 96; font-size: min(15vw, 64px); line-height: .95; letter-spacing: .02em; text-transform: uppercase;
   text-wrap: nowrap;
 }
 @media (min-width: 768px) { .hero-h1 { font-size: clamp(64px, 7.2vw, 120px); text-wrap: wrap; } }

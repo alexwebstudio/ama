@@ -96,14 +96,15 @@ function HeroCollage({ src, alt }: { src: string; alt: string }) {
 
 /**
  * Hero главной. H1 - название академии (как в презентации), золотой градиент только здесь.
- * Мобайл: H1 в 3 строки → строка текста → «Пробное занятие» и «Программы» → строка доверия, всё по центру.
+ * Под H1 строка «Топ-модельная академия Казахстана» (шрифт заголовков блоков) и короткое описание.
+ * Мобайл: H1 в 3 строки → строка и текст → «Пробное занятие» и «Программы» → строка доверия, всё по центру.
  * Планшет и 1024-1279: H1 в 2 строки на всю ширину, ниже слева строка доверия, справа текст и кнопки.
  * С 1280px (как старый hero): H1 низко, сразу под ним слева строка доверия в одну линию;
  * справа текст и кнопки - рядом со второй строкой H1, низ кнопок на одной линии со строкой доверия.
  */
 export function Hero() {
-  // бренд-шрифт нужен только H1 главной - preload только здесь
-  preload("/fonts/InterTight-Variable-Latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  // бренд-шрифт (Bodoni Moda) нужен только H1 главной - preload только здесь
+  preload("/fonts/BodoniModa-Variable-Latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   const { hero } = site;
   const [w1, w2, w3] = hero.title.split(" ");
   return (
@@ -124,7 +125,10 @@ export function Hero() {
 
           <div className="grid-x mt-6 items-end gap-y-8 md:mt-10 xl:contents!">
             <div className="col-span-4 text-center md:order-1 md:col-span-8 md:text-left lg:order-2 lg:col-start-8 lg:col-end-13 xl:relative xl:z-10 xl:col-start-8 xl:col-end-13 xl:row-start-1 xl:row-span-2 xl:self-end">
-              <FadeReveal as="p" trigger="load" delay={0.5} className="t-lead mx-auto max-w-[34ch] text-ink opacity-90 md:mx-0 xl:max-w-[46ch]">
+              <FadeReveal as="p" trigger="load" delay={0.45} className="t-h3 text-ink">
+                {hero.tagline}
+              </FadeReveal>
+              <FadeReveal as="p" trigger="load" delay={0.5} className="t-lead mx-auto mt-3 max-w-[34ch] text-ink opacity-90 md:mx-0 xl:max-w-[46ch]">
                 {hero.text}
               </FadeReveal>
               <BlurIn trigger="load" delay={0.7} className="mt-7 flex flex-col items-center gap-3 md:mt-6 md:flex-row md:flex-wrap md:gap-4">
