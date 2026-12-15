@@ -179,6 +179,8 @@ const siteRaw = {
     { label: "Цены", href: "/#prices" },
     { label: "Контакты", href: "/contacts" },
   ] satisfies NavItem[],
+  /** первый пункт меню на всех страницах, кроме главной: вернуться на главную */
+  navHome: { label: "Главная", href: "/" } satisfies NavItem,
 
   hero: {
     /** H1 = название академии, как в презентации. Строки: мобайл 3, десктоп 2 (см. Hero.tsx) */

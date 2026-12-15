@@ -38,6 +38,11 @@ export function isNavActive(href: string, pathname: string, activeSection: strin
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Пункты меню: не на главной первым идёт «Главная». */
+export function navItems(pathname: string) {
+  return pathname === "/" ? site.nav : [site.navHome, ...site.nav];
+}
+
 /** Какая секция сейчас в зоне видимости (для точки под пунктом меню). */
 function useActiveSection(ids: string[], enabled: boolean) {
   const [active, setActive] = useState<string | null>(null);
@@ -252,8 +257,9 @@ export function Header() {
           <HeaderLogo className="max-lg:invisible relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
 
           <nav aria-label={site.ui.menu} className="hidden min-w-0 flex-1 justify-center px-6 lg:flex">
-            <ul className="flex gap-7 xl:gap-10">
-              {site.nav.map((item) => {
+            {/* не на главной пунктов на один больше («Главная»): на 1024-1279 отступы меньше, чтобы не залезть под кнопку */}
+            <ul className={`flex xl:gap-10 ${onHome ? "gap-7" : "gap-4"}`}>
+              {navItems(pathname).map((item) => {
                 const isActive = isNavActive(item.href, pathname, active);
                 return (
                   <li key={item.href} className="relative">
