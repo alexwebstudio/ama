@@ -1,11 +1,11 @@
 import { clientKey, json, only, readJson } from "@/lib/http";
 import { logEvent } from "@/lib/log";
 import { notifyOrder } from "@/lib/notify";
-import { paymentsMode, provider } from "@/lib/payments";
+import { kaspiPayLink, paymentsMode, provider } from "@/lib/payments";
 import { createOrder, type Order } from "@/lib/payments/orders";
 import { dbConfigured } from "@/lib/db";
 import { deliverWithoutDb, noDbId } from "@/lib/no-db";
-import { orderMessage } from "@/lib/telegram";
+import { kaspiLinkMessage, orderMessage } from "@/lib/telegram";
 import { serverPrice } from "@/lib/prices";
 import { rateLimit } from "@/lib/rate-limit";
 import { validatePayment } from "@/lib/validate";
@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 /**
  * Платная запись: проверка → сумма из серверного прайса (с клиента не принимается) → заказ pending
  * → «Ожидает оплаты» в Telegram → ссылка на оплату (mock: /pay/mock/[orderId], live: Kaspi).
+ * Режим kaspi_link: без заказа - заявка с суммой в Telegram, в ответ ссылка Kaspi Платежей.
  */
 export async function POST(req: Request) {
   try {
@@ -36,6 +37,19 @@ export async function POST(req: Request) {
     if (!v.ok) return json({ ok: false, errors: v.errors }, 422);
 
     const price = serverPrice(v.data.serviceId, v.data.payVariant);
+
+    // режим kaspi_link: заказ на сайте не создаём - заявка с суммой уходит менеджеру, человек платит по ссылке Kaspi
+    const link = kaspiPayLink();
+    if (link) {
+      const order: Order = {
+        orderId: noDbId("K"), serviceId: v.data.serviceId, payVariant: price.payVariant, amount: price.amount, currency: price.currency,
+        status: "pending", lead: v.data.lead, createdAt: new Date(), paidAt: null, providerPaymentId: null, tgSent: false,
+      };
+      const sent = await deliverWithoutDb(kaspiLinkMessage(order), { orderId: order.orderId });
+      logEvent("kaspi_link_lead", { orderId: order.orderId, service: order.serviceId, amount: order.amount, tg: sent });
+      return json({ ok: true, paymentUrl: link });
+    }
+
     if (!dbConfigured()) {
       // продакшен без БД: заказ негде хранить, оплату не начинаем. Заявка уходит менеджеру, он перезвонит
       const order: Order = {
