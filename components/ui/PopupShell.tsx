@@ -18,6 +18,7 @@ export function PopupShell({
   title,
   panelClass = "",
   scrollClass = "",
+  closeRow = false,
   bar,
   children,
 }: {
@@ -30,6 +31,11 @@ export function PopupShell({
   title?: ReactNode;
   panelClass?: string;
   scrollClass?: string;
+  /**
+   * крестик в своей строке над прокруткой (попапы с галереей): прокручиваемое фото и стрелки галереи
+   * уходят под край строки и никогда не оказываются под крестиком. С 768px - только если нет title.
+   */
+  closeRow?: boolean;
   /** панель под прокруткой */
   bar?: ReactNode;
   /** содержимое прокрутки */
@@ -53,6 +59,11 @@ export function PopupShell({
           </button>
         </div>
       )}
+      {closeRow && (
+        <div className={`flex shrink-0 justify-end px-3 pt-3 pb-2 md:px-4 md:pt-4 ${title ? "md:hidden" : ""}`}>
+          <CloseButton onClose={onClose} />
+        </div>
+      )}
       {/* прокрутка внутри панели (Lenis не перехватывает) */}
       <div
         data-popup-scroll=""
@@ -63,18 +74,25 @@ export function PopupShell({
         {children}
       </div>
       {bar}
-      <button
-        data-popup-close=""
-        type="button"
-        aria-label={site.ui.close}
-        onClick={onClose}
-        className={`glass gold-fill absolute top-3 right-3 z-20 flex size-12 items-center justify-center rounded-full text-ink [transition:var(--btn-transition)] md:top-4 md:right-4 ${title ? "md:hidden" : ""}`}
-        style={{ background: "rgba(18, 17, 16, .82)" }}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-          <path d="M5 5l14 14M19 5 5 19" />
-        </svg>
-      </button>
+      {!closeRow && <CloseButton onClose={onClose} className={`absolute top-3 right-3 z-20 md:top-4 md:right-4 ${title ? "md:hidden" : ""}`} />}
     </div>
+  );
+}
+
+/** Круглый крестик закрытия: тёмная подложка, видна на любом фото. */
+function CloseButton({ onClose, className = "" }: { onClose: () => void; className?: string }) {
+  return (
+    <button
+      data-popup-close=""
+      type="button"
+      aria-label={site.ui.close}
+      onClick={onClose}
+      className={`glass gold-fill flex size-12 items-center justify-center rounded-full text-ink [transition:var(--btn-transition)] ${className}`}
+      style={{ background: "rgba(18, 17, 16, .82)" }}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+        <path d="M5 5l14 14M19 5 5 19" />
+      </svg>
+    </button>
   );
 }
