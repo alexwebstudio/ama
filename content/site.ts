@@ -134,7 +134,7 @@ export const hasPhoto = (src?: string | null): src is string => !!src && (SHOW_P
 const siteRaw = {
   brand: {
     name: "American Modeling Academy",
-    /** лого в шапке и favicon - бренд-шрифтом (Inter Tight, как лого LUMEN) */
+    /** лого в шапке и favicon - картинкой (components/ui/Logo) */
     short: "AMA",
     city: "Алматы",
     description:
@@ -183,7 +183,9 @@ const siteRaw = {
   hero: {
     /** H1 = название академии, как в презентации. Строки: мобайл 3, десктоп 2 (см. Hero.tsx) */
     title: "American Modeling Academy",
-    text: "Модельная академия в Алматы. Обучаем детей с 3 лет, подростков и взрослых.",
+    /** строка под названием, шрифт заголовков блоков */
+    tagline: "Топ-модельная академия Казахстана",
+    text: "Обучаем детей с 3+ лет, подростков и взрослых.",
     primary: "Записаться",
     secondary: "Программы",
     /** строка доверия под кнопками */

@@ -56,7 +56,7 @@
   --photo-shade: rgba(0, 0, 0, .78);
   --on-photo: rgba(255, 255, 255, .96);
 
-  /* гарнитуры: заголовки и подписи (Oswald), бренд AMA (Inter Tight, как лого LUMEN), текст и цифры (Manrope), подпись студии (Unbounded) */
+  /* гарнитуры: заголовки и подписи (Oswald), бренд AMA в hero (Bodoni Moda, как в презентации), текст и цифры (Manrope), подпись студии (Unbounded) */
   --font-heading: "Oswald", "Arial Narrow", Arial, sans-serif;
   --font-body: var(--font-manrope-cyr), var(--font-manrope-lat), var(--font-manrope-ext), Arial, sans-serif;
   --font-credit: "Unbounded", Arial, sans-serif;
@@ -538,15 +538,16 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
   .hero-trust li:first-child { padding-left: 0; }
 }
 
-/* Hero: H1 = название академии. Бренд-шрифт Inter Tight (латиница), капс. Самый крупный текст страницы */
+/* Hero: H1 = название академии. Бренд-шрифт Bodoni Moda (дидона с волосяными линиями, как в презентации; только латиница), капс.
+   Оптический размер на максимум - самые тонкие волосяные линии. Самый крупный текст страницы */
 @font-face {
-  font-family: "Inter Tight";
-  src: url("/fonts/InterTight-Variable-Latin.woff2") format("woff2");
-  font-weight: 100 900; font-style: normal; font-display: swap;
+  font-family: "Bodoni Moda";
+  src: url("/fonts/BodoniModa-Variable-Latin.woff2") format("woff2-variations"), url("/fonts/BodoniModa-Variable-Latin.woff2") format("woff2");
+  font-weight: 400 900; font-style: normal; font-display: swap;
 }
 .hero-h1 {
-  font-family: "Inter Tight", var(--font-body);
-  font-weight: 500; font-size: min(15vw, 64px); line-height: .95; letter-spacing: .02em; text-transform: uppercase;
+  font-family: "Bodoni Moda", Didot, "Times New Roman", serif;
+  font-weight: 400; font-variation-settings: "opsz" 96; font-size: min(15vw, 64px); line-height: .95; letter-spacing: .02em; text-transform: uppercase;
   text-wrap: nowrap;
 }
 @media (min-width: 768px) { .hero-h1 { font-size: clamp(64px, 7.2vw, 120px); text-wrap: wrap; } }
