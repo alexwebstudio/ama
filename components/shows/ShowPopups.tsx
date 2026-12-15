@@ -18,7 +18,7 @@ function Thumb({ show }: { show: Show }) {
   return (
     <span className="relative flex aspect-[4/5] w-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-surface-2 md:w-16">
       {src ? (
-        <Image src={src} alt="" fill sizes="64px" className="content-img object-cover object-[50%_20%]" />
+        <Image src={src} alt={show.title} fill sizes="64px" className="content-img object-cover object-[50%_20%]" />
       ) : (
         <span aria-hidden="true" className="t-num text-ink-soft">
           {show.num}

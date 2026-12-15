@@ -18,3 +18,53 @@ export function Breadcrumbs({ items }: { items: [name: string, path: string][] }
     />
   );
 }
+
+/** Программы обучения (тексты попапов программ): список Course - главная и «Программы». */
+export function ProgramsLd() {
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: site.programsSection.title,
+        itemListElement: site.programs.map((x, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": "Course",
+            name: x.title,
+            description: x.about.join(" "),
+            url: `${site.brand.url}/programs#${x.id}`,
+            inLanguage: "ru",
+            provider: { "@id": `${site.brand.url}/#organization`, "@type": "EducationalOrganization", name: site.brand.name, url: site.brand.url },
+          },
+        })),
+      }}
+    />
+  );
+}
+
+/** Показы (тексты попапов показов): список - главная и «Достижения». */
+export function ShowsLd() {
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: site.showsSection.title,
+        itemListElement: site.shows.map((x, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": "CreativeWork",
+            name: x.title,
+            description: x.about,
+            url: `${site.brand.url}/achievements#${x.id}`,
+            locationCreated: { "@type": "Place", name: x.place },
+            creator: { "@id": `${site.brand.url}/#organization` },
+          },
+        })),
+      }}
+    />
+  );
+}

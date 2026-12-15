@@ -64,7 +64,7 @@ function PopupBody({ p }: { p: Program }) {
                   <Link href={`/teachers#${id}`} className="group flex h-full items-center gap-3 rounded-chip bg-surface p-2 text-left max-md:flex-col max-md:gap-1.5 max-md:text-center md:gap-4 md:p-3 transition-colors duration-500 hover:bg-surface-2">
                     {hasPhoto(x.image) && (
                       <span className="relative aspect-[4/5] w-11 shrink-0 overflow-hidden rounded-[10px] bg-surface-2 md:w-16">
-                        <Image src={x.image} alt="" fill sizes="64px" className="content-img object-cover" style={{ objectPosition: x.imagePosition }} />
+                        <Image src={x.image} alt={x.name} fill sizes="64px" className="content-img object-cover" style={{ objectPosition: x.imagePosition }} />
                       </span>
                     )}
                     <span className="min-w-0 flex-1">

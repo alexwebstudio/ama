@@ -1,6 +1,6 @@
 import { site } from "@/content/site";
 import { pageMeta } from "@/lib/meta";
-import { Breadcrumbs } from "@/components/seo/JsonLd";
+import { Breadcrumbs, ShowsLd } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/sections/PageHero";
 import { Publications, Reach, ShowGalleries } from "@/components/sections/Publications";
 import { Gallery } from "@/components/sections/Gallery";
@@ -21,6 +21,7 @@ export default function AchievementsPage() {
       <Gallery />
       <Cta />
       <ShowPopups />
+      <ShowsLd />
     </>
   );
 }

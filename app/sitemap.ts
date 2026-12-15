@@ -10,8 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/teachers", 0.8, "monthly"],
     ["/achievements", 0.8, "monthly"],
     ["/contacts", 0.8, "yearly"],
-    ["/privacy", 0.2, "yearly"],
-    ["/terms", 0.2, "yearly"],
+    // политика, соглашение и 404 не индексируются (noindex) - в карте сайта их нет
   ];
   return pages.map(([path, priority, changeFrequency]) => ({
     url: `${site.brand.url}${path}`,

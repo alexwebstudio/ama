@@ -117,7 +117,7 @@ export function Hero() {
             {/* строки - фрагменты одного span: box-decoration-break: clone даёт каждой строке свой одинаковый градиент */}
             <span className="hero-title">
               {w1}
-              <br className="md:hidden" /> {w2}
+              <br className="md:hidden" /> {w2}{" "}
               <br />
               {w3}
             </span>
