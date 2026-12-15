@@ -10,8 +10,11 @@ import "server-only";
  */
 export type PaymentsMode = "mock" | "live" | "kaspi_link";
 
+/** Значение переменной без пробелов и случайных кавычек по краям (так их иногда вставляют в панель Vercel). */
+const env = (name: string) => process.env[name]?.trim().replace(/^["']|["']$/g, "").trim() ?? "";
+
 export function paymentsMode(): PaymentsMode {
-  const v = process.env.PAYMENTS_MODE;
+  const v = env("PAYMENTS_MODE").toLowerCase();
   if (v === "mock" || v === "live" || v === "kaspi_link") return v;
   return process.env.NODE_ENV === "production" ? "live" : "mock";
 }
@@ -21,7 +24,7 @@ export const isMock = () => paymentsMode() === "mock";
 /** Ссылка Kaspi Платежей для режима kaspi_link. null: режим другой или ссылка не задана / не https (форма работает по-старому). */
 export function kaspiPayLink(): string | null {
   if (paymentsMode() !== "kaspi_link") return null;
-  const raw = process.env.KASPI_PAY_LINK?.trim();
+  const raw = env("KASPI_PAY_LINK");
   if (!raw) return null;
   try {
     const url = new URL(raw);
