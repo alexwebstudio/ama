@@ -9,6 +9,7 @@ import { formatTenge } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { PhoneField, TextField } from "@/components/ui/FormFields";
 import { POPUP_BAR } from "@/components/ui/PopupShell";
+import { useBooking } from "./BookingProvider";
 import { BOOKING_STORAGE_KEY, type BookingState } from "./types";
 
 const b = site.booking;
@@ -90,6 +91,8 @@ function useReveal(show: boolean, ref: RefObject<HTMLDivElement | null>, prop: "
  * Что интересует → группа (только для пробного и абонементов) → имя (платные + дети/подростки: имя ребёнка и возраст
  * в одной строке) → телефон → кнопка. В попапе на мобайле сверху заголовок с подсказкой, кнопка - в прилипшей панели (PopupShell).
  * Бесплатные (консультация, сотрудничество) → /api/leads → «Спасибо!»; платные → /api/payments/create → страница оплаты.
+ * Режим kaspi_link (есть ссылка Kaspi): у платных нет имени, возраста и телефона - что интересует → группа →
+ * сумма к оплате и кнопка «Оплатить в Kaspi» (ссылка в новой вкладке, сумму человек вводит в Kaspi сам).
  * Скрытое поле company - ловушка для ботов (люди его не видят и не заполняют).
  * Кнопка всегда активна; ошибки - под полями после попытки отправки, со скроллом к первой.
  */
@@ -129,8 +132,15 @@ export function BookingForm({
       }),
     [restore, initialService, initialGroup, initialProgram],
   );
+  const { payLink } = useBooking();
   const [s, setS] = useState<BookingState>(initial);
-  const [initialShow] = useState(() => ({ group: needsGroup(s.service), parent: needsParent(s.service, s.group), pay: hasPayModes(s.service) }));
+  const [initialShow] = useState(() => ({
+    group: needsGroup(s.service),
+    parent: needsParent(s.service, s.group),
+    pay: hasPayModes(s.service),
+    contact: !(payLink && isPaid(s.service)),
+    kaspi: !!(payLink && isPaid(s.service) && s.group),
+  }));
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState<false | "lead" | "pay">(false);
   const [sendError, setSendError] = useState<false | "error" | "rate">(false);
@@ -141,6 +151,8 @@ export function BookingForm({
   const groupRef = useRef<HTMLDivElement>(null);
   const ageRef = useRef<HTMLDivElement>(null);
   const payRef = useRef<HTMLDivElement>(null);
+  const contactRef = useRef<HTMLDivElement>(null);
+  const kaspiRef = useRef<HTMLDivElement>(null);
 
   const update = (patch: Partial<BookingState>) => setS((prev) => ({ ...prev, ...patch }));
   const withGroup = needsGroup(s.service);
@@ -151,6 +163,22 @@ export function BookingForm({
   useReveal(withPay, payRef);
 
   const paid = isPaid(s.service);
+  // оплата по ссылке Kaspi: у платных нет полей имени и телефона, сумма - после выбора группы
+  const linkPay = paid && !!payLink;
+  const withKaspi = linkPay && !!s.group;
+  useReveal(!linkPay, contactRef);
+  useReveal(withKaspi, kaspiRef);
+  // выбрали группу - сумма к оплате появляется и прокручивается в зону видимости (на телефоне она ниже экрана)
+  const kaspiShown = useRef(initialShow.kaspi);
+  useEffect(() => {
+    if (withKaspi === kaspiShown.current) return;
+    kaspiShown.current = withKaspi;
+    if (!withKaspi) return;
+    const id = window.setTimeout(() => {
+      kaspiRef.current?.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }, prefersReducedMotion() ? 0 : 520);
+    return () => window.clearTimeout(id);
+  }, [withKaspi]);
   const amount = priceFor(s.service, s.payMode);
   const errors = tried ? leadErrors(s) : [];
   const err = (k: LeadField) => (errors.includes(k) ? f.errors[k] : undefined);
@@ -184,9 +212,17 @@ export function BookingForm({
     });
   };
 
+  /** «Оплатить в Kaspi» без группы: ссылку не открываем, показываем ошибку у группы */
+  const onKaspi = (e: React.MouseEvent<HTMLElement>) => {
+    if (s.group) return;
+    e.preventDefault();
+    setTried(true);
+    focusFirstError("group");
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (sending) return;
+    if (sending || linkPay) return;
     setTried(true);
     const list = leadErrors(s);
     if (list.length) return focusFirstError(list[0]);
@@ -320,8 +356,15 @@ export function BookingForm({
         </div>
       </div>
 
+      {/* 3-4. Имя и телефон; у платных в режиме оплаты по ссылке Kaspi их нет */}
+      <div
+        ref={contactRef}
+        className="overflow-hidden"
+        style={{ height: initialShow.contact ? "auto" : 0, opacity: initialShow.contact ? 1 : 0 }}
+        inert={linkPay}
+      >
       {/* 3. Имя; детские группы - имя ребёнка и возраст в одной строке */}
-      <div className="mt-7">
+      <div className="pt-7">
         <div className="flex">
           <div data-field="name" className="min-w-0 flex-1">
             <TextField
@@ -374,6 +417,7 @@ export function BookingForm({
       <div data-field="phone" className="mt-6">
         <PhoneField id={`${idp}-phone`} label={withParent ? f.parentPhone : f.phone} value={s.phone} onChange={(v) => update({ phone: v })} error={phoneErr} />
       </div>
+      </div>
 
       {/* 5. Для «3 месяцев» - сразу или в рассрочку */}
       <div
@@ -395,6 +439,20 @@ export function BookingForm({
         </div>
       </div>
 
+      {/* оплата по ссылке Kaspi: сумма к оплате крупно и подсказка (сумма - из того же прайса, что у сервера) */}
+      <div
+        ref={kaspiRef}
+        className="overflow-hidden"
+        style={{ height: initialShow.kaspi ? "auto" : 0, opacity: initialShow.kaspi ? 1 : 0 }}
+        inert={!withKaspi}
+      >
+        <div className="pt-7" aria-live="polite">
+          <GroupLabel id={`${idp}-total`}>{f.kaspi.total}</GroupLabel>
+          <p aria-labelledby={`${idp}-total`} className="t-price">{formatTenge(amount)}</p>
+          <p className="t-body mt-3 text-ink-soft">{f.kaspi.hint(formatTenge(amount))}</p>
+        </div>
+      </div>
+
       {/* ловушка для ботов: людям не видна, с клавиатуры не достать */}
       <div aria-hidden="true" className="pointer-events-none absolute -left-[9999px] h-px w-px overflow-hidden opacity-0">
         <label>
@@ -411,9 +469,16 @@ export function BookingForm({
       {/* попап на мобайле: та же прилипшая панель с кнопкой, что у попапа программы */}
       {modal && <div aria-hidden="true" className="h-8 shrink-0 grow md:hidden" />}
       <div className={modal ? `max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 ${POPUP_BAR}` : ""}>
-        <Button type="submit" arrow={paid ? "up-right" : "right"} className={`mt-8 w-full ${modal ? "max-md:mt-0" : ""}`} ariaBusy={!!sending}>
-          {label}
-        </Button>
+        {linkPay ? (
+          // ссылка Kaspi - в новой вкладке (на телефоне откроется приложение Kaspi)
+          <Button href={payLink!} onClick={onKaspi} arrow="up-right" className={`mt-8 w-full ${modal ? "max-md:mt-0" : ""}`}>
+            {f.kaspi.button}
+          </Button>
+        ) : (
+          <Button type="submit" arrow={paid ? "up-right" : "right"} className={`mt-8 w-full ${modal ? "max-md:mt-0" : ""}`} ariaBusy={!!sending}>
+            {label}
+          </Button>
+        )}
         <p className={`t-small mt-4 text-center text-ink-soft ${modal ? "max-md:mt-2" : ""}`}>
           {f.agreePrefix}
           <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">

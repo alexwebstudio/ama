@@ -962,6 +962,12 @@ const siteRaw = {
       redirecting: "Переходим к оплате…",
       agreePrefix: "Нажимая кнопку, вы соглашаетесь с ",
       agreeLink: "политикой конфиденциальности",
+      /** оплата по ссылке Kaspi (PAYMENTS_MODE=kaspi_link): сумму человек вводит сам в Kaspi */
+      kaspi: {
+        total: "К оплате",
+        hint: (amount: string) => `Нажмите кнопку, откроется Kaspi. Введите там сумму ${amount}`,
+        button: "Оплатить в Kaspi",
+      },
       errors: {
         group: "Выберите группу",
         childAge: "Укажите возраст ребёнка числом",

@@ -5,6 +5,7 @@ import "./globals.css";
 import { site } from "@/content/site";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { BookingProvider } from "@/components/booking/BookingProvider";
+import { kaspiPayLink } from "@/lib/payments/mode";
 import { ProgramPopupProvider } from "@/components/programs/ProgramPopupProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -102,7 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {site.ui.skipToContent}
         </a>
         <SmoothScroll>
-          <BookingProvider>
+          <BookingProvider payLink={kaspiPayLink()}>
             <ProgramPopupProvider>
               <Header />
               <main id="main">{children}</main>
