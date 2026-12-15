@@ -357,14 +357,14 @@ const siteRaw = {
     {
       id: "kfd", num: "03", title: "Kazakhstan Fashion Day", place: "Алматы", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH, PH, PH, PH, PH],
     },
-    // Париж и Милан: фото пришлёт заказчик, пока без фото и без заглушек
+    // Париж и Милан: карточки как у остальных показов (фото пришлёт заказчик, пока «Здесь будет фото»)
     {
       // TODO: название показа от заказчика
-      id: "paris", num: "04", title: "Париж", place: "Франция", images: [], gallery: [],
+      id: "paris", num: "04", title: "Париж", place: "Франция", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
     },
     {
       // TODO: название показа от заказчика
-      id: "milan", num: "05", title: "Милан", place: "Италия", images: [], gallery: [],
+      id: "milan", num: "05", title: "Милан", place: "Италия", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
     },
   ] satisfies Show[],
 
@@ -962,16 +962,16 @@ const siteRaw = {
       phonePlaceholder: "+7 (___) ___-__-__",
       submitLead: "Отправить заявку",
       submitPay: (amount: string) => `Перейти к оплате · ${amount}`,
-      sending: "Отправляем…",
-      redirecting: "Переходим к оплате…",
-      agreePrefix: "Нажимая кнопку, вы соглашаетесь с ",
-      agreeLink: "политикой конфиденциальности",
       /** оплата по ссылке Kaspi (PAYMENTS_MODE=kaspi_link): сумму человек вводит сам в Kaspi */
       kaspi: {
         total: "К оплате",
         hint: (amount: string) => `Нажмите кнопку, откроется Kaspi. Введите там сумму ${amount}`,
         button: "Оплатить в Kaspi",
       },
+      sending: "Отправляем…",
+      redirecting: "Переходим к оплате…",
+      agreePrefix: "Нажимая кнопку, вы соглашаетесь с ",
+      agreeLink: "политикой конфиденциальности",
       errors: {
         group: "Выберите группу",
         childAge: "Укажите возраст ребёнка числом",
