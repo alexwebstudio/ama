@@ -228,6 +228,16 @@ const siteRaw = {
       { title: "С 3+ лет и до 45+", text: "Группы для малышей, подростков, взрослых и женская группа" },
       { title: "Выход на подиум", text: "Показы в Казахстане и за рубежом" },
     ],
+    /**
+     * Мобайл (до 768px): вместо фото и преимуществ - 4 карточки-ссылки сеткой 2×2.
+     * Фото пришлёт заказчик: заменить PH на img("ama/<файл>.jpg").
+     */
+    tiles: [
+      { title: "Fashion Week", text: "Показы в Милане, Париже и Дубае", icon: "sparkles", href: "/achievements", image: PH, imageAlt: "Fashion Week: ученики академии на подиуме" },
+      { title: "Программы", text: "Дефиле, актёрское мастерство, фото", icon: "clapper", href: "/programs", image: PH, imageAlt: "Программы академии" },
+      { title: "Команда", text: "Топ-модели и Miss Eurasia", icon: "users", href: "/teachers", image: PH, imageAlt: "Преподаватели академии" },
+      { title: "Расписание и цены", text: "Группы по возрасту и цены", icon: "calendar", href: "/#schedule", image: PH, imageAlt: "Расписание и цены" },
+    ] as const,
     cta: "Подробнее об академии",
   },
 
