@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 import { Button, BookButton } from "@/components/ui/Button";
 import { StatusScreen } from "@/components/ui/StatusScreen";
 
-export const metadata: Metadata = { title: site.notFound.seoTitle, robots: { index: false } };
+export const metadata: Metadata = { title: site.notFound.seoTitle, robots: { index: false }, alternates: { canonical: null } };
 
 export default function NotFound() {
   const t = site.notFound;

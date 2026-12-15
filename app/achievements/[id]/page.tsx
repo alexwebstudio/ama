@@ -1,3 +1,5 @@
+import { meta } from "@/lib/meta";
+import { Breadcrumbs } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -24,12 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = t.seoTitle(s.title);
   const description = t.seoDescription(s.title, s.place);
   const path = showHref(s.id);
-  return {
-    title,
-    description,
-    alternates: { canonical: path },
-    openGraph: { title, description, url: path, images: [{ url: s.images.filter(isRealPhoto)[0] ?? site.seo.ogImage }] },
-  };
+  return meta({ title, description, path, image: s.images.filter(isRealPhoto)[0], imageAlt: s.title });
 }
 
 /** Страница одного показа: hero с фото показа, галерея (2 колонки на мобайле, 4 на десктопе), другие показы, CTA. */
@@ -40,6 +37,7 @@ export default async function ShowPage({ params }: Props) {
   const others = site.shows.filter((s) => s.id !== show.id);
   return (
     <>
+      <Breadcrumbs items={[[site.pages.achievements.title, "/achievements"], [show.title, showHref(show.id)]]} />
       <PageHero
         title={show.title}
         caption={show.place}

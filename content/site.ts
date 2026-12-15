@@ -121,6 +121,9 @@ const IMG_VERSION = "4";
 const img = (path: string) => `/images/${path}?v=${IMG_VERSION}`;
 /** Заглушка «Здесь будет фото»: всё, для чего нет фото от академии. Список нужных фото - docs/photos.md */
 const PH = img("placeholder.jpg");
+/** Заголовок вкладки (title) всех страниц: «Модельная Академия в Алматы | Главная» */
+export const SEO_BRAND = "Модельная Академия в Алматы";
+const seoT = (page: string) => `${SEO_BRAND} | ${page}`;
 /**
  * Заглушки «Здесь будет фото» показываются на своих местах, пока заказчик не пришлёт фото (что собрать - docs/photos.md).
  * false - слоты без фото скрываются: карточка становится текстовой, сетка перестраивается без дыр.
@@ -714,7 +717,7 @@ const siteRaw = {
   pages: {
     about: {
       title: "Об академии",
-      seoTitle: "Об академии | American Modeling Academy, Алматы",
+      seoTitle: seoT("Об академии"),
       seoDescription:
         "American Modeling Academy, одна из крупнейших модельных академий Казахстана. Основатель Айнур Бессмертнова. Подход к обучению, группы с 3+ лет до 45+.",
       image: img("ama/hall-studio-4.jpg"),
@@ -723,16 +726,16 @@ const siteRaw = {
     },
     programs: {
       title: "Программы обучения",
-      seoTitle: "Программы обучения | American Modeling Academy",
+      seoTitle: seoT("Программы"),
       seoDescription:
-        "Дефиле и позинг, фото и видео, актёрское мастерство. Стоимость и запись на пробное.",
+        "Программы модельной академии в Алматы: дефиле и позинг, фото и видео, актёрское мастерство. Группы с 3+ лет до 45+, стоимость и запись на пробное занятие.",
       image: img("ama/hall-studio-1.jpg"),
       imageAlt: "Фотостудия академии",
       imagePosition: "50% 50%",
     },
     teachers: {
       title: "Команда профессионалов",
-      seoTitle: "Преподаватели | American Modeling Academy",
+      seoTitle: seoT("Преподаватели"),
       seoDescription:
         "Преподаватели академии: топ-модели, Miss Eurasia, Mrs. Eurasia, главный визажист Visa Fashion Week, фотограф и актёр кино.",
       image: img("ama/hall-windows-2.jpg"),
@@ -741,7 +744,7 @@ const siteRaw = {
     },
     achievements: {
       title: "Достижения и показы",
-      seoTitle: "Достижения и показы | American Modeling Academy",
+      seoTitle: seoT("Достижения"),
       seoDescription:
         "Ученики академии на Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day, на показах в Париже и Милане. Публикации и фотогалерея.",
       image: img("ama/hall-studio-3.jpg"),
@@ -750,7 +753,7 @@ const siteRaw = {
     },
     contacts: {
       title: "Контакты",
-      seoTitle: "Контакты | American Modeling Academy, ТД «ЦУМ», Алматы",
+      seoTitle: seoT("Контакты"),
       seoDescription:
         "Адрес: Алматы, ТД «ЦУМ», пр. Абылай хана, 62, 6 этаж. Телефоны, Instagram, карта и форма обратной связи.",
       image: img("ama/hall-windows-1.jpg"),
@@ -892,7 +895,7 @@ const siteRaw = {
   showPage: {
     galleryTitle: "Фото с показа",
     otherTitle: "Другие показы",
-    seoTitle: (title: string) => `${title} | Достижения American Modeling Academy`,
+    seoTitle: (title: string) => seoT(title),
     seoDescription: (title: string, place: string) =>
       `Ученики American Modeling Academy на ${title} (${place}): фото с показа.`,
   },
@@ -946,7 +949,7 @@ const siteRaw = {
     title: "Такой страницы нет",
     home: "На главную",
     signUp: "Записаться",
-    seoTitle: "Страница не найдена | American Modeling Academy",
+    seoTitle: seoT("Страница не найдена"),
   },
 
   /* ───────── Форма записи ───────── */
@@ -1026,7 +1029,7 @@ const siteRaw = {
   /** оплата: симулятор /pay/mock, страница результата /pay/result, сообщения в Telegram */
   payment: {
     result: {
-      seoTitle: "Статус оплаты | American Modeling Academy",
+      seoTitle: seoT("Статус оплаты"),
       order: (id: string) => `Заказ #${id}`,
       pending: {
         title: "Ожидаем подтверждение оплаты",
@@ -1106,7 +1109,8 @@ const siteRaw = {
 
   privacy: {
     title: "Политика конфиденциальности",
-    seoTitle: "Политика конфиденциальности | American Modeling Academy",
+    seoTitle: seoT("Политика конфиденциальности"),
+    seoDescription: "Политика конфиденциальности American Modeling Academy: какие данные собирает сайт amodeling.kz, зачем и как они защищены.",
     // TODO: юридические реквизиты (ИП/ТОО, БИН) - от заказчика; текст согласовать с юристом
     sections: [
       {
@@ -1139,7 +1143,8 @@ const siteRaw = {
 
   terms: {
     title: "Пользовательское соглашение",
-    seoTitle: "Пользовательское соглашение | American Modeling Academy",
+    seoTitle: seoT("Пользовательское соглашение"),
+    seoDescription: "Пользовательское соглашение American Modeling Academy: правила использования сайта amodeling.kz, записи и оплаты занятий.",
     // TODO: условия возврата, переноса занятий и реквизиты - согласовать с заказчиком
     sections: [
       {
@@ -1171,7 +1176,7 @@ const siteRaw = {
   },
 
   seo: {
-    title: "American Modeling Academy, модельная академия в Алматы",
+    title: seoT("Главная"),
     description:
       "Модельная академия в Алматы: обучение с 3+ лет до 45+. Дефиле, фотопозирование и портфолио, актёрское мастерство, макияж и стиль. Пробное занятие онлайн. ТД ЦУМ.",
     ogImage: "/brand/og.jpg",
