@@ -337,11 +337,7 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
   white-space: nowrap;
 }
 .btn__arrow { display: inline-flex; align-items: center; }
-/* Primary - слоновая кость, при наведении чуть темнее. Без движения и бликов. */
-.btn--primary, .btn--inverse { background-color: var(--ink); color: var(--bg); }
-@media (hover: hover) {
-  .btn--primary:hover:not(:disabled), .btn--inverse:hover:not(:disabled) { color: var(--on-accent); }
-}
+/* Primary - как золотая кнопка ниже (.btn--gold): золото --gold, при наведении фон пропадает, обводка 1px шампань (--accent) */
 /* Outline - служебная кнопка-пилюля (404, оплата) */
 .btn--outline { border: 1px solid var(--line); color: var(--ink); }
 @media (hover: hover) {
@@ -623,12 +619,15 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
   .gold-fill:hover, .group:hover .gold-fill { color: var(--on-accent); border-color: transparent; }
 }
 
-/* Золотая кнопка (попапы программ) - наоборот: сразу золото, при наведении прозрачный фон и обводка 1px золотом */
-.btn--gold { border: 1px solid transparent; color: var(--on-accent); }
-.btn--gold::before { inset: -1px; opacity: 1; }
+/* Золотая кнопка (попапы программ и все бывшие белые: primary, inverse) - наоборот: сразу золото,
+   при наведении прозрачный фон и обводка 1px шампань (--accent) */
+.btn--gold, .btn--primary, .btn--inverse { border: 1px solid transparent; color: var(--on-accent); }
+.btn--gold::before, .btn--primary::before, .btn--inverse::before { inset: -1px; opacity: 1; }
 @media (hover: hover) {
-  .btn.btn--gold:hover:not(:disabled):not([aria-disabled="true"])::before { opacity: 0; }
-  .btn--gold:hover:not(:disabled) { border-color: var(--accent); color: var(--ink); }
+  .btn.btn--gold:hover:not(:disabled):not([aria-disabled="true"])::before,
+  .btn.btn--primary:hover:not(:disabled):not([aria-disabled="true"])::before,
+  .btn.btn--inverse:hover:not(:disabled):not([aria-disabled="true"])::before { opacity: 0; }
+  .btn--gold:hover:not(:disabled), .btn--primary:hover:not(:disabled), .btn--inverse:hover:not(:disabled) { border-color: var(--accent); color: var(--ink); }
 }
 
 /* ───────── Карточки сайта: обводка 1px золотом (--accent) ─────────
