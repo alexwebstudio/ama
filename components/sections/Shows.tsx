@@ -73,7 +73,7 @@ function ShowMobile({ show }: { show: Show }) {
  * Наши ученики на международных подиумах - компактно, без переключателей.
  * Заголовок, рядом кнопка «Все достижения» (с 768px - справа, мобайл - под заголовком).
  * С 768px ниже 4 показа «лесенкой»: каждая следующая карточка ниже на шаг (десктоп - 48px, планшет - через одну).
- * Мобайл: 4 показа столбиком, у каждого одно фото и подпись.
+ * Мобайл: показы столбиком, у каждого одно фото и подпись.
  * Карточка ведёт на страницу показа /achievements/[id].
  */
 export function Shows() {
@@ -112,7 +112,9 @@ export function Shows() {
           as="ul"
           childSelector="li"
           stagger={0.12}
-          className="after-h2 hidden grid-cols-2 items-start md:grid gap-card-rows lg:grid-cols-4"
+          // с 1024px все показы в один ряд (колонок столько, сколько показов)
+          className="after-h2 hidden grid-cols-2 items-start md:grid gap-card-rows lg:grid-cols-[repeat(var(--shows),minmax(0,1fr))]"
+          style={{ ["--shows" as string]: site.shows.length }}
         >
           {/* «лесенка» только когда все 4 показа с фото; иначе ровный ряд, текстовые карточки рядом */}
           {shows.map((show, i) => (

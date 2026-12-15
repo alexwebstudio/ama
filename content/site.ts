@@ -86,8 +86,8 @@ export type Show = {
   num: string;
   title: string;
   place: string;
-  /** три фото для композиции на главной */
-  images: [string, string, string];
+  /** до трёх фото для карточки; пусто - фото ещё нет (текстовая карточка, без заглушек) */
+  images: string[];
   /** фон обложки страницы показа (без лиц) */
   heroImage?: string;
   /** 4-8 фото для галереи показа на /achievements */
@@ -355,8 +355,14 @@ const siteRaw = {
     {
       id: "kfd", num: "03", title: "Kazakhstan Fashion Day", place: "Алматы", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH, PH, PH, PH, PH],
     },
+    // Париж и Милан: фото пришлёт заказчик, пока без фото и без заглушек
     {
-      id: "bozjyra", num: "04", title: "Fashion Week Bozjyra", place: "Мангистау", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
+      // TODO: название показа от заказчика
+      id: "paris", num: "04", title: "Париж", place: "Франция", images: [], gallery: [],
+    },
+    {
+      // TODO: название показа от заказчика
+      id: "milan", num: "05", title: "Милан", place: "Италия", images: [], gallery: [],
     },
   ] satisfies Show[],
 
@@ -716,7 +722,7 @@ const siteRaw = {
       title: "Достижения и показы",
       seoTitle: "Достижения и показы | American Modeling Academy",
       seoDescription:
-        "Ученики академии на Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day и Fashion Week Bozjyra. Публикации и фотогалерея.",
+        "Ученики академии на Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day, на показах в Париже и Милане. Публикации и фотогалерея.",
       image: img("ama/hall-studio-3.jpg"),
       imageAlt: "Студия академии со светом",
       imagePosition: "50% 50%",
@@ -758,7 +764,7 @@ const siteRaw = {
       { num: "01", title: "Диагностика", text: "Знакомимся, определяем уровень и цели. Подбираем программу: дефиле и позинг, фото и видео, актёрское мастерство.", textShort: "Знакомимся, определяем уровень и цели. Подбираем программу." },
       { num: "02", title: "Группа по возрасту", text: "Занятия с ровесниками: малыши с 3+ лет, подростки, PRO, взрослые и женская группа 45+. Многоуровневое обучение: программа растёт вместе с учеником.", textShort: "Занятия с ровесниками. Программа растёт вместе с учеником." },
       { num: "03", title: "Практика", text: "Съёмки, дефиле, сцена. Ребёнок привыкает к камере и уверенно держится в кадре, получает навыки публичных выступлений: уверенная речь, сцена без страха.", textShort: "Съёмки, дефиле, сцена. Ребёнок привыкает к камере и уверенно держится в кадре." },
-      { num: "04", title: "Показы", text: "Отборы и выход на подиум: Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day, Fashion Week Bozjyra. Ученики попадают в fashion-журналы." },
+      { num: "04", title: "Показы", text: "Отборы и выход на подиум: Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day, показы в Париже и Милане. Ученики попадают в fashion-журналы." },
     ] satisfies Step[],
     forWhomTitle: "Для кого",
     forWhom: [

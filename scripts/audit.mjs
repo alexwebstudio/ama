@@ -53,7 +53,7 @@ const PAGES = [
   ...["defile", "photo-video", "acting"].map((s) => [`program-${s}`, `/programs#${s}`]),
   ["teachers", "/teachers"],
   ["achievements", "/achievements"],
-  ...["dubai", "turkiye", "kfd", "bozjyra"].map((s) => [`show-${s}`, `/achievements/${s}`]),
+  ...["dubai", "turkiye", "kfd", "paris", "milan"].map((s) => [`show-${s}`, `/achievements/${s}`]),
   ["contacts", "/contacts"],
   ["privacy", "/privacy"],
   ["terms", "/terms"],
