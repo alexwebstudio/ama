@@ -92,6 +92,8 @@ export type Show = {
   heroImage?: string;
   /** 4-8 фото для галереи показа на /achievements */
   gallery: string[];
+  /** текст в попапе показа на главной */
+  about: string;
 };
 export type Publication = { title: string; caption: string; image: string };
 export type Partner = { name: string; /** картинка карточки (пришлёт заказчик), пока PH - «Здесь будет фото»; name - только для alt */ logo?: string };
@@ -350,21 +352,28 @@ const siteRaw = {
     // TODO: фото с показов - от заказчика (пока кадры из прототипа)
     {
       id: "dubai", num: "01", title: "Dubai Fashion Factor", place: "Дубай", heroImage: img("ama/show-runway-adult.jpg"), images: [img("ama/show-dff-kid.jpg"), img("ama/show-runway-kid-trench.jpg"), PH],       gallery: [img("ama/show-dff-kid.jpg"), img("ama/show-runway-kid-trench.jpg"), img("ama/vogue-fashion-factor.jpg")],
+      about: "Ученики American Modeling Academy на подиуме Dubai Fashion Factor в Дубае.",
     },
     {
       id: "turkiye", num: "02", title: "Türkiye Fashion Week", place: "Стамбул", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
+      about: "Ученики American Modeling Academy на подиуме Türkiye Fashion Week в Стамбуле.",
     },
     {
-      id: "kfd", num: "03", title: "Kazakhstan Fashion Day", place: "Алматы", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH, PH, PH, PH, PH],
+      id: "kfd", num: "03", title: "Kazakhstan Fashion Day", place: "Алматы",
+      images: [img("ama/show-kfd-1.jpg"), img("ama/show-kfd-3.jpg"), img("ama/show-kfd-2.jpg")],
+      gallery: [1, 2, 3, 4, 5, 6].map((n) => img(`ama/show-kfd-${n}.jpg`)),
+      about: "Ученики American Modeling Academy на подиуме Kazakhstan Fashion Day в Алматы.",
     },
     // Париж и Милан: карточки как у остальных показов (фото пришлёт заказчик, пока «Здесь будет фото»)
     {
       // TODO: название показа от заказчика
       id: "paris", num: "04", title: "Париж", place: "Франция", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
+      about: "Ученики American Modeling Academy на показе в Париже.",
     },
     {
       // TODO: название показа от заказчика
       id: "milan", num: "05", title: "Милан", place: "Италия", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
+      about: "Ученики American Modeling Academy на показе в Милане.",
     },
   ] satisfies Show[],
 
@@ -861,6 +870,15 @@ const siteRaw = {
   teachersPage: {},
 
   /** страница одного показа: /achievements/[id] */
+  /** попап показа на главной (дизайн как у попапа программы) */
+  showPopup: {
+    // TODO: тексты о показах от заказчика
+    text: "Подготовка к показу и выход на подиум - часть обучения в академии.",
+    otherTitle: "Другие показы",
+    gallery: (title: string) => `Фото с показа «${title}»`,
+    trialLabel: "пробное занятие",
+  },
+
   showPage: {
     galleryTitle: "Фото с показа",
     otherTitle: "Другие показы",

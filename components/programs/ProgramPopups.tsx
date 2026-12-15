@@ -2,14 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import { hasPhoto, serviceById, site, teacherById, type Program, type ProgramId } from "@/content/site";
 import { formatTenge, nbHyphen } from "@/lib/format";
-import { gsap, useGSAP, isLite, prefersReducedMotion } from "@/lib/gsap";
-import { blurInSet, blurInTo } from "@/lib/effects";
 import { Arrow } from "@/components/ui/Arrow";
 import { Button } from "@/components/ui/Button";
-import { PopupShell, POPUP_BAR } from "@/components/ui/PopupShell";
+import { POPUP_BAR } from "@/components/ui/PopupShell";
+import { PopupOverlay } from "@/components/ui/PopupOverlay";
 import { PopupGallery } from "./PopupGallery";
 import { useProgramPopup } from "./ProgramPopupProvider";
 
@@ -116,104 +114,24 @@ function PopupBar({ id }: { id: ProgramId }) {
 }
 
 /**
- * Попапы программ: один компонент для главной и «Программ». Все три попапа сразу в HTML (закрытые - hidden),
- * поэтому текст виден поисковикам, а фото грузятся только при открытии (loading=lazy).
- * Шапка сайта на это время уезжает вверх (Header). Прокручивается только середина попапа: закрытие и панель с ценой видны всегда.
- * Мобайл - та же оболочка, что у попапа записи (PopupShell).
+ * Попапы программ: один компонент для главной и «Программ». Оверлей, анимация, фокус и якорь в адресе - PopupOverlay
+ * (общий с попапами показов). Прокручивается только середина попапа: закрытие и панель с ценой видны всегда.
  */
 export function ProgramPopups() {
-  const { openId, close, sync } = useProgramPopup();
-  // что показываем: при закрытии остаётся до конца анимации
-  const [shown, setShown] = useState<ProgramId | null>(null);
-  if (openId && openId !== shown) setShown(openId);
-  const overlayRef = useRef<HTMLDivElement>(null);
-
-  // якорь в адресе: при загрузке, «Назад» и «Вперёд», правка адреса руками
-  useEffect(() => {
-    sync();
-    window.addEventListener("popstate", sync);
-    window.addEventListener("hashchange", sync);
-    return () => {
-      window.removeEventListener("popstate", sync);
-      window.removeEventListener("hashchange", sync);
-      sync();
-    };
-  }, [sync]);
-
-  /* ── появление и закрытие: как у попапа записи ── */
-  useGSAP(
-    () => {
-      const overlay = overlayRef.current;
-      const panel = overlay?.querySelector<HTMLElement>("[data-popup-panel]:not([hidden])");
-      if (!overlay || !panel) return;
-      gsap.killTweensOf([overlay, panel]);
-      if (openId) {
-        panel.querySelector("[data-popup-scroll]")?.scrollTo({ top: 0 });
-        if (prefersReducedMotion()) return void gsap.set([overlay, panel], { clearProps: "all" });
-        gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out" });
-        if (isLite()) gsap.fromTo(panel, { y: 16 }, { y: 0, duration: 0.6, ease: "power2.out", clearProps: "transform" });
-        else {
-          blurInSet([panel]);
-          blurInTo([panel], { duration: 0.9 });
-        }
-      } else if (prefersReducedMotion()) setShown(null);
-      else gsap.to(overlay, { opacity: 0, duration: 0.3, ease: "power1.out", onComplete: () => setShown(null) });
-    },
-    { dependencies: [openId] },
-  );
-
-  /* ── фокус: на сам попап, Tab ходит по попапу, Esc закрывает, после закрытия фокус на карточке ── */
-  useEffect(() => {
-    if (!openId) return;
-    const prev = document.activeElement as HTMLElement | null;
-    overlayRef.current?.querySelector<HTMLElement>("[data-popup-panel]:not([hidden]) [data-popup-scroll]")?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        close();
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const nodes = Array.from(document.querySelectorAll<HTMLElement>("[data-popup-panel]:not([hidden]) :is(a, button)")).filter(
-        (n) => !n.closest("[inert]") && !n.matches(":disabled") && getComputedStyle(n).visibility !== "hidden" && n.getClientRects().length > 0,
-      );
-      if (!nodes.length) return;
-      e.preventDefault();
-      const i = nodes.indexOf(document.activeElement as HTMLElement);
-      nodes[i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + nodes.length) % nodes.length].focus();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      prev?.focus?.({ preventScroll: true });
-    };
-  }, [openId, close]);
-
   return (
-    <div
-      ref={overlayRef}
-      hidden={!shown}
-      data-popup-overlay=""
-      className={`fixed inset-0 z-[45] flex items-center justify-center md:px-6 md:py-10 ${openId ? "" : "pointer-events-none"}`}
-      style={{ background: "var(--overlay)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      {site.programs.map((p) => (
-        <PopupShell
-          key={p.id}
-          id={p.id}
-          hidden={shown !== p.id}
-          labelledBy={`popup-${p.id}`}
-          onClose={() => close()}
-          panelClass="md:max-h-full md:max-w-[1080px] md:rounded-[var(--radius-sm)]"
-          bar={<PopupBar id={p.id} />}
-        >
-          <PopupGallery p={p} active={openId === p.id} />
-          <PopupBody p={p} />
-        </PopupShell>
-      ))}
-    </div>
+    <PopupOverlay
+      kind="program"
+      items={site.programs.map((p) => ({
+        id: p.id,
+        labelledBy: `popup-${p.id}`,
+        bar: <PopupBar id={p.id} />,
+        body: (active: boolean) => (
+          <>
+            <PopupGallery title={t.gallery(p.title)} items={p.gallery} active={active} />
+            <PopupBody p={p} />
+          </>
+        ),
+      }))}
+    />
   );
 }

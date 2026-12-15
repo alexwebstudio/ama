@@ -5,30 +5,44 @@ import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { OnlyMobile, OnlyDesktop } from "@/components/ui/Only";
+import { ShowLink } from "@/components/shows/ShowLink";
+
+/** Карточка ведёт на страницу показа; на главной (popup) - открывает попап показа. */
+function CardLink({ show, popup, className, children }: { show: Show; popup?: boolean; className: string; children: React.ReactNode }) {
+  return popup ? (
+    <ShowLink id={show.id} className={className}>
+      {children}
+    </ShowLink>
+  ) : (
+    <Link href={showHref(show.id)} className={className}>
+      {children}
+    </Link>
+  );
+}
 
 /** Фото показа без заглушек «Здесь будет фото». */
 export const showPhotos = (show: Show) => show.images.filter(hasPhoto);
 
 /** Показ без фото (пока заказчик не прислал): текстовая карточка вместо пустой рамки. */
-export function ShowTextCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "h2" | "h3" }) {
+export function ShowTextCard({ show, headingAs = "h3", popup }: { show: Show; headingAs?: "h2" | "h3"; popup?: boolean }) {
   const Title = headingAs;
   return (
-    <Link href={showHref(show.id)} className="m-center flex h-full flex-col rounded-card bg-surface p-card transition-colors duration-500 hover:bg-surface-2">
+    <CardLink show={show} popup={popup} className="m-center flex h-full flex-col rounded-card bg-surface p-card transition-colors duration-500 hover:bg-surface-2">
       <span className="t-num text-ink-soft">{show.num}</span>
       <Title className="t-h3 mt-1">{show.title}</Title>
       <div aria-hidden="true" className="rule-gold mx-auto mt-3 w-16 md:mx-0" />
       <p className="t-label mt-3 text-ink-soft">{show.place}</p>
-    </Link>
+    </CardLink>
   );
 }
 
 /** Карточка показа: фото 3:4, номер, название, золотая линия, город. Ведёт на страницу показа. */
-export function ShowCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "h2" | "h3" }) {
+export function ShowCard({ show, headingAs = "h3", popup }: { show: Show; headingAs?: "h2" | "h3"; popup?: boolean }) {
   const Title = headingAs;
   const photos = showPhotos(show);
-  if (!photos.length) return <ShowTextCard show={show} headingAs={headingAs} />;
+  if (!photos.length) return <ShowTextCard show={show} headingAs={headingAs} popup={popup} />;
   return (
-    <Link href={showHref(show.id)} className="photo-card-host group block">
+    <CardLink show={show} popup={popup} className="photo-card-host group block">
       <div className="photo-card aspect-[3/4] bg-surface">
         <div className="photo-card__zoom">
           <Image
@@ -47,7 +61,7 @@ export function ShowCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "
         <div aria-hidden="true" className="rule-gold mx-auto mt-3 w-16 md:mx-0 md:w-[120px]" />
         <p className="t-label mt-3 text-ink-soft">{show.place}</p>
       </div>
-    </Link>
+    </CardLink>
   );
 }
 
@@ -55,7 +69,7 @@ export function ShowCard({ show, headingAs = "h3" }: { show: Show; headingAs?: "
 function ShowMobile({ show }: { show: Show }) {
   const src = showPhotos(show)[0];
   return (
-    <Link href={showHref(show.id)} className="block">
+    <CardLink show={show} popup className="block">
       <div className="photo-card aspect-[4/3] bg-surface">
         {/* фото с подиума вертикальные: в кадре 4:3 держим верх (голова и образ), а не середину */}
         <Image src={src} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover object-[50%_20%]" />
@@ -65,7 +79,7 @@ function ShowMobile({ show }: { show: Show }) {
         <h3 className="t-h3 mt-1">{show.title}</h3>
         <p className="t-label mt-2 text-ink-soft">{show.place}</p>
       </div>
-    </Link>
+    </CardLink>
   );
 }
 
@@ -74,7 +88,7 @@ function ShowMobile({ show }: { show: Show }) {
  * Заголовок, рядом кнопка «Все достижения» (с 768px - справа, мобайл - под заголовком).
  * С 768px ниже 4 показа «лесенкой»: каждая следующая карточка ниже на шаг (десктоп - 48px, планшет - через одну).
  * Мобайл: показы столбиком, у каждого одно фото и подпись.
- * Карточка ведёт на страницу показа /achievements/[id].
+ * Карточка открывает попап показа (ShowPopups, как у программ); страницы показов /achievements/[id] остаются.
  */
 export function Shows() {
   const { showsSection } = site;
@@ -101,7 +115,7 @@ export function Shows() {
             ))}
             {textShows.map((show) => (
               <li key={show.id} className="-mt-8">
-                <ShowTextCard show={show} />
+                <ShowTextCard show={show} popup />
               </li>
             ))}
           </ul>
@@ -120,13 +134,13 @@ export function Shows() {
           {shows.map((show, i) => (
             <li key={show.id} className={textShows.length ? "" : i % 2 === 1 ? "md:mt-16 lg:mt-0" : ""}>
               <div style={{ ["--step" as string]: i }} className={textShows.length ? "" : "lg:mt-[calc(var(--step)*48px)]"}>
-                <ShowCard show={show} />
+                <ShowCard show={show} popup />
               </div>
             </li>
           ))}
           {textShows.map((show) => (
             <li key={show.id}>
-              <ShowTextCard show={show} />
+              <ShowTextCard show={show} popup />
             </li>
           ))}
         </BlurIn>

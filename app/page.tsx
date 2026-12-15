@@ -11,6 +11,7 @@ import { Prices } from "@/components/sections/Prices";
 import { Reviews } from "@/components/sections/Reviews";
 import { Faq } from "@/components/sections/Faq";
 import { ProgramPopups } from "@/components/programs/ProgramPopups";
+import { ShowPopups } from "@/components/shows/ShowPopups";
 import { Contacts } from "@/components/sections/Contacts";
 import { BookingSection } from "@/components/sections/BookingSection";
 
@@ -37,6 +38,7 @@ export default function Home() {
       <Contacts />
     </div>
     <ProgramPopups />
+    <ShowPopups />
     </>
   );
 }
