@@ -43,14 +43,15 @@ function ShowBody({ show }: { show: Show }) {
       <ul className="mt-4 flex flex-wrap gap-2 max-md:justify-center md:mt-6">
         <li className="t-label rounded-chip bg-surface-2 px-3 py-2 whitespace-nowrap">{show.place}</li>
       </ul>
+      {/* мобайл - в один экран без прокрутки: только описание показа, другие показы - строкой из четырёх миниатюр */}
       <div className="mt-5 grid gap-3 md:mt-8 md:grid-cols-2 md:gap-12">
         <p className="t-body">{show.about}</p>
-        <p className="t-body">{t.text}</p>
+        <p className="t-body max-md:hidden">{t.text}</p>
       </div>
 
-      <section className="mt-6 md:mt-10">
+      <section className="mt-5 md:mt-10">
         <h3 className="t-h3">{t.otherTitle}</h3>
-        <ul className="mt-4 grid gap-2 md:mt-5 md:grid-cols-2 md:gap-4">
+        <ul className="mt-3 grid grid-cols-4 gap-2 md:mt-5 md:grid-cols-2 md:gap-4">
           {others.map((x) => (
             <li key={x.id}>
               <a
@@ -60,14 +61,14 @@ function ShowBody({ show }: { show: Show }) {
                   e.preventDefault();
                   open(x.id);
                 }}
-                className="group flex h-full items-center gap-3 rounded-chip bg-surface p-2 text-left md:gap-4 md:p-3 transition-colors duration-500 hover:bg-surface-2"
+                className="group flex h-full items-center gap-3 rounded-chip bg-surface p-2 text-left max-md:flex-col max-md:gap-1.5 max-md:text-center md:gap-4 md:p-3 transition-colors duration-500 hover:bg-surface-2"
               >
                 <Thumb show={x} />
                 <span className="min-w-0 flex-1">
-                  <span className="t-body block">{x.title}</span>
-                  <span className="t-label mt-1 block text-ink-soft">{x.place}</span>
+                  <span className="t-body block max-md:text-[12px] max-md:leading-tight">{x.title}</span>
+                  <span className="t-label mt-1 block text-ink-soft max-md:hidden">{x.place}</span>
                 </span>
-                <span aria-hidden="true" className="text-ink-soft transition-colors duration-300 group-hover:text-accent">
+                <span aria-hidden="true" className="text-ink-soft transition-colors duration-300 group-hover:text-accent max-md:hidden">
                   <Arrow dir="right" size={16} />
                 </span>
               </a>
@@ -84,12 +85,12 @@ function ShowBar() {
   const { bookTrial } = useProgramPopup();
   const trial = serviceById("trial");
   return (
-    <div className={`flex shrink-0 items-center justify-between gap-4 max-md:flex-col md:border-t md:border-line md:bg-bg md:px-10 md:py-4 ${POPUP_BAR} max-md:pt-4`}>
+    <div className={`flex shrink-0 items-center justify-between gap-4 md:border-t md:border-line md:bg-bg md:px-10 md:py-4 ${POPUP_BAR}`}>
       <div className="flex flex-wrap items-baseline gap-x-2 md:gap-x-3">
         <span className="t-price">{trial ? formatTenge(trial.price) : ""}</span>
         <span className="t-label text-ink-soft">{t.trialLabel}</span>
       </div>
-      <Button variant="gold" className="shrink-0 max-md:w-full" onClick={bookTrial}>
+      <Button variant="gold" className="shrink-0" onClick={bookTrial}>
         {site.ui.signUp}
       </Button>
     </div>
