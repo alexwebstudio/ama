@@ -138,21 +138,21 @@ export function BookingForm({
     group: needsGroup(s.service),
     parent: needsParent(s.service, s.group),
     pay: hasPayModes(s.service),
-    contact: !(payLink && isPaid(s.service)),
     kaspi: !!(payLink && isPaid(s.service) && s.group),
   }));
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState<false | "lead" | "pay">(false);
   const [sendError, setSendError] = useState<false | "error" | "rate">(false);
   const [company, setCompany] = useState("");
-  const [done, setDone] = useState(false);
+  // "lead" - бесплатная заявка принята; "kaspi" - заявка с суммой у менеджера, Kaspi открыт в новой вкладке
+  const [done, setDone] = useState<false | "lead" | "kaspi">(false);
 
   const rootRef = useRef<HTMLFormElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
   const ageRef = useRef<HTMLDivElement>(null);
   const payRef = useRef<HTMLDivElement>(null);
-  const contactRef = useRef<HTMLDivElement>(null);
   const kaspiRef = useRef<HTMLDivElement>(null);
+  const doneRef = useRef<HTMLDivElement>(null);
 
   const update = (patch: Partial<BookingState>) => setS((prev) => ({ ...prev, ...patch }));
   const withGroup = needsGroup(s.service);
@@ -163,22 +163,10 @@ export function BookingForm({
   useReveal(withPay, payRef);
 
   const paid = isPaid(s.service);
-  // оплата по ссылке Kaspi: у платных нет полей имени и телефона, сумма - после выбора группы
+  // оплата по ссылке Kaspi: имя и телефон как у всех, сумма - после выбора группы
   const linkPay = paid && !!payLink;
   const withKaspi = linkPay && !!s.group;
-  useReveal(!linkPay, contactRef);
   useReveal(withKaspi, kaspiRef);
-  // выбрали группу - сумма к оплате появляется и прокручивается в зону видимости (на телефоне она ниже экрана)
-  const kaspiShown = useRef(initialShow.kaspi);
-  useEffect(() => {
-    if (withKaspi === kaspiShown.current) return;
-    kaspiShown.current = withKaspi;
-    if (!withKaspi) return;
-    const id = window.setTimeout(() => {
-      kaspiRef.current?.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
-    }, prefersReducedMotion() ? 0 : 520);
-    return () => window.clearTimeout(id);
-  }, [withKaspi]);
   const amount = priceFor(s.service, s.payMode);
   const errors = tried ? leadErrors(s) : [];
   const err = (k: LeadField) => (errors.includes(k) ? f.errors[k] : undefined);
@@ -199,8 +187,17 @@ export function BookingForm({
   const dirty = s.name.trim() !== "" || s.phone.replace(/\D/g, "").length > 1;
   // тело в фигурных скобках: эффект не должен ничего возвращать (иначе React примет результат за cleanup)
   useEffect(() => {
-    onStatus?.({ dirty, done });
+    onStatus?.({ dirty, done: !!done });
   }, [dirty, done, onStatus]);
+
+  // заявка Kaspi принята: карточка короче формы - возвращаем её в зону видимости (человек вернётся из вкладки Kaspi)
+  useEffect(() => {
+    if (done !== "kaspi") return;
+    const el = doneRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }, [done]);
 
   /** к первой ошибке: прокрутка и фокус */
   const focusFirstError = (first: LeadField) => {
@@ -212,20 +209,48 @@ export function BookingForm({
     });
   };
 
-  /** «Оплатить в Kaspi» без группы: ссылку не открываем, показываем ошибку у группы */
+  /** заявка с суммой менеджеру в Telegram (сервер берёт сумму из своего прайса, заказ не создаёт) */
+  const sendKaspiLead = async () => {
+    setSending("pay");
+    setSendError(false);
+    try {
+      const res = await fetch("/api/payments/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...s, childAge: withParent ? s.childAge : "", payMode: withPay ? s.payMode : "full", company }),
+        keepalive: true,
+      });
+      if (res.status === 429) throw Object.assign(new Error("rate"), { rate: true });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean };
+      if (!res.ok || !data.ok) throw new Error(`bad response ${res.status}`);
+      setDone("kaspi");
+    } catch (error) {
+      console.error("[booking]", error);
+      setSendError((error as { rate?: boolean }).rate ? "rate" : "error");
+    }
+    setSending(false);
+  };
+
+  /** «Оплатить в Kaspi»: с ошибками ссылку не открываем; без ошибок Kaspi открывается в новой вкладке, а заявка уходит менеджеру */
   const onKaspi = (e: React.MouseEvent<HTMLElement>) => {
-    if (s.group) return;
-    e.preventDefault();
     setTried(true);
-    focusFirstError("group");
+    const list = leadErrors(s);
+    if (list.length || sending) {
+      e.preventDefault();
+      if (list.length) focusFirstError(list[0]);
+      return;
+    }
+    void sendKaspiLead();
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (sending || linkPay) return;
+    if (sending) return;
     setTried(true);
     const list = leadErrors(s);
     if (list.length) return focusFirstError(list[0]);
+    // режим ссылки Kaspi: Enter в поле только проверяет форму, Kaspi открывается кнопкой
+    if (linkPay) return;
     setSending(paid ? "pay" : "lead");
     setSendError(false);
     const body: BookingState = {
@@ -257,7 +282,7 @@ export function BookingForm({
         return; // кнопка остаётся в состоянии «Переходим к оплате…»
       }
       // бесплатная заявка - ушла менеджеру
-      setDone(true);
+      setDone("lead");
       setSending(false);
     } catch (error) {
       console.error("[booking]", error);
@@ -273,16 +298,22 @@ export function BookingForm({
   };
 
   if (done) {
+    const kaspi = done === "kaspi";
     return (
-      <div role="status" className="mx-auto flex w-full max-w-[520px] flex-col items-center py-10 text-center">
+      <div ref={doneRef} role="status" className="mx-auto flex w-full max-w-[520px] flex-col items-center py-10 text-center">
         <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full border border-accent t-h3 text-accent">
           ✓
         </span>
         <h3 id={variant === "modal" ? undefined : `${idp}-done`} className="t-h2 mt-6">
-          {b.done.title}
+          {kaspi ? f.kaspi.doneTitle : b.done.title}
         </h3>
-        <p className="t-body mt-3 text-ink-soft">{b.done.text}</p>
-        <div className="mt-8">
+        <p className="t-body mt-3 text-ink-soft">{kaspi ? f.kaspi.doneText(formatTenge(amount)) : b.done.text}</p>
+        {kaspi && payLink && (
+          <Button href={payLink} arrow="up-right" className="mt-8 w-full">
+            {f.kaspi.button}
+          </Button>
+        )}
+        <div className={kaspi ? "mt-4" : "mt-8"}>
           {variant === "modal" && onClose ? (
             <Button onClick={onClose} arrow={false}>
               {b.done.close}
@@ -356,13 +387,8 @@ export function BookingForm({
         </div>
       </div>
 
-      {/* 3-4. Имя и телефон; у платных в режиме оплаты по ссылке Kaspi их нет */}
-      <div
-        ref={contactRef}
-        className="overflow-hidden"
-        style={{ height: initialShow.contact ? "auto" : 0, opacity: initialShow.contact ? 1 : 0 }}
-        inert={linkPay}
-      >
+      {/* 3-4. Имя и телефон */}
+      <div>
       {/* 3. Имя; детские группы - имя ребёнка и возраст в одной строке */}
       <div className="pt-7">
         <div className="flex">
@@ -471,7 +497,7 @@ export function BookingForm({
       <div className={modal ? `max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 ${POPUP_BAR}` : ""}>
         {linkPay ? (
           // ссылка Kaspi - в новой вкладке (на телефоне откроется приложение Kaspi)
-          <Button href={payLink!} onClick={onKaspi} arrow="up-right" className={`mt-8 w-full ${modal ? "max-md:mt-0" : ""}`}>
+          <Button href={payLink!} onClick={onKaspi} arrow="up-right" className={`mt-8 w-full ${modal ? "max-md:mt-0" : ""}`} ariaBusy={!!sending}>
             {f.kaspi.button}
           </Button>
         ) : (

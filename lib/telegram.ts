@@ -53,6 +53,22 @@ export function orderMessage(order: Order, opts: { test?: boolean } = {}): strin
   ]);
 }
 
+/** Режим kaspi_link: заявка ушла платить по ссылке Kaspi (заказа на сайте нет, оплату сайт не видит). */
+export function kaspiLinkMessage(order: Order): string {
+  const g = groupById(order.lead.group);
+  return lines(tg.kaspiLink, [
+    [tg.service, serviceById(order.serviceId)?.title],
+    [tg.program, order.lead.program && programById(order.lead.program)?.title],
+    [tg.payVariant, order.payVariant ? site.payment.payVariant[order.payVariant] : null],
+    [tg.group, g ? `${g.title} (${g.ages})` : null],
+    [tg.student, order.lead.studentName],
+    [tg.age, order.lead.childAge],
+    [tg.phone, order.lead.phone],
+    [tg.amount, money(order.amount)],
+    [tg.time, time(order.createdAt)],
+  ]);
+}
+
 /** true - доставлено. Ошибки только в лог (без токена и текста сообщения). */
 export async function sendTelegram(text: string, ref: { orderId?: string; leadId?: string }): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
