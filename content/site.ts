@@ -355,7 +355,10 @@ const siteRaw = {
       id: "turkiye", num: "02", title: "Türkiye Fashion Week", place: "Стамбул", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
     },
     {
-      id: "kfd", num: "03", title: "Kazakhstan Fashion Day", place: "Алматы", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH, PH, PH, PH, PH],
+      id: "kfd", num: "03", title: "Kazakhstan Fashion Day", place: "Алматы",
+      images: [img("ama/show-kfd-1.jpg"), img("ama/show-kfd-3.jpg"), img("ama/show-kfd-2.jpg")],
+      gallery: [1, 2, 3, 4, 5, 6].map((n) => img(`ama/show-kfd-${n}.jpg`)),
+      about: "Ученики American Modeling Academy на подиуме Kazakhstan Fashion Day в Алматы.",
     },
     // Париж и Милан: карточки как у остальных показов (фото пришлёт заказчик, пока «Здесь будет фото»)
     {
