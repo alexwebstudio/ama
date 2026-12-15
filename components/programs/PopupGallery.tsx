@@ -98,8 +98,10 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
     };
   }, [active, halt, many, move, update]);
 
+  // стрелки парой в левом верхнем углу, в одну линию с крестиком попапа (он справа):
+  // разные стороны - при прокрутке попапа стрелка никогда не заходит под крестик
   const arrow =
-    "glass absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full t-lead text-ink gold-fill [transition:var(--btn-transition)] md:size-14";
+    "glass absolute top-[14px] z-10 flex size-11 items-center justify-center rounded-full t-lead text-ink gold-fill [transition:var(--btn-transition)] md:size-14";
   return (
     <div
       className="relative"
@@ -144,10 +146,10 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-px h-1/2" style={{ background: "linear-gradient(180deg, transparent, var(--bg))" }} />
       {many && (
         <>
-          <button type="button" aria-label={site.ui.prev} onClick={byHand(() => move(-1))} className={`${arrow} left-3 md:left-6`}>
+          <button type="button" aria-label={site.ui.prev} onClick={byHand(() => move(-1))} className={`${arrow} left-3 md:top-3 md:left-4`}>
             <Arrow dir="left" size={18} />
           </button>
-          <button type="button" aria-label={site.ui.next} onClick={byHand(() => move(1))} className={`${arrow} right-3 md:right-6`}>
+          <button type="button" aria-label={site.ui.next} onClick={byHand(() => move(1))} className={`${arrow} left-16 md:top-3 md:left-[84px]`}>
             <Arrow dir="right" size={18} />
           </button>
           <div className="absolute inset-x-0 bottom-14 flex justify-center md:right-10 md:bottom-4 md:left-auto">
