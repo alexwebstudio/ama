@@ -126,8 +126,6 @@ export function PopupOverlay({ kind, items }: { kind: PopupKind; items: PopupIte
           labelledBy={x.labelledBy}
           onClose={() => close()}
           panelClass="md:max-h-full md:max-w-[1080px] md:rounded-[var(--radius-sm)]"
-          // крестик отдельной строкой над прокруткой: стрелки галереи не заходят под него
-          closeRow
           bar={x.bar}
         >
           {x.body(active === x.id)}
