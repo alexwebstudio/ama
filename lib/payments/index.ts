@@ -2,22 +2,11 @@ import "server-only";
 import { kaspi } from "./kaspi";
 import { mock } from "./mock";
 import type { PaymentProvider } from "./provider";
+import { isMock } from "./mode";
 
-/**
- * Режим оплаты: PAYMENTS_MODE=mock | live.
- * Не задан: в разработке mock, в продакшене live (чтобы тестовая оплата не включилась на боевом сайте случайно).
- */
-export type PaymentsMode = "mock" | "live";
+export { paymentsMode, isMock, kaspiPayLink, type PaymentsMode } from "./mode";
 
-export function paymentsMode(): PaymentsMode {
-  const v = process.env.PAYMENTS_MODE;
-  if (v === "mock" || v === "live") return v;
-  return process.env.NODE_ENV === "production" ? "live" : "mock";
-}
-
-export const isMock = () => paymentsMode() === "mock";
-
-/** Провайдер текущего режима. */
+/** Провайдер текущего режима (заказы через API; в режиме kaspi_link форма их не создаёт). */
 export function provider(): PaymentProvider {
   return isMock() ? mock : kaspi;
 }

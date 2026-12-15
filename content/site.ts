@@ -179,6 +179,8 @@ const siteRaw = {
     { label: "Цены", href: "/#prices" },
     { label: "Контакты", href: "/contacts" },
   ] satisfies NavItem[],
+  /** первый пункт меню на всех страницах, кроме главной: вернуться на главную */
+  navHome: { label: "Главная", href: "/" } satisfies NavItem,
 
   hero: {
     /** H1 = название академии, как в презентации. Строки: мобайл 3, десктоп 2 (см. Hero.tsx) */
@@ -355,14 +357,14 @@ const siteRaw = {
     {
       id: "kfd", num: "03", title: "Kazakhstan Fashion Day", place: "Алматы", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH, PH, PH, PH, PH],
     },
-    // Париж и Милан: фото пришлёт заказчик, пока без фото и без заглушек
+    // Париж и Милан: карточки как у остальных показов (фото пришлёт заказчик, пока «Здесь будет фото»)
     {
       // TODO: название показа от заказчика
-      id: "paris", num: "04", title: "Париж", place: "Франция", images: [], gallery: [],
+      id: "paris", num: "04", title: "Париж", place: "Франция", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
     },
     {
       // TODO: название показа от заказчика
-      id: "milan", num: "05", title: "Милан", place: "Италия", images: [], gallery: [],
+      id: "milan", num: "05", title: "Милан", place: "Италия", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
     },
   ] satisfies Show[],
 
@@ -816,25 +818,27 @@ const siteRaw = {
       },
     ] satisfies PhotoCard[],
     partnersTitle: "Партнёры",
-    // картинки партнёров: заменить PH на img("partners/<файл>") - файлы в public/images/partners/
+    // картинки партнёров: круглые аватарки из Instagram (public/images/partners/)
     partners: [
-      { name: "Kazakhstan Fashion Day", logo: PH },
-      { name: "Fashion Factor", logo: PH },
-      { name: "Emirates Fashion Week", logo: PH },
-      { name: "Türkiye Fashion Week", logo: PH },
-      { name: "Kids Corp", logo: PH },
-      { name: "Andres Model Agency", logo: PH },
-      { name: "Monro Models", logo: PH },
-      { name: "Cambridge Academy", logo: PH },
-      { name: "Infinity Fashion Week", logo: PH },
-      { name: "Tamos Education", logo: PH },
-      { name: "KFW", logo: PH },
-      { name: "Queen Almaty", logo: PH },
-      { name: "Almaty Fashion Air", logo: PH },
-      { name: "Fashion Week Bozjyra", logo: PH },
-      { name: "Miss Qazaqstan", logo: PH },
-      { name: "Ticketon", logo: PH },
-      { name: "Yaya Children", logo: PH },
+      { name: "Kazakhstan Fashion Day", logo: img("partners/kazakhstan-fashion-day.png") },
+      // иконка от заказчика (без названия партнёра); name - только для alt
+      { name: "Партнёры академии", logo: img("partners/community.png") },
+      { name: "Fashion Factor", logo: img("partners/fashion-factor.png") },
+      { name: "Emirates Fashion Week", logo: img("partners/emirates-fashion-week.png") },
+      { name: "Türkiye Fashion Week", logo: img("partners/turkiye-fashion-week.png") },
+      { name: "Kids Corp", logo: img("partners/kids-corp.png") },
+      { name: "Andres Model Agency", logo: img("partners/andres-model-agency.png") },
+      { name: "Monro Models", logo: img("partners/monro-models.png") },
+      { name: "Cambridge Academy", logo: img("partners/cambridge-academy.png") },
+      { name: "Infinity Fashion Week", logo: img("partners/infinity-fashion-week.png") },
+      { name: "Tamos Education", logo: img("partners/tamos-education.png") },
+      { name: "KFW", logo: img("partners/kfw.png") },
+      { name: "Queen Almaty", logo: img("partners/queen-almaty.png") },
+      { name: "Almaty Fashion Air", logo: img("partners/almaty-fashion-air.png") },
+      { name: "Fashion Week Bozjyra", logo: img("partners/fashion-week-bozjyra.png") },
+      { name: "Miss Qazaqstan", logo: img("partners/miss-qazaqstan.png") },
+      { name: "Ticketon", logo: img("partners/ticketon.png") },
+      { name: "Yaya Children", logo: img("partners/yaya-children.png") },
       // TODO: 18-й партнёр - уточнить у заказчика (в списке из презентации 17 названий)
     ] as Partner[],
   },
@@ -958,6 +962,12 @@ const siteRaw = {
       phonePlaceholder: "+7 (___) ___-__-__",
       submitLead: "Отправить заявку",
       submitPay: (amount: string) => `Перейти к оплате · ${amount}`,
+      /** оплата по ссылке Kaspi (PAYMENTS_MODE=kaspi_link): сумму человек вводит сам в Kaspi */
+      kaspi: {
+        total: "К оплате",
+        hint: (amount: string) => `Нажмите кнопку, откроется Kaspi. Введите там сумму ${amount}`,
+        button: "Оплатить в Kaspi",
+      },
       sending: "Отправляем…",
       redirecting: "Переходим к оплате…",
       agreePrefix: "Нажимая кнопку, вы соглашаетесь с ",

@@ -38,6 +38,11 @@ export function isNavActive(href: string, pathname: string, activeSection: strin
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Пункты меню: не на главной первым идёт «Главная». */
+export function navItems(pathname: string) {
+  return pathname === "/" ? site.nav : [site.navHome, ...site.nav];
+}
+
 /** Какая секция сейчас в зоне видимости (для точки под пунктом меню). */
 function useActiveSection(ids: string[], enabled: boolean) {
   const [active, setActive] = useState<string | null>(null);
@@ -62,20 +67,21 @@ type Mode = "top" | "glass" | "compact" | "panel";
 /**
  * Шапка - ОДИН элемент, который морфится между состояниями (GSAP, 0.5s, power2.out, обратимо):
  *  top     - наверху над hero: без фона и рамки (под шапкой скрим в HeroPhoto); на страницах без hero (404, документы, оплата) сразу glass;
- *  glass   - после 80px скролла: стеклянная карточка 1080×64, radius 24 (--radius), кнопка «Забронировать»;
+ *  glass   - после 80px скролла: карточка 1080×64, radius 24 (--radius), кнопка «Забронировать».
+ *            Меню всегда прозрачное (итерация 17): фон-стекло (glass: 1) только у раскрытой мобильной панели;
  *  compact - скролл вниз: карточка чуть уже (1020×60), при скролле вверх - обратно в glass;
  *  panel   - мобайл: карточка разворачивается в панель меню.
  */
 function targetFor(mode: Mode, desktop: boolean, cw: number, vh: number) {
   if (desktop) {
     if (mode === "top") return { top: 0, width: Math.min(1440, cw), height: 80, borderRadius: 0, glass: 0, padL: 40, padR: 40, btn: 1 };
-    if (mode === "compact") return { top: 16, width: Math.min(1120, cw - 48), height: 60, borderRadius: 24, glass: 1, padL: 24, padR: 10, btn: 1 };
-    return { top: 16, width: Math.min(1180, cw - 48), height: 64, borderRadius: 24, glass: 1, padL: 24, padR: 10, btn: 1 };
+    if (mode === "compact") return { top: 16, width: Math.min(1120, cw - 48), height: 60, borderRadius: 24, glass: 0, padL: 24, padR: 10, btn: 1 };
+    return { top: 16, width: Math.min(1180, cw - 48), height: 64, borderRadius: 24, glass: 0, padL: 24, padR: 10, btn: 1 };
   }
   // мобайл: кнопка «Записаться» в шапке во всех состояниях, кроме раскрытой панели (там своя CTA)
   if (mode === "panel") return { top: 12, width: cw - 24, height: Math.min(680, vh - 24), borderRadius: 24, glass: 1, padL: 20, padR: 6, btn: 0 };
   if (mode === "top") return { top: 8, width: cw, height: 56, borderRadius: 0, glass: 0, padL: 20, padR: 8, btn: 1 };
-  return { top: 12, width: cw - 24, height: 56, borderRadius: 24, glass: 1, padL: 20, padR: 6, btn: 1 };
+  return { top: 12, width: cw - 24, height: 56, borderRadius: 24, glass: 0, padL: 20, padR: 6, btn: 1 };
 }
 
 export function Header() {
@@ -247,12 +253,13 @@ export function Header() {
           ref={rowRef}
           className={`relative flex justify-between px-5 lg:h-full lg:items-center lg:px-10 ${menu === "closed" ? "h-14 items-center" : "h-24 items-start pt-6"}`}
         >
-          {/* логотип в меню убран по просьбе заказчика; место под ним оставлено, чтобы меню и кнопки не сдвинулись */}
-          <HeaderLogo className="invisible relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
+          {/* логотип: на десктопе есть, на мобайле скрыт (место оставлено, чтобы кнопки не сдвинулись) */}
+          <HeaderLogo className="max-lg:invisible relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
 
           <nav aria-label={site.ui.menu} className="hidden min-w-0 flex-1 justify-center px-6 lg:flex">
-            <ul className="flex gap-7 xl:gap-10">
-              {site.nav.map((item) => {
+            {/* не на главной пунктов на один больше («Главная»): на 1024-1279 отступы меньше, чтобы не залезть под кнопку */}
+            <ul className={`flex xl:gap-10 ${onHome ? "gap-7" : "gap-4"}`}>
+              {navItems(pathname).map((item) => {
                 const isActive = isNavActive(item.href, pathname, active);
                 return (
                   <li key={item.href} className="relative">

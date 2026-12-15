@@ -24,9 +24,11 @@ type BookingCtx = {
   open: (opts?: OpenOptions) => void;
   close: () => void;
   isOpen: boolean;
+  /** режим оплаты kaspi_link: ссылка Kaspi Платежей (из env на сервере); null - платная запись через заказ, как раньше */
+  payLink: string | null;
 };
 
-const Ctx = createContext<BookingCtx>({ open: () => {}, close: () => {}, isOpen: false });
+const Ctx = createContext<BookingCtx>({ open: () => {}, close: () => {}, isOpen: false, payLink: null });
 
 export function useBooking() {
   return useContext(Ctx);
@@ -34,7 +36,7 @@ export function useBooking() {
 
 type State = { kind: "none"; key: number } | ({ kind: "booking"; key: number } & OpenOptions);
 
-export function BookingProvider({ children }: { children: ReactNode }) {
+export function BookingProvider({ children, payLink = null }: { children: ReactNode; payLink?: string | null }) {
   const lenis = useLenis();
   const [state, setState] = useState<State>({ kind: "none", key: 0 });
 
@@ -48,7 +50,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     setScrollLock(lenis, isOpen);
   }, [isOpen, lenis]);
 
-  const value = useMemo(() => ({ open, close, isOpen }), [open, close, isOpen]);
+  const value = useMemo(() => ({ open, close, isOpen, payLink }), [open, close, isOpen, payLink]);
 
   return (
     <Ctx.Provider value={value}>
