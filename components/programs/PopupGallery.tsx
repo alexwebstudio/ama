@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { site, type Program } from "@/content/site";
+import { site } from "@/content/site";
 import { gsap, prefersReducedMotion, SLIDE } from "@/lib/gsap";
 import { Arrow } from "@/components/ui/Arrow";
 
@@ -14,7 +14,9 @@ const AUTOPLAY = 2000;
  * Листается сама каждые 2 с по кругу, движение плавное (SLIDE). Человек полистал сам (стрелка, точка, свайп) - больше не листается,
  * курсор над фото - пауза. Снизу фото уходят в фон попапа.
  */
-export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
+export type GalleryItem = { src: string; alt: string; position?: string };
+
+export function PopupGallery({ title, items, active }: { /** подпись ленты для экранных дикторов */ title: string; items: GalleryItem[]; active: boolean }) {
   const track = useRef<HTMLUListElement>(null);
   const stopped = useRef(false);
   const paused = useRef(false);
@@ -23,15 +25,15 @@ export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
   const target = useRef<number | null>(null);
   // first - первое видимое фото, visible - сколько фото видно сразу
   const [pos, setPos] = useState({ first: 0, visible: 1 });
-  const many = p.gallery.length > 1;
+  const many = items.length > 1;
 
   const measure = useCallback(() => {
     const el = track.current;
     const step = (el?.firstElementChild as HTMLElement | null)?.getBoundingClientRect().width;
     if (!el || !step) return null;
     const visible = Math.max(1, Math.round(el.clientWidth / step));
-    return { el, step, visible, first: Math.round(el.scrollLeft / step), last: p.gallery.length - visible };
-  }, [p.gallery.length]);
+    return { el, step, visible, first: Math.round(el.scrollLeft / step), last: items.length - visible };
+  }, [items.length]);
 
   const update = useCallback(() => {
     const m = measure();
@@ -125,9 +127,9 @@ export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
         }
       }}
     >
-      <ul ref={track} data-popup-track="" onScroll={update} aria-label={t.gallery(p.title)} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
-        {p.gallery.map((g) => (
-          <li key={g.src} className={`relative h-[40svh] shrink-0 snap-start bg-surface md:h-[480px] ${many ? "w-full md:w-1/3" : "w-full"}`}>
+      <ul ref={track} data-popup-track="" onScroll={update} aria-label={title} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
+        {items.map((g, i) => (
+          <li key={`${i}-${g.src}`} className={`relative h-[40svh] shrink-0 snap-start bg-surface md:h-[480px] ${many ? "w-full md:w-1/3" : "w-full"}`}>
             <Image
               src={g.src}
               alt={g.alt}
@@ -149,10 +151,10 @@ export function PopupGallery({ p, active }: { p: Program; active: boolean }) {
             <Arrow dir="right" size={18} />
           </button>
           <div className="absolute inset-x-0 bottom-14 flex justify-center md:right-10 md:bottom-4 md:left-auto">
-            {p.gallery.map((g, i) => {
+            {items.map((g, i) => {
               const on = i >= pos.first && i < pos.first + pos.visible;
               return (
-                <button key={g.src} type="button" aria-label={t.openPhoto(i + 1, p.gallery.length)} aria-current={on || undefined} onClick={byHand(() => goTo(i))} className="flex h-6 w-4 items-center justify-center">
+                <button key={`${i}-${g.src}`} type="button" aria-label={t.openPhoto(i + 1, items.length)} aria-current={on || undefined} onClick={byHand(() => goTo(i))} className="flex h-6 w-4 items-center justify-center">
                   <span className={`size-1.5 rounded-full transition-colors duration-300 ${on ? "bg-accent" : "bg-[rgba(237,232,223,.4)]"}`} />
                 </button>
               );
