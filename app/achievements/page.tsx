@@ -1,10 +1,11 @@
 import { site } from "@/content/site";
 import { pageMeta } from "@/lib/meta";
-import { Breadcrumbs } from "@/components/seo/JsonLd";
+import { Breadcrumbs, ShowsLd } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/sections/PageHero";
 import { Publications, Reach, ShowGalleries } from "@/components/sections/Publications";
 import { Gallery } from "@/components/sections/Gallery";
 import { Cta } from "@/components/sections/Contacts";
+import { ShowPopups } from "@/components/shows/ShowPopups";
 
 export const metadata = pageMeta("achievements", "/achievements");
 
@@ -19,6 +20,8 @@ export default function AchievementsPage() {
       <Reach />
       <Gallery />
       <Cta />
+      <ShowPopups />
+      <ShowsLd />
     </>
   );
 }

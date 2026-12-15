@@ -334,7 +334,7 @@ const siteRaw = {
       num: "03",
       title: "Актёрское мастерство",
       caption: "Эмоциональность и подача",
-      short: "Занятия в игровой форме: этюды, импровизация, работа с голосом и эмоцией. Они помогают раскрепоститься и держаться живо в кадре и на сцене.",
+      short: "Этюды, импровизация, работа с голосом и эмоцией в игровой форме. Помогают раскрепоститься и держаться живо в кадре и на сцене.",
       about: [
         "Занятия в игровой форме: этюды, импровизация, работа с голосом и эмоцией. Они помогают раскрепоститься и держаться живо в кадре и на сцене.",
         "Актёрские навыки нужны модели в видео, рекламе и на показах, там, где важна не только поза, но и состояние.",
@@ -678,7 +678,7 @@ const siteRaw = {
     route: "Маршрут",
     address: "Алматы, ТД «ЦУМ», пр. Абылай хана, 62, 6 этаж",
     streetAddress: "пр. Абылай хана, 62, ТД «ЦУМ», 6 этаж",
-    // TODO: часы работы уточнить у заказчика
+    // TODO: часы работы уточнить у заказчика (в договоре, презентации и 2ГИС их нет; итерация 20)
     hours: "Уточняйте по телефону",
     phones: [
       { label: "Отдел продаж", value: "+7 708 962 76 16", href: "tel:+77089627616" },
@@ -688,6 +688,8 @@ const siteRaw = {
     phone: "+7 708 962 76 16",
     phoneHref: "tel:+77089627616",
     whatsapp: { label: "WhatsApp", url: "https://wa.me/77089627616" },
+    /** WhatsApp руководителя (Айнур Бессмертнова) */
+    whatsappDirector: "https://wa.me/77771222849",
     instagram: { label: "@american_modeling_academy_kz", name: "Instagram", url: "https://www.instagram.com/american_modeling_academy_kz/" },
     email: "american.modeling.academy.kz@gmail.com",
     gis2Url: "https://2gis.kz/almaty/geo/76.94142%2C43.26218",
@@ -892,14 +894,6 @@ const siteRaw = {
     trialLabel: "пробное занятие",
   },
 
-  showPage: {
-    galleryTitle: "Фото с показа",
-    otherTitle: "Другие показы",
-    seoTitle: (title: string) => seoT(title),
-    seoDescription: (title: string, place: string) =>
-      `Ученики American Modeling Academy на ${title} (${place}): фото с показа.`,
-  },
-
   achievementsPage: {
     showsTitle: "Показы",
     publicationsTitle: "Публикации",
@@ -946,7 +940,8 @@ const siteRaw = {
 
   notFound: {
     code: "404",
-    title: "Такой страницы нет",
+    title: "Этот подиум ещё не построен",
+    text: "Похоже, страница ушла с показа раньше времени. Вернитесь на главную, там всё самое интересное.",
     home: "На главную",
     signUp: "Записаться",
     seoTitle: seoT("Страница не найдена"),
@@ -1178,7 +1173,7 @@ const siteRaw = {
   seo: {
     title: seoT("Главная"),
     description:
-      "Модельная академия в Алматы: обучение с 3+ лет до 45+. Дефиле, фотопозирование и портфолио, актёрское мастерство, макияж и стиль. Пробное занятие онлайн. ТД ЦУМ.",
+      "Модельная академия в Алматы: модельная школа для детей с 3+ лет, подростков и взрослых. Курсы моделей: дефиле, фото, актёрское мастерство. Пробное занятие.",
     ogImage: "/brand/og.jpg",
     locale: "ru_RU",
     themeColor: "#121110",
@@ -1225,7 +1220,8 @@ export function showById(id: string): Show | undefined {
 }
 
 /** адрес страницы показа */
-export const showHref = (id: string) => `/achievements/${id}`;
+/** Показ открывается попапом на «Достижениях» (отдельных страниц показов нет, итерация 20). */
+export const showHref = (id: string) => `/achievements#${id}`;
 
 export function programById(id: string): Program | undefined {
   return site.programs.find((p) => p.id === id);

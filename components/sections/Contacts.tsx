@@ -55,6 +55,15 @@ function CardBody({ id }: { id: ContactCard["id"] }) {
           <ExtLink href={director.href} className="font-num t-lead mt-1 whitespace-nowrap">
             {director.value}
           </ExtLink>
+          {/* те же кнопки, что у отдела продаж */}
+          <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+            <Button href={c.whatsappDirector} variant="outline" arrow={false} height={48} className="!px-5">
+              {c.whatsapp.label}
+            </Button>
+            <Button href={director.href} variant="outline" arrow={false} height={48} className="!px-5">
+              {c.call}
+            </Button>
+          </div>
         </>
       );
     case "instagram":

@@ -14,6 +14,7 @@ import { ProgramPopups } from "@/components/programs/ProgramPopups";
 import { ShowPopups } from "@/components/shows/ShowPopups";
 import { Contacts } from "@/components/sections/Contacts";
 import { BookingSection } from "@/components/sections/BookingSection";
+import { ProgramsLd, ShowsLd } from "@/components/seo/JsonLd";
 
 export default function Home() {
   // мобайл: порядок блоков через CSS order (.home-flow в globals.css), на десктопе - как в разметке
@@ -39,6 +40,9 @@ export default function Home() {
     </div>
     <ProgramPopups />
     <ShowPopups />
+    {/* тексты попапов программ и показов - ещё и в разметке schema.org */}
+    <ProgramsLd />
+    <ShowsLd />
     </>
   );
 }

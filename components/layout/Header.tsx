@@ -253,8 +253,17 @@ export function Header() {
           ref={rowRef}
           className={`relative flex justify-between px-5 lg:h-full lg:items-center lg:px-10 ${menu === "closed" ? "h-14 items-center" : "h-24 items-start pt-6"}`}
         >
-          {/* логотип: на десктопе есть, на мобайле скрыт (место оставлено, чтобы кнопки не сдвинулись) */}
-          <HeaderLogo className="max-lg:invisible relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
+          {/* логотип: на десктопе есть, на мобайле скрыт (место оставлено, чтобы кнопки не сдвинулись).
+              Мобайл, не главная: на месте логотипа кнопка «← Главная» */}
+          <div className="relative z-10 shrink-0">
+            <HeaderLogo className="max-lg:invisible relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
+            {!onHome && menu === "closed" && (
+              <Link href="/" className="home-back t-nav lg:hidden">
+                <Arrow dir="left" />
+                <span>{site.navHome.label}</span>
+              </Link>
+            )}
+          </div>
 
           <nav aria-label={site.ui.menu} className="hidden min-w-0 flex-1 justify-center px-6 lg:flex">
             {/* не на главной пунктов на один больше («Главная»): на 1024-1279 отступы меньше, чтобы не залезть под кнопку */}

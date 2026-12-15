@@ -1,6 +1,6 @@
-import Link from "next/link";
 import Image from "next/image";
-import { site, showHref, hasPhoto } from "@/content/site";
+import { site, hasPhoto } from "@/content/site";
+import { ShowLink } from "@/components/shows/ShowLink";
 import { Heading } from "@/components/ui/Heading";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { FadeReveal } from "@/components/motion/FadeReveal";
@@ -68,7 +68,7 @@ export function Reach() {
   );
 }
 
-/** Показы: 4 галереи друг под другом - название и город, золотая линия, ровная сетка фото 4:5. Ничего не кликается. */
+/** Показы: галереи друг под другом - название (открывает попап показа) и город, золотая линия, ровная сетка фото 4:5. */
 export function ShowGalleries() {
   return (
     <section className="section">
@@ -82,9 +82,9 @@ export function ShowGalleries() {
             <article key={show.id}>
               <div className="flex flex-col items-center gap-2 text-center md:items-start md:text-left">
                 <h3 className="t-h3">
-                  <Link href={showHref(show.id)} className="hover-fill-host">
+                  <ShowLink id={show.id} className="hover-fill-host">
                     {show.title}
-                  </Link>
+                  </ShowLink>
                 </h3>
                 <span className="t-label text-ink-soft">{show.place}</span>
               </div>

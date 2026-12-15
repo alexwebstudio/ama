@@ -3,7 +3,8 @@ import { site } from "@/content/site";
 import { meta } from "@/lib/meta";
 import { LegalPage } from "@/components/sections/LegalPage";
 
-export const metadata: Metadata = meta({ title: site.terms.seoTitle, description: site.terms.seoDescription, path: "/terms" });
+// служебная страница: не индексируется (итерация 20), ссылки с неё учитываются
+export const metadata: Metadata = { ...meta({ title: site.terms.seoTitle, description: site.terms.seoDescription, path: "/terms" }), robots: { index: false, follow: true } };
 
 export default function TermsPage() {
   const t = site.terms;

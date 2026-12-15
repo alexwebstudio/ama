@@ -126,6 +126,8 @@ export function PopupOverlay({ kind, items }: { kind: PopupKind; items: PopupIte
           labelledBy={x.labelledBy}
           onClose={() => close()}
           panelClass="md:max-h-full md:max-w-[1080px] md:rounded-[var(--radius-sm)]"
+          // мобайл: попап в один экран без прокрутки - галерея занимает оставшееся место (PopupGallery), текст под ней короткий
+          scrollClass="max-md:flex max-md:flex-col"
           bar={x.bar}
         >
           {x.body(active === x.id)}
