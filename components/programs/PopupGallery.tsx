@@ -98,13 +98,11 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
     };
   }, [active, halt, many, move, update]);
 
-  // мобайл: центр стрелок не выше 86px от верха - под крестиком закрытия (12-60px), даже когда галерея сжата на низком экране
   const arrow =
-    "glass absolute top-[max(50%,86px)] md:top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full t-lead text-ink gold-fill [transition:var(--btn-transition)] md:size-14";
+    "glass absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full t-lead text-ink gold-fill [transition:var(--btn-transition)] md:size-14";
   return (
     <div
-      // мобайл: галерея растягивается на всё место над текстом (попап без прокрутки), но не ниже 110px
-      className="relative max-md:flex max-md:min-h-[110px] max-md:flex-1 max-md:flex-col"
+      className="relative"
       // только настоящее движение мыши: попап может открыться прямо под неподвижным курсором
       onMouseMove={(e) => {
         if (e.movementX || e.movementY) paused.current = true;
@@ -129,9 +127,9 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
         }
       }}
     >
-      <ul ref={track} data-popup-track="" onScroll={update} aria-label={title} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain max-md:min-h-0 max-md:flex-1">
+      <ul ref={track} data-popup-track="" onScroll={update} aria-label={title} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
         {items.map((g, i) => (
-          <li key={`${i}-${g.src}`} className={`relative shrink-0 snap-start bg-surface md:h-[480px] ${many ? "w-full md:w-1/3" : "w-full"}`}>
+          <li key={`${i}-${g.src}`} className={`relative h-[40svh] shrink-0 snap-start bg-surface md:h-[480px] ${many ? "w-full md:w-1/3" : "w-full"}`}>
             <Image
               src={g.src}
               alt={g.alt}
