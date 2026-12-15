@@ -39,5 +39,5 @@
 ## Как откатиться
 
 - Точка отката: тег `v0.20-before-iter19` (коммит 5ec4bab), эта версия была на сайте до правки.
-- Через git: `git revert -m 1 <коммит слияния fix/iter19>` и push в main, Vercel пересоберёт сайт.
+- Через git: `git revert -m 1 35cf913` и push в main, Vercel пересоберёт сайт.
 - Через Vercel: Deployments → деплой до правки → «⋯» → Promote to Production.
