@@ -13,7 +13,7 @@ const env = () => ({
   secretKey: process.env.KASPI_SECRET_KEY || "",
   callbackSecret: process.env.KASPI_CALLBACK_SECRET || "",
   payUrl: process.env.KASPI_PAY_URL || "",
-  siteUrl: process.env.SITE_URL || "https://ama.kz",
+  siteUrl: process.env.SITE_URL || "https://amodeling.kz",
 });
 
 const configured = () => {
