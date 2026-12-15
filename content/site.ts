@@ -678,7 +678,7 @@ const siteRaw = {
     route: "Маршрут",
     address: "Алматы, ТД «ЦУМ», пр. Абылай хана, 62, 6 этаж",
     streetAddress: "пр. Абылай хана, 62, ТД «ЦУМ», 6 этаж",
-    // TODO: часы работы уточнить у заказчика
+    // TODO: часы работы уточнить у заказчика (в договоре, презентации и 2ГИС их нет; итерация 20)
     hours: "Уточняйте по телефону",
     phones: [
       { label: "Отдел продаж", value: "+7 708 962 76 16", href: "tel:+77089627616" },
@@ -688,6 +688,8 @@ const siteRaw = {
     phone: "+7 708 962 76 16",
     phoneHref: "tel:+77089627616",
     whatsapp: { label: "WhatsApp", url: "https://wa.me/77089627616" },
+    /** WhatsApp руководителя (Айнур Бессмертнова) */
+    whatsappDirector: "https://wa.me/77771222849",
     instagram: { label: "@american_modeling_academy_kz", name: "Instagram", url: "https://www.instagram.com/american_modeling_academy_kz/" },
     email: "american.modeling.academy.kz@gmail.com",
     gis2Url: "https://2gis.kz/almaty/geo/76.94142%2C43.26218",
