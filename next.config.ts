@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
       ...["style", "confidence", "management"].map((slug) => to(slug, "/programs")),
       // показ Fashion Week Bozjyra убран (итерация 16)
       { source: "/achievements/bozjyra", destination: "/achievements", statusCode: 301 as const },
+      // один адрес сайта для поисковиков: www.amodeling.kz → amodeling.kz
+      { source: "/:path*", has: [{ type: "host" as const, value: "www.amodeling.kz" }], destination: "https://amodeling.kz/:path*", statusCode: 301 as const },
     ];
   },
   // Фото по умолчанию - качество 75 (AVIF/WebP), 90 - для отдельных крупных фото.

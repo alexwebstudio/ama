@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "@fontsource/unbounded/latin-500.css";
 import "./globals.css";
 import { site } from "@/content/site";
+import { meta } from "@/lib/meta";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { BookingProvider } from "@/components/booking/BookingProvider";
 import { kaspiPayLink } from "@/lib/payments/mode";
@@ -39,21 +40,19 @@ const manropeExt = localFont({
 
 const fontVars = [manropeCyr, manropeLat, manropeExt].map((f) => f.variable).join(" ");
 
+// коды подтверждения Google Search Console и Яндекс Вебмастера - из env (Vercel), без них тегов нет
+const verification: Metadata["verification"] = {
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+  ...(process.env.YANDEX_VERIFICATION ? { yandex: process.env.YANDEX_VERIFICATION } : {}),
+};
+
+const homeMeta = meta({ title: site.seo.title, description: site.seo.description, path: "/" });
 export const metadata: Metadata = {
+  ...homeMeta,
   metadataBase: new URL(site.brand.url),
-  title: site.seo.title,
-  description: site.seo.description,
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: site.seo.locale,
-    url: "/",
-    siteName: site.brand.name,
-    title: site.seo.title,
-    description: site.seo.description,
-    images: [{ url: site.seo.ogImage, width: 1200, height: 630, alt: site.seo.title }],
-  },
-  twitter: { card: "summary_large_image", title: site.seo.title, description: site.seo.description, images: [site.seo.ogImage] },
+  applicationName: site.brand.name,
+  openGraph: { ...homeMeta.openGraph, images: [{ url: site.seo.ogImage, width: 1200, height: 630, alt: site.brand.name }] },
+  verification,
 };
 
 export const viewport: Viewport = {
@@ -64,9 +63,9 @@ export const viewport: Viewport = {
 };
 
 const c = site.contacts;
-const jsonLd = {
-  "@context": "https://schema.org",
+const org = {
   "@type": ["EducationalOrganization", "LocalBusiness"],
+  "@id": `${site.brand.url}/#organization`,
   name: site.brand.name,
   alternateName: site.brand.short,
   description: site.brand.description,
@@ -84,6 +83,13 @@ const jsonLd = {
   geo: { "@type": "GeoCoordinates", latitude: c.coords.lat, longitude: c.coords.lng },
   sameAs: [c.instagram.url],
 };
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    org,
+    { "@type": "WebSite", "@id": `${site.brand.url}/#website`, name: site.brand.name, url: site.brand.url, inLanguage: "ru", publisher: { "@id": `${site.brand.url}/#organization` } },
+  ],
+};
 
 // До гидрации: класс js-wait (только десктоп с мышью), чтобы элементы с эффектами не мигали до gsap.set().
 // На телефоне контент видим сразу, даже если JS опоздал.
@@ -96,7 +102,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: preScript }} />
         <link rel="preload" href="/fonts/oswald/oswald-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/oswald/oswald-latin-500-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </head>
       <body>
         <a href="#main" className="skip-link">

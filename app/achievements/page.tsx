@@ -1,5 +1,6 @@
 import { site } from "@/content/site";
 import { pageMeta } from "@/lib/meta";
+import { Breadcrumbs } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/sections/PageHero";
 import { Publications, Reach, ShowGalleries } from "@/components/sections/Publications";
 import { Gallery } from "@/components/sections/Gallery";
@@ -11,6 +12,7 @@ export default function AchievementsPage() {
   const p = site.pages.achievements;
   return (
     <>
+      <Breadcrumbs items={[[site.pages.achievements.title, "/achievements"]]} />
       <PageHero title={p.title} image={p.image} imageAlt={p.imageAlt} imagePosition={p.imagePosition} />
       <ShowGalleries />
       <Publications />

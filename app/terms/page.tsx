@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
+import { meta } from "@/lib/meta";
 import { LegalPage } from "@/components/sections/LegalPage";
 
-export const metadata: Metadata = {
-  title: site.terms.seoTitle,
-  alternates: { canonical: "/terms" },
-};
+export const metadata: Metadata = meta({ title: site.terms.seoTitle, description: site.terms.seoDescription, path: "/terms" });
 
 export default function TermsPage() {
   const t = site.terms;
