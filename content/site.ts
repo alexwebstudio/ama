@@ -892,14 +892,6 @@ const siteRaw = {
     trialLabel: "пробное занятие",
   },
 
-  showPage: {
-    galleryTitle: "Фото с показа",
-    otherTitle: "Другие показы",
-    seoTitle: (title: string) => seoT(title),
-    seoDescription: (title: string, place: string) =>
-      `Ученики American Modeling Academy на ${title} (${place}): фото с показа.`,
-  },
-
   achievementsPage: {
     showsTitle: "Показы",
     publicationsTitle: "Публикации",
@@ -1225,7 +1217,8 @@ export function showById(id: string): Show | undefined {
 }
 
 /** адрес страницы показа */
-export const showHref = (id: string) => `/achievements/${id}`;
+/** Показ открывается попапом на «Достижениях» (отдельных страниц показов нет, итерация 20). */
+export const showHref = (id: string) => `/achievements#${id}`;
 
 export function programById(id: string): Program | undefined {
   return site.programs.find((p) => p.id === id);

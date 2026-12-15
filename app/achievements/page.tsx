@@ -5,6 +5,7 @@ import { PageHero } from "@/components/sections/PageHero";
 import { Publications, Reach, ShowGalleries } from "@/components/sections/Publications";
 import { Gallery } from "@/components/sections/Gallery";
 import { Cta } from "@/components/sections/Contacts";
+import { ShowPopups } from "@/components/shows/ShowPopups";
 
 export const metadata = pageMeta("achievements", "/achievements");
 
@@ -19,6 +20,7 @@ export default function AchievementsPage() {
       <Reach />
       <Gallery />
       <Cta />
+      <ShowPopups />
     </>
   );
 }
