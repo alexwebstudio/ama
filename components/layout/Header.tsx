@@ -247,7 +247,8 @@ export function Header() {
           ref={rowRef}
           className={`relative flex justify-between px-5 lg:h-full lg:items-center lg:px-10 ${menu === "closed" ? "h-14 items-center" : "h-24 items-start pt-6"}`}
         >
-          <HeaderLogo className="relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
+          {/* логотип в меню убран по просьбе заказчика; место под ним оставлено, чтобы меню и кнопки не сдвинулись */}
+          <HeaderLogo className="invisible relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
 
           <nav aria-label={site.ui.menu} className="hidden min-w-0 flex-1 justify-center px-6 lg:flex">
             <ul className="flex gap-7 xl:gap-10">
