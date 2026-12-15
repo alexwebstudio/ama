@@ -52,5 +52,5 @@
 ## Как откатиться
 
 - Точка отката: тег `v0.21-before-seo` (коммит 90ecd50).
-- Через git: `git revert -m 1 <коммит слияния fix/seo>` и push в main.
+- Через git: `git revert -m 1 5744856` и push в main.
 - Через Vercel: Deployments → деплой до правки → «⋯» → Promote to Production.
