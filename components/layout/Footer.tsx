@@ -45,7 +45,10 @@ export function Footer() {
             {/* мобайл - вертикальный логотип 96px; с 768px - как в шапке (горизонтальный) 120px. Целиком, без обрезки */}
             {/* логотип поднят на 15px отрицательным отступом сверху (не transform): над ним только поле подвала */}
             {/* тот же горизонтальный логотип, что на десктопе: мобайл 100px (≈306px в ширину, влезает в 360), с 768px - 120px */}
-            <Logo variant="header" className="pointer-events-none mx-auto -mt-[15px] h-[100px] w-auto object-contain md:mx-0 md:h-[120px]" />
+            {/* логотип - ссылка на главную */}
+            <Link href="/" aria-label={site.ui.homeLabel} className="mx-auto -mt-[15px] block w-fit md:mx-0">
+              <Logo variant="header" className="block h-[100px] w-auto object-contain md:h-[120px]" />
+            </Link>
             {/* мобайл: каждая строка по центру, колонка 306px = ширина логотипа (все строки ровно в две), одним текстом без отступов; с 768px - слева, столбиком */}
             <ul className="footer-about mx-auto mt-8 flex max-w-[306px] flex-col text-on-dark-soft md:mx-0 md:w-fit md:max-w-none">
               {f.lines.map((l) => (
