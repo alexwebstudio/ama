@@ -560,6 +560,11 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 
+/* 404: «404» шрифтом и золотом названия в hero, крупнее H1; подвала на этой странице нет */
+.nf-code { font-size: min(44vw, 300px); line-height: .85; letter-spacing: .02em; }
+@media (min-width: 768px) { .nf-code { font-size: min(30vw, 300px); } }
+body:has([data-page="404"]) #footer { display: none; }
+
 /* Мобайл, внутренние страницы: «← Главная» на месте логотипа в шапке (высота как у кнопки «Записаться», тёмное стекло - видно на любом фото) */
 .home-back {
   position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 1;
