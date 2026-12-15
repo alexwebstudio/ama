@@ -540,7 +540,7 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
 }
 
 /* Hero: H1 = название академии. Бренд-шрифт Bodoni Moda (дидона с волосяными линиями, как в презентации; только латиница), капс.
-   Оптический размер на максимум - самые тонкие волосяные линии. Самый крупный текст страницы */
+   Начертание 500 и оптический размер 60 (итерация 20: было 400 и 96, волосяные линии почти пропадали). Самый крупный текст страницы */
 @font-face {
   font-family: "Bodoni Moda";
   src: url("/fonts/BodoniModa-Variable-Latin.woff2") format("woff2-variations"), url("/fonts/BodoniModa-Variable-Latin.woff2") format("woff2");
@@ -548,7 +548,7 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
 }
 .hero-h1 {
   font-family: "Bodoni Moda", Didot, "Times New Roman", serif;
-  font-weight: 400; font-variation-settings: "opsz" 96; font-size: min(15vw, 64px); line-height: .95; letter-spacing: .02em; text-transform: uppercase;
+  font-weight: 500; font-variation-settings: "opsz" 60; font-size: min(15vw, 64px); line-height: .95; letter-spacing: .02em; text-transform: uppercase;
   text-wrap: nowrap;
 }
 @media (min-width: 768px) { .hero-h1 { font-size: clamp(64px, 7.2vw, 120px); text-wrap: wrap; } }
