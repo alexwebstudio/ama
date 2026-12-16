@@ -2,7 +2,6 @@ import Image from "next/image";
 import { site } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { FadeReveal } from "@/components/motion/FadeReveal";
-import { BlurIn } from "@/components/motion/BlurIn";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 
@@ -31,9 +30,8 @@ const TILE_ICONS: Record<string, React.ReactNode> = {
 
 /**
  * Второй блок «Открой в себе модель» (слоган с афиши).
- * Мобайл (до 768px): текст по центру → 4 карточки-ссылки с картинками (2×2): Fashion Week, Программы, Команда, Расписание и цены.
- * Планшет: текст по центру → фото → 4 преимущества (2×2).
- * Десктоп (с 1024px): слева текст, справа фото, снизу 4 преимущества в ряд.
+ * 4 карточки-ссылки с картинками (2×2): Fashion Week, Программы, Команда, Расписание и цены.
+ * Мобайл и планшет: текст по центру → карточки. Десктоп (с 1024px): слева текст, справа карточки на высоту текста.
  */
 export function About() {
   const { about } = site;
@@ -62,50 +60,30 @@ export function About() {
               </Button>
             </div>
           </div>
-          <BlurIn className="relative col-span-4 aspect-[4/3] max-md:hidden overflow-hidden rounded-card bg-surface md:col-span-8 md:aspect-[3/2] lg:col-start-7 lg:col-end-13 lg:aspect-auto lg:min-h-[480px]">
-            <Image
-              src={about.image}
-              alt={about.imageAlt}
-              fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              data-blur-scale=""
-              className="content-img object-cover"
-              style={{ objectPosition: about.imagePosition }}
-            />
-          </BlurIn>
-        </div>
-
-        {/* мобайл: карточки-ссылки вместо фото и преимуществ: золотая обводка, слева фото, справа иконка, название, подпись */}
-        <FadeReveal as="ul" childSelector="li" stagger={0.08} className="mt-block grid grid-cols-2 gap-2 md:hidden">
-          {about.tiles.map((t) => (
-            <li key={t.title} className="flex">
-              <Link href={t.href} className="about-tile">
-                <span className="about-tile__photo">
-                  <Image src={t.image} alt={t.imageAlt} fill sizes="20vw" className="content-img object-cover" />
-                </span>
-                <span className="about-tile__body">
-                  <svg aria-hidden="true" className="about-tile__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-                    {TILE_ICONS[t.icon]}
+          {/* 4 карточки-ссылки (золотая обводка, слева фото, справа иконка, название, подпись), 2×2:
+              мобайл и планшет - под текстом; десктоп - справа от текста, на его высоту (вместо общего фото и нижних преимуществ) */}
+          <FadeReveal as="ul" childSelector="li" stagger={0.08} className="col-span-4 grid grid-cols-2 gap-2 md:col-span-8 md:gap-card lg:col-start-7 lg:col-end-13 lg:auto-rows-fr">
+            {about.tiles.map((t) => (
+              <li key={t.title} className="flex">
+                <Link href={t.href} className="about-tile">
+                  <span className="about-tile__photo">
+                    <Image src={t.image} alt={t.imageAlt} fill sizes="(min-width: 1024px) 12vw, 20vw" className="content-img object-cover" />
+                  </span>
+                  <span className="about-tile__body">
+                    <svg aria-hidden="true" className="about-tile__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                      {TILE_ICONS[t.icon]}
+                    </svg>
+                    <span className="about-tile__title">{t.title}</span>
+                    <span className="about-tile__text">{t.text}</span>
+                  </span>
+                  <svg aria-hidden="true" className="about-tile__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M7 17 17 7M9 7h8v8" />
                   </svg>
-                  <span className="about-tile__title">{t.title}</span>
-                  <span className="about-tile__text">{t.text}</span>
-                </span>
-                <svg aria-hidden="true" className="about-tile__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M7 17 17 7M9 7h8v8" />
-                </svg>
-              </Link>
-            </li>
-          ))}
-        </FadeReveal>
-
-        <FadeReveal as="ul" childSelector="li" stagger={0.08} className="mt-block grid grid-cols-2 gap-card max-md:hidden lg:grid-cols-4">
-          {about.advantages.map((a) => (
-            <li key={a.title} className="flex flex-col items-center rounded-card bg-surface p-card text-center">
-              <h3 className="advantage-title">{a.title}</h3>
-              <p className="t-small mt-3 text-ink-soft">{a.text}</p>
-            </li>
-          ))}
-        </FadeReveal>
+                </Link>
+              </li>
+            ))}
+          </FadeReveal>
+        </div>
       </div>
     </section>
   );
