@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { DEVICE_SIZES, IMAGE_SIZES } from "./lib/image-sizes.mjs";
 
 const nextConfig: NextConfig = {
   // встроенный Postgres для локальной разработки (lib/db.ts): не собирать в бандл и не тащить в продакшен
@@ -19,11 +20,14 @@ const nextConfig: NextConfig = {
     ];
   },
   // Фото по умолчанию - качество 75 (AVIF/WebP), 90 - для отдельных крупных фото.
+  // фото - свои WebP нужных ширин (scripts/build-images.mjs), без оптимизации Vercel: её бесплатный лимит
+  // кончился, и новые фото отдавались с ошибкой 402 (логотипы партнёров не грузились)
   images: {
-    formats: ["image/avif", "image/webp"],
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
+    deviceSizes: DEVICE_SIZES,
+    imageSizes: IMAGE_SIZES,
     qualities: [75, 90],
-    // разрешаем ?v=… у локальных фото (сброс кэша при замене файлов)
-    localPatterns: [{ pathname: "/images/**" }],
   },
 };
 

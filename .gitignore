@@ -16,3 +16,6 @@ next-env.d.ts
 
 # полный обход сайта (npm run audit): скриншоты только локально
 audit/
+
+# готовые размеры фото: делаются при сборке (scripts/build-images.mjs)
+public/_img/
