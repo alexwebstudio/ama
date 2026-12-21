@@ -73,6 +73,12 @@ function ShowMobile({ show }: { show: Show }) {
       <div className="photo-card aspect-[4/3] bg-surface">
         {/* фото с подиума вертикальные: в кадре 4:3 держим верх (голова и образ), а не середину */}
         <Image src={src} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover" style={{ objectPosition: show.cardPosition ?? "50% 20%" }} />
+        {/* стрелка в правом верхнем углу, как у карточек программ: видно, что карточка открывается */}
+        <span aria-hidden="true" className="pcard-arrow">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </span>
       </div>
       <div className="m-center mt-4">
         <span className="t-num text-ink-soft">{show.num}</span>
@@ -92,9 +98,6 @@ function ShowMobile({ show }: { show: Show }) {
  */
 export function Shows() {
   const { showsSection } = site;
-  // показы с фото - карточками с фото; без фото - текстовыми карточками ниже (без пустых рамок)
-  const shows = site.shows.filter((x) => showPhotos(x).length > 0);
-  const textShows = site.shows.filter((x) => showPhotos(x).length === 0);
   return (
     <section id="shows" className="section">
       <div className="container-x">
@@ -105,47 +108,59 @@ export function Shows() {
           </Button>
         </div>
 
-        {/* мобайл: 4 показа, по одному фото с подписью; десктоп - карточки показов, как было. В DOM остаётся только своя версия */}
-        <OnlyMobile>
-          <ul className="after-h2 flex flex-col gap-14 md:hidden">
-            {shows.map((show) => (
-              <li key={show.id}>
-                <ShowMobile show={show} />
-              </li>
-            ))}
-            {textShows.map((show) => (
-              <li key={show.id} className="-mt-8">
-                <ShowTextCard show={show} popup />
-              </li>
-            ))}
-          </ul>
-        </OnlyMobile>
+        <ShowsList />
+      </div>
+    </section>
+  );
+}
 
-        <OnlyDesktop>
-        <BlurIn
-          as="ul"
-          childSelector="li"
-          stagger={0.12}
-          // с 1024px все показы в один ряд (колонок столько, сколько показов)
-          className="after-h2 hidden grid-cols-2 items-start md:grid gap-card-rows lg:grid-cols-[repeat(var(--shows),minmax(0,1fr))]"
-          style={{ ["--shows" as string]: site.shows.length }}
-        >
-          {/* «лесенка» только когда все 4 показа с фото; иначе ровный ряд, текстовые карточки рядом */}
-          {shows.map((show, i) => (
-            <li key={show.id} className={textShows.length ? "" : i % 2 === 1 ? "md:mt-16 lg:mt-0" : ""}>
-              <div style={{ ["--step" as string]: i }} className={textShows.length ? "" : "lg:mt-[calc(var(--step)*48px)]"}>
-                <ShowCard show={show} popup />
-              </div>
+/** Список показов: мобайл - столбиком по одному фото с подписью, с 768px - карточки (на главной и в «Достижениях»). */
+export function ShowsList() {
+  // показы с фото - карточками с фото; без фото - текстовыми карточками ниже (без пустых рамок)
+  const shows = site.shows.filter((x) => showPhotos(x).length > 0);
+  const textShows = site.shows.filter((x) => showPhotos(x).length === 0);
+  return (
+    <>
+      {/* мобайл: 4 показа, по одному фото с подписью; десктоп - карточки показов, как было. В DOM остаётся только своя версия */}
+      <OnlyMobile>
+        <ul className="after-h2 flex flex-col gap-14 md:hidden">
+          {shows.map((show) => (
+            <li key={show.id}>
+              <ShowMobile show={show} />
             </li>
           ))}
           {textShows.map((show) => (
-            <li key={show.id}>
+            <li key={show.id} className="-mt-8">
               <ShowTextCard show={show} popup />
             </li>
           ))}
-        </BlurIn>
-        </OnlyDesktop>
-      </div>
-    </section>
+        </ul>
+      </OnlyMobile>
+
+      <OnlyDesktop>
+      <BlurIn
+        as="ul"
+        childSelector="li"
+        stagger={0.12}
+        // с 1024px все показы в один ряд (колонок столько, сколько показов)
+        className="after-h2 hidden grid-cols-2 items-start md:grid gap-card-rows lg:grid-cols-[repeat(var(--shows),minmax(0,1fr))]"
+        style={{ ["--shows" as string]: site.shows.length }}
+      >
+        {/* «лесенка» только когда все 4 показа с фото; иначе ровный ряд, текстовые карточки рядом */}
+        {shows.map((show, i) => (
+          <li key={show.id} className={textShows.length ? "" : i % 2 === 1 ? "md:mt-16 lg:mt-0" : ""}>
+            <div style={{ ["--step" as string]: i }} className={textShows.length ? "" : "lg:mt-[calc(var(--step)*48px)]"}>
+              <ShowCard show={show} popup />
+            </div>
+          </li>
+        ))}
+        {textShows.map((show) => (
+          <li key={show.id}>
+            <ShowTextCard show={show} popup />
+          </li>
+        ))}
+      </BlurIn>
+      </OnlyDesktop>
+    </>
   );
 }
