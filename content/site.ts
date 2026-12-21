@@ -428,8 +428,8 @@ const siteRaw = {
     {
       id: "tilaeva",
       name: "Тилаева Дильназ",
-      role: "Преподаватель дефиле и этикета",
-      facts: ["Miss Eurasia 2023, Miss Kazakhstan 2022", "Топ-модель, опыт 9 лет"],
+      role: "Преподаватель дефиле",
+      facts: ["Miss Kazakhstan 2026", "Miss Universe Kazakhstan 2027", "Miss Earth runner-up 2023", "Miss Earth Kazakhstan 2022", "1st vice Miss Almaty 2022"],
       image: img("ama/team-tilaeva.jpg"),
       imagePosition: "50% 18%",
     },
