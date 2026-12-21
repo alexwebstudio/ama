@@ -8,5 +8,5 @@ export const metadata: Metadata = { ...meta({ title: site.terms.seoTitle, descri
 
 export default function TermsPage() {
   const t = site.terms;
-  return <LegalPage title={t.title} sections={t.sections} back={t.back} />;
+  return <LegalPage title={t.title} edition={t.edition} sections={t.sections} back={t.back} />;
 }
