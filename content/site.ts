@@ -283,9 +283,9 @@ const siteRaw = {
         "Готовность к кастингам и отборам на показы",
       ],
       teacherIds: ["titova", "tilaeva", "sapozhnikova"],
-      image: img("ama/defile-vogue-cover.jpg"),
-      imageAlt: "Ученица академии на обложке Vogue Brasil × Fashion Factor, октябрь 2024",
-      imagePosition: "50% 0%",
+      image: PH,
+      imageAlt: "Ученица в костюме позирует со стулом",
+      imagePosition: "50% 35%",
       gallery: [
         { src: img("ama/show-runway-kid-trench.jpg"), alt: "Ученица в тренче на подиуме", position: "50% 30%" },
         { src: img("ama/show-paris-runway.jpg"), alt: "Проход модели на показе в Париже", position: "50% 25%" },
