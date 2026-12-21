@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { site, hasPhoto } from "@/content/site";
-import { ShowLink } from "@/components/shows/ShowLink";
+import { ShowsList } from "@/components/sections/Shows";
 import { Heading } from "@/components/ui/Heading";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { FadeReveal } from "@/components/motion/FadeReveal";
@@ -68,47 +68,13 @@ export function Reach() {
   );
 }
 
-/** Показы: галереи друг под другом - название (открывает попап показа) и город, золотая линия, ровная сетка фото 4:5. */
+/** Показы: такие же карточки, как на главной (фото, номер, название, город, «Подробнее →»); карточка открывает попап показа. */
 export function ShowGalleries() {
   return (
     <section className="section">
       <div className="container-x">
         <Heading text={p.showsTitle} className="t-h2" />
-        <div className="after-h2 flex flex-col gap-[var(--block-gap)]">
-          {site.shows.map((show) => {
-            // фото, уже стоящие в «Публикациях» на этой же странице, второй раз не показываем
-            const photos = show.gallery.filter((src) => hasPhoto(src) && !p.publications.some((x) => x.image === src));
-            return (
-            <article key={show.id}>
-              <div className="flex flex-col items-center gap-2 text-center md:items-start md:text-left">
-                <h3 className="t-h3">
-                  <ShowLink id={show.id} className="hover-fill-host">
-                    {show.title}
-                  </ShowLink>
-                </h3>
-                <span className="t-label text-ink-soft">{show.place}</span>
-              </div>
-              <div aria-hidden="true" className="rule-gold mx-auto mt-4 w-[120px] md:mx-0" />
-              {photos.length > 0 && (
-              <BlurIn as="ul" childSelector="li" className="mt-6 grid grid-cols-2 gap-card lg:grid-cols-4">
-                {photos.map((src, i) => (
-                  <li key={`${i}-${src}`} className="relative aspect-[4/5] overflow-hidden rounded-card bg-surface">
-                    <Image
-                      src={src}
-                      alt={`${show.title}, ${site.ui.photoOf(i + 1, photos.length)}`}
-                      fill
-                      sizes="(min-width: 1024px) 25vw, 50vw"
-                      data-blur-scale=""
-                      className="content-img object-cover"
-                    />
-                  </li>
-                ))}
-              </BlurIn>
-              )}
-            </article>
-            );
-          })}
-        </div>
+        <ShowsList />
       </div>
     </section>
   );
