@@ -57,7 +57,7 @@ export function MapEmbed({ className = "" }: { className?: string }) {
         href={c.gis2Url}
         target="_blank"
         rel="noopener"
-        className="btn btn--primary absolute bottom-4 left-1/2 z-20 -translate-x-1/2 md:top-3 md:bottom-auto md:left-3 md:translate-x-0"
+        className="btn btn--map absolute bottom-4 left-1/2 z-20 -translate-x-1/2 md:top-3 md:bottom-auto md:left-3 md:translate-x-0"
       >
         <span>{site.ui.openIn2gis}</span>
         <span className="btn__arrow" aria-hidden="true">

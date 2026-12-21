@@ -345,6 +345,8 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
 /* Primary - как золотая кнопка ниже (.btn--gold): золото --gold, при наведении фон пропадает, обводка 1px шампань (--accent) */
 /* Outline - служебная кнопка-пилюля (404, оплата) */
 .btn--outline { border: 1px solid var(--line); color: var(--ink); }
+/* Map - кнопка «Маршрут» поверх светлой карты: тёмный фон (как у круглых стрелок на фото) и золотая обводка */
+.btn--map { background: rgba(18, 17, 16, .94); border: 1px solid var(--accent); color: var(--ink); }
 @media (hover: hover) {
   .btn--outline:hover:not(:disabled) { border-color: transparent; color: var(--on-accent); }
   /* текстовые кнопки-ссылки: при наведении золото */
@@ -673,6 +675,10 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
   .group:hover .gold-fill::before { opacity: 1; }
   .gold-fill:hover, .group:hover .gold-fill { color: var(--on-accent); border-color: transparent; }
 }
+
+/* «Маршрут» на карте: при наведении без золотого слоя и без анимации цвета - кнопка не меняется */
+.btn.btn--map { transition: none; }
+.btn.btn--map::before { display: none; }
 
 /* Золотая кнопка (попапы программ и все бывшие белые: primary, inverse) - наоборот: сразу золото,
    при наведении прозрачный фон и обводка 1px шампань (--accent) */
