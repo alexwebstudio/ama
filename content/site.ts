@@ -236,9 +236,9 @@ const siteRaw = {
      * Фото пришлёт заказчик: заменить PH на img("ama/<файл>.jpg").
      */
     tiles: [
-      { title: "Fashion Week", text: "Показы в Милане, Париже и Дубае", icon: "sparkles", href: "/achievements", image: PH, imageAlt: "Fashion Week: ученики академии на подиуме" },
-      { title: "Программы", text: "Дефиле, актёрское мастерство, фото", icon: "clapper", href: "/programs", image: PH, imageAlt: "Программы академии" },
-      { title: "Команда", text: "Топ-модели и Miss Eurasia", icon: "users", href: "/teachers", image: PH, imageAlt: "Преподаватели академии" },
+      { title: "Fashion Week", text: "Показы за рубежом", icon: "sparkles", href: "/achievements", image: PH, imageAlt: "Fashion Week: ученики академии на подиуме" },
+      { title: "Программы", text: "Дефиле, актёрское мастерство, фото\u00ADпозирование, макияж", icon: "clapper", href: "/programs", image: PH, imageAlt: "Программы академии" },
+      { title: "Команда", text: "Топ-преподаватели в фэшн-индустрии", icon: "users", href: "/teachers", image: PH, imageAlt: "Преподаватели академии" },
       { title: "Расписание и цены", text: "Группы по возрасту и цены", icon: "calendar", href: "/#schedule", image: PH, imageAlt: "Расписание и цены" },
     ] as const,
     cta: "Подробнее об академии",
