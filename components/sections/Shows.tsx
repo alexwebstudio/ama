@@ -99,7 +99,7 @@ export function Shows() {
     <section id="shows" className="section">
       <div className="container-x">
         <div className="flex flex-col items-center gap-8 md:flex-row md:items-end md:justify-between md:gap-10">
-          <Heading text={showsSection.title} className="t-h2 md:m-0" />
+          <Heading text={showsSection.title} className="t-h2 h2-fit [--fit:0.1057] md:m-0" />
           <Button href="/achievements" className="btn-main shrink-0 md:w-auto">
             {site.ui.allAchievements}
           </Button>
