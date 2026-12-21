@@ -6,18 +6,21 @@ import { Heading } from "@/components/ui/Heading";
 export function LegalPage({
   title,
   edition,
+  titleClassName = "",
   sections,
   back,
 }: {
   title: string;
   edition?: string;
+  /** доп. классы заголовка (мобайл: h2-fit для длинного слова) */
+  titleClassName?: string;
   sections: { title: string; text: string | string[] }[];
   back: string;
 }) {
   return (
     <section id="top" className="section pt-[160px] md:pt-[180px] lg:pt-[200px]">
       <div className="container-x">
-        <Heading text={title} as="h1" className="t-h2 max-w-[18ch]" animate={false} />
+        <Heading text={title} as="h1" className={`t-h2 md:max-w-[18ch] ${titleClassName}`} animate={false} />
         <div className="after-h2 flex max-w-[64ch] flex-col gap-8">
           {edition && <p className="t-small text-ink-soft">{edition}</p>}
           {sections.map((s) => (

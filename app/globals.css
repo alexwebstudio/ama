@@ -92,7 +92,7 @@
 /* мобайл (до 767px): минимальный размер текста 13px */
 @media (max-width: 767px) {
   :root {
-    --fs-h1: 46px; --fs-h1-page: min(40px, 10.5vw); --fs-h2: min(34px, 9vw); --fs-h3: 22px; --fs-lead: 17px;
+    --fs-h1: 46px; --fs-h1-page: min(40px, 10.5vw); --fs-h2: min(40px, 10.5vw); --fs-h3: 22px; --fs-lead: 17px;
     --fs-btn: 13px; --fs-stat: 44px; --fs-price: 36px; /* цифры меньше H1 (46px): H1 - самый крупный текст */
   }
 }
@@ -255,6 +255,11 @@ input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit
 /* мобайл: длинные слова в H2 переносятся, а не вылезают за край */
 /* заголовки не переносятся по слогам («МЕЖ-ДУНАРОДНЫХ»): длинное слово на 360px - через уменьшение кегля (--fs-h2 clamp) */
 h1, h2, h3, .t-h1, .t-h1-page, .t-h2, .t-h3 { hyphens: none; -webkit-hyphens: none; overflow-wrap: normal; word-break: normal; }
+/* мобайл: H2 с длинным неразрывным куском («НА МЕЖДУНАРОДНЫХ», «КОНФИДЕНЦИАЛЬНОСТИ») уменьшается ровно настолько,
+   чтобы кусок влез в ширину контейнера; --fit = 0.97 × 40 / ширина куска при 40px. Остальные H2 - как --fs-h2 */
+@media (max-width: 767px) {
+  .h2-fit { font-size: min(var(--fs-h2), calc((100vw - 2 * var(--gutter)) * var(--fit, 1))); }
+}
 
 /* Цифры - Manrope 200, табличные (статистика, номера, цены, суммы); размер - токеном */
 .font-num, .t-num, .t-stat, .t-price {
