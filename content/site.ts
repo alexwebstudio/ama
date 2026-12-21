@@ -372,7 +372,7 @@ const siteRaw = {
       about: "Ученики American Modeling Academy на подиуме Dubai Fashion Factor в Дубае.",
     },
     {
-      id: "turkiye", num: "02", title: "Türkiye Fashion Week", place: "Стамбул", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
+      id: "turkiye", num: "02", title: "Türkiye Fashion Week", place: "Стамбул", images: [img("ama/show-runway-adult.jpg")], gallery: [img("ama/show-runway-adult.jpg")],
       about: "Ученики American Modeling Academy на подиуме Türkiye Fashion Week в Стамбуле.",
     },
     {
@@ -391,8 +391,7 @@ const siteRaw = {
       about: "Ученики American Modeling Academy на показе в Париже.",
     },
     {
-      // TODO: название показа от заказчика
-      id: "milan", num: "05", title: "Милан", place: "Италия", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
+      id: "milan", num: "05", title: "Milan Fashion Week", place: "Италия", images: [img("ama/show-paris-runway.jpg")], gallery: [img("ama/show-paris-runway.jpg")],
       about: "Ученики American Modeling Academy на показе в Милане.",
     },
   ] satisfies Show[],
