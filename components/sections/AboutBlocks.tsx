@@ -72,7 +72,7 @@ export function ForWhom({ title = a.forWhomTitle, className = "section pt-0 md:p
               className="m-center flex flex-col justify-between gap-10 rounded-card bg-surface p-card md:min-h-[380px]"
             >
               <div>
-                {/* мобайл: шапка карточки как на главной - «Дети 3,5-9 лет» одной строкой и золотая черта, без крупных цифр над заголовком блока */}
+                {/* мобайл: шапка карточки как на главной - «Дети 4-9 лет» одной строкой и золотая черта, без крупных цифр над заголовком блока */}
                 <h3 className="t-h3">
                   {card.title}
                   <span className="md:hidden"> {card.ages}</span>
