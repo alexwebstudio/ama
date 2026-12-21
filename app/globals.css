@@ -671,6 +671,10 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
   .gold-fill:hover, .group:hover .gold-fill { color: var(--on-accent); border-color: transparent; }
 }
 
+/* «Маршрут» на карте: при наведении без золотого слоя и без анимации цвета - кнопка не меняется */
+.btn.btn--map { transition: none; }
+.btn.btn--map::before { display: none; }
+
 /* Золотая кнопка (попапы программ и все бывшие белые: primary, inverse) - наоборот: сразу золото,
    при наведении прозрачный фон и обводка 1px шампань (--accent) */
 .btn--gold, .btn--primary, .btn--inverse { border: 1px solid transparent; color: var(--on-accent); }
