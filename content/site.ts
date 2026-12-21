@@ -94,6 +94,8 @@ export type Show = {
   gallery: string[];
   /** своё кадрирование фото в галерее попапа (src → object-position); по умолчанию "50% 25%" */
   galleryPosition?: Record<string, string>;
+  /** кадрирование фото мобильной карточки показа (4:3); по умолчанию "50% 20%" */
+  cardPosition?: string;
   /** текст в попапе показа на главной */
   about: string;
 };
@@ -377,6 +379,7 @@ const siteRaw = {
       id: "kfd", num: "03", title: "Kazakhstan Fashion Day", place: "Алматы",
       images: [img("ama/show-kfd-1.jpg"), img("ama/show-kfd-3.jpg"), img("ama/show-kfd-2.jpg")],
       gallery: [1, 2, 3, 4, 5, 6].map((n) => img(`ama/show-kfd-${n}.jpg`)),
+      cardPosition: "50% 65%",
       // вертикальные кадры: модель в нижней половине, сверху потолок с прожекторами - кадрируем по модели
       galleryPosition: Object.fromEntries(([[1, "50% 85%"], [2, "50% 80%"], [3, "50% 78%"], [4, "50% 78%"], [5, "50% 100%"], [6, "50% 100%"]] as const).map(([n, p]) => [img(`ama/show-kfd-${n}.jpg`), p])),
       about: "Ученики American Modeling Academy на подиуме Kazakhstan Fashion Day в Алматы.",
