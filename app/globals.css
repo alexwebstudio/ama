@@ -344,7 +344,6 @@ html.js-wait [data-anim]:not([data-anim-ready]) { visibility: hidden; }
 .btn--map { background: rgba(18, 17, 16, .94); border: 1px solid var(--accent); color: var(--ink); }
 @media (hover: hover) {
   .btn--outline:hover:not(:disabled) { border-color: transparent; color: var(--on-accent); }
-  .btn--map:hover { color: var(--accent); }
   /* текстовые кнопки-ссылки: при наведении золото */
   .btn-link { transition: var(--btn-transition); }
   .btn-link:hover { color: var(--accent); }
