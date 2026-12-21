@@ -236,10 +236,10 @@ const siteRaw = {
      * Картинки: золотые иконки на фоне карточки (сгенерированы, нарезаны из одного набора).
      */
     tiles: [
-      { title: "Fashion Week", text: "Показы за рубежом", icon: "sparkles", href: "/achievements", image: img("ama/tile-fashion-week.jpg"), imageAlt: "Иконка: подиум под прожекторами" },
-      { title: "Программы", text: "Дефиле, актёрское мастерство, фото\u00ADпозирование, макияж", icon: "clapper", href: "/programs", image: img("ama/tile-programs.jpg"), imageAlt: "Иконка: хлопушка, вешалка и фотоаппарат" },
-      { title: "Команда", text: "Топ-преподаватели в фэшн-индустрии", icon: "users", href: "/teachers", image: img("ama/tile-team.jpg"), imageAlt: "Иконка: лавровый венок с короной" },
-      { title: "Расписание и цены", text: "Группы по возрасту и цены", icon: "calendar", href: "/#schedule", image: img("ama/tile-schedule.jpg"), imageAlt: "Иконка: календарь, часы и ценник" },
+      { title: "Fashion Week", text: "Показы за рубежом", icon: "sparkles", href: "/achievements", image: img("ama/tile-fashion-week.png"), imageAlt: "Иконка: подиум под прожекторами" },
+      { title: "Программы", text: "Дефиле, актёрское мастерство, фото\u00ADпозирование, макияж", icon: "clapper", href: "/programs", image: img("ama/tile-programs.png"), imageAlt: "Иконка: хлопушка, вешалка и фотоаппарат" },
+      { title: "Команда", text: "Топ-преподаватели в фэшн-индустрии", icon: "users", href: "/teachers", image: img("ama/tile-team.png"), imageAlt: "Иконка: лавровый венок с короной" },
+      { title: "Расписание и цены", text: "Группы по возрасту и цены", icon: "calendar", href: "/#schedule", image: img("ama/tile-schedule.png"), imageAlt: "Иконка: календарь, часы и ценник" },
     ] as const,
     cta: "Подробнее об академии",
   },
