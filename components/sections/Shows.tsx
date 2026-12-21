@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/Button";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { OnlyMobile, OnlyDesktop } from "@/components/ui/Only";
 import { ShowLink } from "@/components/shows/ShowLink";
-import { Arrow } from "@/components/ui/Arrow";
-import { HoverFill } from "@/components/ui/HoverFill";
 
 /** Карточка ведёт на страницу показа; на главной (popup) - открывает попап показа. */
 function CardLink({ show, popup, className, children }: { show: Show; popup?: boolean; className: string; children: React.ReactNode }) {
@@ -22,16 +20,6 @@ function CardLink({ show, popup, className, children }: { show: Show; popup?: bo
   );
 }
 
-/** «Подробнее →» под городом, как у карточек программ: видно, что карточка открывается. */
-function More({ className = "" }: { className?: string }) {
-  return (
-    <span className={`btn-link mt-6 ${className}`}>
-      <HoverFill>{site.programsPage.more}</HoverFill>
-      <Arrow dir="right" />
-    </span>
-  );
-}
-
 /** Фото показа без заглушек «Здесь будет фото». */
 export const showPhotos = (show: Show) => show.images.filter(hasPhoto);
 
@@ -39,12 +27,11 @@ export const showPhotos = (show: Show) => show.images.filter(hasPhoto);
 export function ShowTextCard({ show, headingAs = "h3", popup }: { show: Show; headingAs?: "h2" | "h3"; popup?: boolean }) {
   const Title = headingAs;
   return (
-    <CardLink show={show} popup={popup} className="hover-fill-host m-center flex h-full flex-col rounded-card bg-surface p-card transition-colors duration-500 hover:bg-surface-2">
+    <CardLink show={show} popup={popup} className="m-center flex h-full flex-col rounded-card bg-surface p-card transition-colors duration-500 hover:bg-surface-2">
       <span className="t-num text-ink-soft">{show.num}</span>
       <Title className="t-h3 mt-1">{show.title}</Title>
       <div aria-hidden="true" className="rule-gold mx-auto mt-3 w-16 md:mx-0" />
       <p className="t-label mt-3 text-ink-soft">{show.place}</p>
-      <More className="self-center md:self-start" />
     </CardLink>
   );
 }
@@ -55,7 +42,7 @@ export function ShowCard({ show, headingAs = "h3", popup }: { show: Show; headin
   const photos = showPhotos(show);
   if (!photos.length) return <ShowTextCard show={show} headingAs={headingAs} popup={popup} />;
   return (
-    <CardLink show={show} popup={popup} className="photo-card-host hover-fill-host group block">
+    <CardLink show={show} popup={popup} className="photo-card-host group block">
       <div className="photo-card aspect-[3/4] bg-surface">
         <div className="photo-card__zoom">
           <Image
@@ -73,7 +60,6 @@ export function ShowCard({ show, headingAs = "h3", popup }: { show: Show; headin
         <Title className="t-h3 mt-1">{show.title}</Title>
         <div aria-hidden="true" className="rule-gold mx-auto mt-3 w-16 md:mx-0 md:w-[120px]" />
         <p className="t-label mt-3 text-ink-soft">{show.place}</p>
-        <More />
       </div>
     </CardLink>
   );
@@ -83,16 +69,21 @@ export function ShowCard({ show, headingAs = "h3", popup }: { show: Show; headin
 function ShowMobile({ show }: { show: Show }) {
   const src = showPhotos(show)[0];
   return (
-    <CardLink show={show} popup className="hover-fill-host block">
+    <CardLink show={show} popup className="block">
       <div className="photo-card aspect-[4/3] bg-surface">
         {/* фото с подиума вертикальные: в кадре 4:3 держим верх (голова и образ), а не середину */}
         <Image src={src} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover" style={{ objectPosition: show.cardPosition ?? "50% 20%" }} />
+        {/* стрелка в правом верхнем углу, как у карточек программ: видно, что карточка открывается */}
+        <span aria-hidden="true" className="pcard-arrow">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </span>
       </div>
       <div className="m-center mt-4">
         <span className="t-num text-ink-soft">{show.num}</span>
         <h3 className="t-h3 mt-1">{show.title}</h3>
         <p className="t-label mt-2 text-ink-soft">{show.place}</p>
-        <More />
       </div>
     </CardLink>
   );
