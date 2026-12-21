@@ -384,8 +384,7 @@ const siteRaw = {
       about: "Ученики American Modeling Academy на показе в Париже.",
     },
     {
-      // TODO: название показа от заказчика
-      id: "milan", num: "05", title: "Милан", place: "Италия", images: [img("ama/show-paris-runway.jpg")], gallery: [img("ama/show-paris-runway.jpg")],
+      id: "milan", num: "05", title: "Milan Fashion Week", place: "Италия", images: [img("ama/show-paris-runway.jpg")], gallery: [img("ama/show-paris-runway.jpg")],
       about: "Ученики American Modeling Academy на показе в Милане.",
     },
   ] satisfies Show[],
