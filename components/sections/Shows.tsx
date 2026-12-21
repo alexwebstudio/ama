@@ -72,7 +72,7 @@ function ShowMobile({ show }: { show: Show }) {
     <CardLink show={show} popup className="block">
       <div className="photo-card aspect-[4/3] bg-surface">
         {/* фото с подиума вертикальные: в кадре 4:3 держим верх (голова и образ), а не середину */}
-        <Image src={src} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover object-[50%_20%]" />
+        <Image src={src} alt={show.title} fill sizes="calc(100vw - 40px)" className="content-img object-cover" style={{ objectPosition: show.cardPosition ?? "50% 20%" }} />
       </div>
       <div className="m-center mt-4">
         <span className="t-num text-ink-soft">{show.num}</span>

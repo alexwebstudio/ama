@@ -109,7 +109,7 @@ export function ShowPopups() {
           <>
             <PopupGallery
               title={t.gallery(show.title)}
-              items={show.gallery.filter(hasPhoto).map((src, i, all) => ({ src, alt: `${show.title}, ${site.ui.photoOf(i + 1, all.length)}`, position: "50% 25%" }))}
+              items={show.gallery.filter(hasPhoto).map((src, i, all) => ({ src, alt: `${show.title}, ${site.ui.photoOf(i + 1, all.length)}`, position: show.galleryPosition?.[src] ?? "50% 25%" }))}
               active={active}
             />
             <ShowBody show={show} />
