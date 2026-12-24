@@ -688,7 +688,7 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
 
 /* ───────── Главная на мобайле: порядок блоков «про что это → решение → доверие и запись» ─────────
    Разметка (и десктоп) не меняется: Hero, Открой в себе модель, Для кого, Расписание, Программы, Подиумы, Команда,
-   Почему, Цены, Отзывы, Вопросы, Запись, Контакты. До 767px: Программы → Расписание → Цены, затем Подиумы и Почему. */
+   Почему, Цены, Отзывы, Вопросы, Запись, Контакты. До 767px: Программы → Расписание → Цены, затем Подиумы и Почему; в конце Контакты и карточка записи вместо формы. */
 @media (max-width: 767px) {
   .home-flow { display: flex; flex-direction: column; }
   .home-flow > #top { order: 1; }
@@ -701,6 +701,6 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
   .home-flow > #why { order: 8; }
   .home-flow > #reviews { order: 9; }
   .home-flow > #faq { order: 10; }
-  .home-flow > #booking { order: 11; }
-  .home-flow > #contacts { order: 12; }
+  .home-flow > #contacts { order: 11; }
+  .home-flow > #signup { order: 12; }
 }

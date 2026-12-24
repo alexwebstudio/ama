@@ -167,11 +167,11 @@ export function Contacts({ showTitle = true, shortOnMobile = false }: { showTitl
   );
 }
 
-/** CTA-блок внутренних страниц: карточка, всё по центру. */
-export function Cta() {
+/** CTA-блок внутренних страниц (и главной на мобайле): карточка, всё по центру. */
+export function Cta({ id = "contacts", className = "" }: { id?: string; className?: string }) {
   const t = site.cta;
   return (
-    <section id="contacts" className="section">
+    <section id={id} className={`section ${className}`}>
       <div className="container-x">
         <div className="flex flex-col items-center gap-8 rounded-card bg-surface p-card text-center md:flex-row md:items-end md:justify-between md:text-left">
           {/* десктоп: заголовок и описание сдвинуты вправо на 20px */}
