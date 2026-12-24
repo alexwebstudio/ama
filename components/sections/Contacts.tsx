@@ -89,13 +89,13 @@ function CardBody({ id }: { id: ContactCard["id"] }) {
   }
 }
 
-/** Главная, мобайл: одна карточка (адрес, часы, отдел продаж) и кнопка на страницу «Контакты». Без руководителя, соцсетей и карты. */
+/** Главная, мобайл: одна карточка: адрес, часы, отдел продаж, кнопка на страницу «Контакты». Без руководителя, соцсетей и карты. */
 function ContactsShort() {
   const c = site.contacts;
   const label = (id: ContactCard["id"]) => <span className="t-label mb-1 text-ink-soft">{c.cards.find((x) => x.id === id)?.label}</span>;
   const row = "m-center flex flex-col items-center py-5 first:pt-0 last:pb-0";
   return (
-    <BlurIn className="after-h2 flex flex-col gap-card md:hidden">
+    <BlurIn className="after-h2 md:hidden">
       <div className="divide-y divide-line rounded-card bg-surface p-card">
         <div className={row}>
           {label("address")}
@@ -112,10 +112,12 @@ function ContactsShort() {
           {label("sales")}
           <CardBody id="sales" />
         </div>
+        <div className={row}>
+          <Button href="/contacts" variant="outline" className="w-full">
+            {c.all}
+          </Button>
+        </div>
       </div>
-      <Button href="/contacts" variant="outline" className="w-full">
-        {c.all}
-      </Button>
     </BlurIn>
   );
 }
