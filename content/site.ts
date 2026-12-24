@@ -114,8 +114,6 @@ export type PriceCard = {
   dark?: boolean;
   priceNote?: string;
 };
-/** textShort - короткий текст для мобайла (если задан) */
-export type Step = { num: string; title: string; text: string; textShort?: string };
 export type Review = { text: string; name: string; rating: number };
 export type FaqItem = { q: string; a: string };
 export type AgeCard = { groupId: GroupId; title: string; ages: string; items: string[] };
@@ -803,13 +801,6 @@ const siteRaw = {
     ],
     historyImage: img("ama/hall-studio-2.jpg"),
     historyImageAlt: "Фотостудия академии: свет и циклорама",
-    stepsTitle: "Подход к обучению",
-    steps: [
-      { num: "01", title: "Диагностика", text: "Знакомимся, определяем уровень и цели. Подбираем программу: дефиле и позинг, фото и видео, актёрское мастерство.", textShort: "Знакомимся, определяем уровень и цели. Подбираем программу." },
-      { num: "02", title: "Группа по возрасту", text: "Занятия с ровесниками: малыши с 4 лет, подростки, PRO, взрослые и женская группа 45+. Многоуровневое обучение: программа растёт вместе с учеником.", textShort: "Занятия с ровесниками. Программа растёт вместе с учеником." },
-      { num: "03", title: "Практика", text: "Съёмки, дефиле, сцена. Ребёнок привыкает к камере и уверенно держится в кадре, получает навыки публичных выступлений: уверенная речь, сцена без страха.", textShort: "Съёмки, дефиле, сцена. Ребёнок привыкает к камере и уверенно держится в кадре." },
-      { num: "04", title: "Показы", text: "Отборы и выход на подиум: Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day, показы в Париже и Милане. Ученики попадают в fashion-журналы." },
-    ] satisfies Step[],
     forWhomTitle: "Для кого",
     forWhom: [
       {
