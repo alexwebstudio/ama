@@ -8,9 +8,11 @@ import Link from "next/link";
 /** Стрелка в углу карточки */
 function TileArrow() {
   return (
-    <svg aria-hidden="true" className="about-tile__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M7 17 17 7M9 7h8v8" />
-    </svg>
+    <span aria-hidden="true" className="about-tile__arrow">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M7 17 17 7M9 7h8v8" />
+      </svg>
+    </span>
   );
 }
 
@@ -25,7 +27,7 @@ export function About() {
     <section id="about" className="section">
       <div className="container-x">
         <div className="grid-x gap-y-[var(--block-gap)] lg:items-stretch">
-          <div className="col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-6 lg:items-start lg:text-left">
+          <div className="col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-6 lg:items-start lg:justify-center lg:text-left">
             <Heading text={about.title} className="t-h2 text-center lg:text-left" />
             {/* мобайл: короткий текст, полный - на /about; с 768px - полный, как было */}
             <FadeReveal childSelector="p" className="after-h2 flex max-w-[640px] flex-col gap-[18px]">
