@@ -326,13 +326,13 @@ const siteRaw = {
       ],
       teacherIds: ["shum"],
       // карточка - ролик со съёмки; фото с урока фотопозирования (фотограф Тамара Шум): порядок от заказчика
-      image: img("ama/video/photo-1.jpg"),
-      imageAlt: "Фотограф снимает ученицу академии в студии",
-      imagePosition: "50% 35%",
-      video: "/video/photo-card.mp4",
+      image: img("ama/video/photo-2.jpg"),
+      imageAlt: "Ученица в чёрном костюме позирует на съёмке в студии",
+      imagePosition: "50% 32%",
+      video: "/video/photo-2-card.mp4",
       gallery: [
-        { src: img("ama/video/photo-1.jpg"), alt: "Съёмка ученицы в белой юбке, за камерой фотограф", position: "50% 45%", video: "/video/photo-1.mp4" },
         { src: img("ama/video/photo-2.jpg"), alt: "Ученица в чёрном костюме позирует у стула", position: "50% 28%", video: "/video/photo-2.mp4" },
+        { src: img("ama/video/photo-1.jpg"), alt: "Съёмка ученицы в белой юбке, за камерой фотограф", position: "50% 45%", video: "/video/photo-1.mp4" },
         { src: img("ama/video/photo-3.jpg"), alt: "Маленькая ученица на съёмке в студии", position: "50% 50%", video: "/video/photo-3.mp4" },
         { src: img("ama/photo-red-fabric.jpg"), alt: "Ученица в красном платье на уроке фотопозирования, за ней летит красная ткань", position: "50% 35%" },
         { src: img("ama/photo-black-gloves.jpg"), alt: "Модель в чёрном платье и кружевных перчатках на стуле", position: "50% 25%" },
@@ -705,8 +705,7 @@ const siteRaw = {
     route: "Маршрут",
     address: "Алматы, ТД «ЦУМ», пр. Абылай хана, 62, 6 этаж",
     streetAddress: "пр. Абылай хана, 62, ТД «ЦУМ», 6 этаж",
-    // TODO: часы работы уточнить у заказчика (в договоре, презентации и 2ГИС их нет; итерация 20)
-    hours: "Уточняйте по телефону",
+    hours: { days: "Суббота и воскресенье", time: "с 10:30 до 14:30" },
     phones: [
       { label: "Отдел продаж", value: "+7 708 962 76 16", href: "tel:+77089627616" },
       { label: "Руководитель", value: "+7 777 122 28 49", href: "tel:+77771222849" },

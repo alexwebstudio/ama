@@ -22,8 +22,7 @@ function PopupBody({ p }: { p: Program }) {
   const section = "mt-6 md:mt-10";
   return (
     <div className="m-center relative px-5 pb-6 md:px-10 md:pb-10">
-      {/* на фото название заходит на нижний край, под видео стоит отдельно */}
-      <h2 id={`popup-${p.id}`} className={`t-h2 pointer-events-none relative ${p.gallery.some((g) => g.video) ? "mt-4 md:mt-6" : "-mt-12 md:-mt-14"}`}>
+      <h2 id={`popup-${p.id}`} className="t-h2 pointer-events-none relative -mt-12 md:-mt-14">
         {nbHyphen(p.title)}
       </h2>
       <ul aria-label={t.forWhomTitle} className="mt-4 flex flex-wrap gap-2 max-md:justify-center md:mt-6">

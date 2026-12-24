@@ -79,7 +79,12 @@ function CardBody({ id }: { id: ContactCard["id"] }) {
         </ExtLink>
       );
     case "hours":
-      return <span className="t-body">{c.hours}</span>;
+      return (
+        <>
+          <span className="t-body">{c.hours.days}</span>
+          <span className="t-body mt-1">{c.hours.time}</span>
+        </>
+      );
   }
 }
 
