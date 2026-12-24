@@ -161,6 +161,7 @@ const siteRaw = {
     skipToContent: "Перейти к содержанию",
     homeLabel: "American Modeling Academy, на главную",
     home: "Главная",
+    toHome: "На главную",
     breadcrumbs: "Хлебные крошки",
     mapHint: "Нажмите, чтобы двигать карту",
     openIn2gis: "Маршрут",

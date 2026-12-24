@@ -80,8 +80,9 @@ function targetFor(mode: Mode, desktop: boolean, cw: number, vh: number) {
   }
   // мобайл: кнопка «Записаться» в шапке во всех состояниях, кроме раскрытой панели (там своя CTA)
   if (mode === "panel") return { top: 12, width: cw - 24, height: Math.min(680, vh - 24), borderRadius: 24, glass: 1, padL: 20, padR: 6, btn: 0 };
-  if (mode === "top") return { top: 8, width: cw, height: 56, borderRadius: 0, glass: 0, padL: 20, padR: 8, btn: 1 };
-  return { top: 12, width: cw - 24, height: 56, borderRadius: 24, glass: 0, padL: 20, padR: 6, btn: 1 };
+  // круглые кнопки: кружок в 20px от края экрана и вверху страницы, и при прокрутке
+  if (mode === "top") return { top: 8, width: cw, height: 56, borderRadius: 0, glass: 0, padL: 18, padR: 18, btn: 1 };
+  return { top: 12, width: cw - 24, height: 56, borderRadius: 24, glass: 0, padL: 6, padR: 6, btn: 1 };
 }
 
 export function Header() {
@@ -222,6 +223,11 @@ export function Header() {
   }, [menu, lenis, closeMenu]);
 
   const btnVisible = menu === "closed";
+  // мобайл: бургер в тёмном кружке; на внутренних слева ещё кружок со стрелкой и название страницы (есть в меню - показываем).
+  // В открытом меню кружков нет
+  const round = menu === "closed";
+  const back = round && !onHome;
+  const pageTitle = site.nav.find((n) => n.href === pathname)?.label;
 
   return (
     <>
@@ -253,14 +259,16 @@ export function Header() {
           ref={rowRef}
           className={`relative flex justify-between px-5 lg:h-full lg:items-center lg:px-10 ${menu === "closed" ? "h-14 items-center" : "h-24 items-start pt-6"}`}
         >
-          {/* логотип: на десктопе есть, на мобайле скрыт (место оставлено, чтобы кнопки не сдвинулись).
-              Мобайл, не главная: на месте логотипа кнопка «← Главная» */}
-          <div className="relative z-10 shrink-0">
+          {/* логотип: на десктопе есть, на мобайле скрыт (занимает место кружка, чтобы на 320px бургер не выталкивало за край).
+              Мобайл, не главная: на месте логотипа круглая кнопка со стрелкой, всегда ведёт на главную */}
+          <div className="relative z-10 shrink-0 max-lg:w-12">
             <HeaderLogo className="max-lg:invisible relative z-10 shrink-0" menuOpen={menu === "open"} top={menu !== "closed"} small={mode === "glass" || mode === "compact"} />
-            {!onHome && menu === "closed" && (
-              <Link href="/" className="home-back t-nav lg:hidden">
-                <Arrow dir="left" />
-                <span>{site.navHome.label}</span>
+            {/* заголовок страницы уже есть в H1, поэтому для дикторов надпись скрыта */}
+            {back && pageTitle && <span aria-hidden="true" className="header-page t-menu">{pageTitle}</span>}
+            {back && (
+              <Link href="/" aria-label={site.ui.toHome} className="absolute top-1/2 left-0 z-10 flex size-12 -translate-y-1/2 items-center justify-center lg:hidden">
+                <span aria-hidden="true" className="header-round" />
+                <Arrow dir="left" size={18} />
               </Link>
             )}
           </div>
@@ -310,19 +318,20 @@ export function Header() {
             <button
               ref={toggleRef}
               type="button"
-              className="flex size-12 items-center justify-center lg:hidden"
+              className="relative z-10 flex size-12 items-center justify-center lg:hidden"
               aria-expanded={menu === "open"}
               aria-controls="mobile-menu"
               aria-label={menu === "open" ? site.ui.close : site.ui.menu}
               onClick={() => (menu === "open" ? closeMenu() : setMenu("open"))}
             >
-              <span aria-hidden="true" className="relative block h-[9px] w-6">
+              {round && <span aria-hidden="true" className="header-round" />}
+              <span aria-hidden="true" className={`relative block h-[9px] ${round ? "w-[18px]" : "w-6"}`}>
                 <span
-                  className="absolute top-0 left-0 h-[1.5px] w-6 bg-current transition-transform duration-300"
+                  className="absolute top-0 left-0 h-[1.5px] w-full bg-current transition-transform duration-300"
                   style={{ transform: menu === "open" ? "translateY(3.75px) rotate(45deg)" : "none" }}
                 />
                 <span
-                  className="absolute bottom-0 left-0 h-[1.5px] w-6 bg-current transition-transform duration-300"
+                  className="absolute bottom-0 left-0 h-[1.5px] w-full bg-current transition-transform duration-300"
                   style={{ transform: menu === "open" ? "translateY(-3.75px) rotate(-45deg)" : "none" }}
                 />
               </span>
