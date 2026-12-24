@@ -59,6 +59,7 @@ export function About() {
                   <span aria-hidden="true" className="about-tile__shade" />
                   <span className="about-tile__body">
                     <span className="t-h3">{t.title}</span>
+                    <span className="t-small mt-1 block opacity-85">{t.text}</span>
                   </span>
                   <TileArrow />
                 </Link>

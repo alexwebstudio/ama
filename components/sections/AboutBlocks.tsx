@@ -141,7 +141,8 @@ export function Partners() {
         <Heading text={a.partnersTitle} className="t-h2" />
         <BlurIn as="ul" childSelector="li" stagger={0.03} className="after-h2 grid grid-cols-3 gap-2 md:gap-3">
           {a.partners.filter((p) => hasPhoto(p.logo)).map((p) => (
-            <li key={p.name} className="relative aspect-square min-w-0 overflow-hidden rounded-card border border-line bg-surface md:aspect-auto md:h-[120px]">
+            // последний один в ряду - по центру
+            <li key={p.name} className="relative aspect-square min-w-0 overflow-hidden rounded-card border border-line bg-surface md:aspect-auto md:h-[120px] last:nth-[3n+1]:col-start-2">
               <Image
                 src={p.logo!}
                 alt={p.name}

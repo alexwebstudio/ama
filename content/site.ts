@@ -102,8 +102,7 @@ export type Show = {
   /** текст в попапе показа на главной */
   about: string;
 };
-/** whole - показать кадр целиком, без обрезки (логотип журнала и подпись фотографа по краям) */
-export type Publication = { title: string; caption: string; image: string; whole?: boolean };
+export type Publication = { title: string; caption: string; image: string };
 export type Partner = { name: string; /** картинка карточки (пришлёт заказчик), пока PH - «Здесь будет фото»; name - только для alt */ logo?: string };
 export type GalleryItem = { src: string; alt: string };
 export type ReachCard = { value: string; label: string };
@@ -243,10 +242,10 @@ const siteRaw = {
      */
     // 4 фото-карточки и широкая «Команда» (одна общая картинка с 4 преподавателями, собрана по образцу заказчицы)
     tiles: [
-      { title: "Fashion Week", href: "/achievements", image: img("ama/show-runway-kid-trench.jpg"), imageAlt: "Ученица в тренче на подиуме", imagePosition: "50% 18%" },
-      { title: "Программы", href: "/programs", image: img("ama/photo-red-fabric.jpg"), imageAlt: "Ученица в красном платье на уроке фотопозирования", imagePosition: "50% 30%" },
-      { title: "Расписание", href: "/#schedule", image: img("ama/group-kids-studio.jpg"), imageAlt: "Группа учеников академии в студии", imagePosition: "50% 50%" },
-      { title: "Цены", href: "/#prices", image: img("ama/photo-black-gloves.jpg"), imageAlt: "Модель в чёрном платье и кружевных перчатках", imagePosition: "50% 15%" },
+      { title: "Fashion Week", text: "Показы за рубежом", href: "/achievements", image: img("ama/show-runway-kid-trench.jpg"), imageAlt: "Ученица в тренче на подиуме", imagePosition: "50% 18%" },
+      { title: "Программы", text: "Дефиле, фото и видео, актёрское", href: "/programs", image: img("ama/photo-red-fabric.jpg"), imageAlt: "Ученица в красном платье на уроке фотопозирования", imagePosition: "50% 30%" },
+      { title: "Расписание", text: "Группы по возрасту", href: "/#schedule", image: img("ama/group-kids-studio.jpg"), imageAlt: "Группа учеников академии в студии", imagePosition: "50% 50%" },
+      { title: "Цены", text: "Пробное, месяц и 3 месяца", href: "/#prices", image: img("ama/photo-black-gloves.jpg"), imageAlt: "Модель в чёрном платье и кружевных перчатках", imagePosition: "50% 15%" },
     ],
     teamTile: {
       title: "Команда",
@@ -922,7 +921,7 @@ const siteRaw = {
     publicationsTitle: "Публикации",
     publications: [
       { title: "Vogue Brasil × Fashion Factor", caption: "Обложка, октябрь 2024", image: img("ama/vogue-fashion-factor.jpg") },
-      { title: "ELLE", caption: "Показ IQ Collection by Besmertnova", image: img("ama/elle-iq-besmertnova.jpg"), whole: true },
+      { title: "ELLE", caption: "Показ IQ Collection by Besmertnova", image: img("ama/elle-iq-besmertnova.jpg") },
     ] satisfies Publication[],
     reachTitle: "Охваты",
     // TODO: скриншоты статистики Instagram/TikTok - от заказчика (пока кадры из прототипа)

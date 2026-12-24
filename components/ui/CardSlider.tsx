@@ -8,7 +8,7 @@ import { SlideArrows } from "./SlideArrows";
  * Слайдер карточек («Пространство», «Публикации»): один слайд на экране, листает человек -
  * стрелками (как в попапах) или свайпом. Сам не листается. Один слайд - без стрелок.
  */
-export function CardSlider({ label, lowArrows, children }: { /** подпись для экранных дикторов */ label: string; /** стрелки снизу справа */ lowArrows?: boolean; children: ReactNode }) {
+export function CardSlider({ label, children }: { /** подпись для экранных дикторов */ label: string; children: ReactNode }) {
   const track = useRef<HTMLUListElement>(null);
   const target = useRef<number | null>(null);
   const count = Children.count(children);
@@ -42,7 +42,7 @@ export function CardSlider({ label, lowArrows, children }: { /** подпись 
           <li className="w-full shrink-0 snap-start">{slide}</li>
         ))}
       </ul>
-      {count > 1 && <SlideArrows onPrev={move(-1)} onNext={move(1)} low={lowArrows} />}
+      {count > 1 && <SlideArrows onPrev={move(-1)} onNext={move(1)} />}
     </div>
   );
 }
