@@ -39,7 +39,7 @@ export type Program = {
   imagePosition: string;
   /** ролик на карточке вместо фото (image - заставка, пока ролик не загружен) */
   video?: string;
-  /** галерея в попапе; position - кадр на мобайле (с 768px фото 2:3 видно целиком); video - ролик, src - его заставка */
+  /** галерея в попапе; position - кадр на мобайле (с 768px фото 2:3 видно целиком); video - ролик на всю рамку, src - его заставка */
   gallery: { src: string; alt: string; position?: string; video?: string }[];
 };
 
@@ -241,7 +241,7 @@ const siteRaw = {
      * Мобайл (до 768px): вместо фото и преимуществ - 4 карточки-ссылки сеткой 2×2.
      * Картинки: золотые иконки на фоне карточки (сгенерированы, нарезаны из одного набора).
      */
-    // 4 фото-карточки и широкая «Команда» (4 полосы: 1 и 2 вырезаны из образца заказчицы, 3 и 4 - из фото преподавателей)
+    // 4 фото-карточки и широкая «Команда» (одна общая картинка с 4 преподавателями, собрана по образцу заказчицы)
     tiles: [
       { title: "Fashion Week", href: "/achievements", image: img("ama/show-runway-kid-trench.jpg"), imageAlt: "Ученица в тренче на подиуме", imagePosition: "50% 18%" },
       { title: "Программы", href: "/programs", image: img("ama/photo-red-fabric.jpg"), imageAlt: "Ученица в красном платье на уроке фотопозирования", imagePosition: "50% 30%" },
@@ -252,12 +252,8 @@ const siteRaw = {
       title: "Команда",
       text: "Топ-преподаватели фэшн-индустрии",
       href: "/teachers",
-      images: [
-        { src: img("ama/team-strip-1.jpg"), alt: "Титова Ольга" },
-        { src: img("ama/team-strip-2.jpg"), alt: "Тилаева Дильназ" },
-        { src: img("ama/team-strip-3.jpg"), alt: "Сапожникова Ангелина" },
-        { src: img("ama/team-strip-4.jpg"), alt: "Казначеева Назугум" },
-      ],
+      image: img("ama/team-tile.jpg"),
+      imageAlt: "Преподаватели академии: Титова Ольга, Тилаева Дильназ, Сапожникова Ангелина, Казначеева Назугум",
     },
     cta: "Подробнее об академии",
   },
@@ -303,9 +299,9 @@ const siteRaw = {
       imagePosition: "50% 38%",
       video: "/video/defile-card.mp4",
       gallery: [
-        { src: img("ama/video/defile-1.jpg"), alt: "Преподаватель показывает проход двум ученицам", video: "/video/defile-1.mp4" },
-        { src: img("ama/video/defile-2.jpg"), alt: "Ученицы тренируют осанку с палками на линии", video: "/video/defile-2.mp4" },
-        { src: img("ama/video/defile-3.jpg"), alt: "Проходы учениц на камеру", video: "/video/defile-3.mp4" },
+        { src: img("ama/video/defile-1.jpg"), alt: "Преподаватель показывает проход двум ученицам", position: "50% 58%", video: "/video/defile-1.mp4" },
+        { src: img("ama/video/defile-2.jpg"), alt: "Ученицы тренируют осанку с палками на линии", position: "50% 50%", video: "/video/defile-2.mp4" },
+        { src: img("ama/video/defile-3.jpg"), alt: "Проходы учениц на камеру", position: "50% 15%", video: "/video/defile-3.mp4" },
       ],
     },
     {
@@ -330,14 +326,15 @@ const siteRaw = {
         "Понимание, как работать с фотографом",
       ],
       teacherIds: ["shum"],
-      // фото с урока фотопозирования (фотограф Тамара Шум): порядок от заказчика
-      image: img("ama/photo-red-fabric.jpg"),
-      imageAlt: "Ученица в красном платье на уроке фотопозирования, за ней летит красная ткань",
-      imagePosition: "50% 22%",
+      // карточка - ролик со съёмки; фото с урока фотопозирования (фотограф Тамара Шум): порядок от заказчика
+      image: img("ama/video/photo-1.jpg"),
+      imageAlt: "Фотограф снимает ученицу академии в студии",
+      imagePosition: "50% 35%",
+      video: "/video/photo-card.mp4",
       gallery: [
-        { src: img("ama/video/photo-1.jpg"), alt: "Съёмка ученицы в белой юбке, за камерой фотограф", video: "/video/photo-1.mp4" },
-        { src: img("ama/video/photo-2.jpg"), alt: "Ученица в чёрном костюме позирует у стула", video: "/video/photo-2.mp4" },
-        { src: img("ama/video/photo-3.jpg"), alt: "Маленькая ученица на съёмке в студии", video: "/video/photo-3.mp4" },
+        { src: img("ama/video/photo-1.jpg"), alt: "Съёмка ученицы в белой юбке, за камерой фотограф", position: "50% 45%", video: "/video/photo-1.mp4" },
+        { src: img("ama/video/photo-2.jpg"), alt: "Ученица в чёрном костюме позирует у стула", position: "50% 28%", video: "/video/photo-2.mp4" },
+        { src: img("ama/video/photo-3.jpg"), alt: "Маленькая ученица на съёмке в студии", position: "50% 50%", video: "/video/photo-3.mp4" },
         { src: img("ama/photo-red-fabric.jpg"), alt: "Ученица в красном платье на уроке фотопозирования, за ней летит красная ткань", position: "50% 35%" },
         { src: img("ama/photo-black-gloves.jpg"), alt: "Модель в чёрном платье и кружевных перчатках на стуле", position: "50% 25%" },
         { src: img("ama/photo-boy-stool.jpg"), alt: "Ученик в кожаном плаще и кепке на высоком стуле", position: "50% 35%" },
@@ -375,9 +372,9 @@ const siteRaw = {
       imagePosition: "50% 46%",
       video: "/video/acting-card.mp4",
       gallery: [
-        { src: img("ama/video/acting-1.jpg"), alt: "Этюд двух учениц на эмоции", video: "/video/acting-1.mp4" },
-        { src: img("ama/video/acting-2.jpg"), alt: "Парное упражнение, рядом преподаватель", video: "/video/acting-2.mp4" },
-        { src: img("ama/video/acting-3.jpg"), alt: "Две ученицы играют этюд сидя", video: "/video/acting-3.mp4" },
+        { src: img("ama/video/acting-1.jpg"), alt: "Этюд двух учениц на эмоции", position: "50% 70%", video: "/video/acting-1.mp4" },
+        { src: img("ama/video/acting-2.jpg"), alt: "Парное упражнение, рядом преподаватель", position: "50% 50%", video: "/video/acting-2.mp4" },
+        { src: img("ama/video/acting-3.jpg"), alt: "Две ученицы играют этюд сидя", position: "50% 10%", video: "/video/acting-3.mp4" },
       ],
     },
   ] satisfies Program[],

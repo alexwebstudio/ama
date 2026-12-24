@@ -582,13 +582,10 @@ body:has([data-page="404"]) #footer { display: none; }
   overflow: hidden; border: 1px solid var(--accent); border-radius: var(--radius-sm); background: var(--surface);
   isolation: isolate;
 }
-/* «Команда» - пропорции образца: 4 полосы, лица целиком в верхней части */
+/* «Команда» - пропорции образца, лица целиком в верхней части */
 .about-tile--team { aspect-ratio: 13 / 10; }
-.about-tile__strips { display: grid; grid-template-columns: repeat(4, 1fr); }
-.about-tile__strip { position: relative; overflow: hidden; }
-.about-tile__strip + .about-tile__strip { border-left: 1px solid var(--accent); }
-/* полоса той же пропорции, что вырезка: видна вся ширина (корона и волосы), низ уходит в затемнение */
-.about-tile__strip img { height: auto !important; aspect-ratio: 315 / 767; }
+/* картинка по ширине карточки: все четверо видны целиком, низ уходит в затемнение */
+.about-tile--team img { height: auto !important; aspect-ratio: 1304 / 794; }
 .about-tile__shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, var(--photo-shade) 100%); }
 .about-tile--team .about-tile__shade { background: linear-gradient(180deg, transparent 50%, var(--surface) 78%); }
 .about-tile__body { position: absolute; inset: auto 0 0; padding: 14px; color: var(--on-photo); }

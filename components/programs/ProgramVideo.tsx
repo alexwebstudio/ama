@@ -62,10 +62,10 @@ export function CardVideo({ src, position }: { src: string; position?: string })
 }
 
 /**
- * Видео в галерее попапа: кадр виден целиком, свободное место - фон попапа. Играет только текущее (current) и только на экране;
+ * Видео в галерее попапа: на всю рамку, без полос по бокам. Играет только текущее (current) и только на экране;
  * закончилось - onEnded включает следующее. next - следующее по очереди, подгружается заранее.
  */
-export function GalleryVideo({ src, label, active, current, next, onEnded }: { src: string; label: string; active: boolean; current: boolean; next: boolean; onEnded: () => void }) {
+export function GalleryVideo({ src, position, label, active, current, next, onEnded }: { src: string; position?: string; label: string; active: boolean; current: boolean; next: boolean; onEnded: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const inView = useInView(ref, 0.3);
   // автозапуск недоступен - показываем кнопки плеера, человек включит сам
@@ -92,5 +92,5 @@ export function GalleryVideo({ src, label, active, current, next, onEnded }: { s
     return () => el.pause();
   }, [active, current, inView]);
 
-  return <video ref={ref} muted playsInline preload="none" disablePictureInPicture controls={manual} aria-label={label} onEnded={onEnded} className="content-img absolute inset-0 size-full object-contain" />;
+  return <video ref={ref} muted playsInline preload="none" disablePictureInPicture controls={manual} aria-label={label} onEnded={onEnded} className="content-img absolute inset-0 size-full object-cover" style={{ objectPosition: position }} />;
 }

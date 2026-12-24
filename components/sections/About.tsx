@@ -66,12 +66,8 @@ export function About() {
             ))}
             <li className="col-span-2 flex">
               <Link href={about.teamTile.href} className="about-tile about-tile--team photo-card-host">
-                <span className="about-tile__strips photo-card__zoom">
-                  {about.teamTile.images.map((im) => (
-                    <span key={im.src} className="about-tile__strip">
-                      <Image src={im.src} alt={im.alt} fill sizes="(min-width: 1024px) 13vw, 25vw" className="content-img object-cover object-top" />
-                    </span>
-                  ))}
+                <span className="photo-card__zoom">
+                  <Image src={about.teamTile.image} alt={about.teamTile.imageAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="content-img object-cover object-top" />
                 </span>
                 <span aria-hidden="true" className="about-tile__shade" />
                 <span className="about-tile__body">

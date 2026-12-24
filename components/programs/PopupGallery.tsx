@@ -16,7 +16,7 @@ const AUTOPLAY = 2000;
  * курсор над фото - пауза. Снизу фото уходят в фон попапа.
  *
  * С роликами (video): играет один, закончился - сам включается следующий, по кругу. Стрелки, точки и свайп переключают ролик.
- * Ролики видны целиком, без затемнения; точки - строкой под лентой.
+ * Ролики на всю рамку, как фото, но без затемнения; точки - строкой под лентой.
  */
 export type GalleryItem = { src: string; alt: string; position?: string; /** ролик; src - его заставка */ video?: string };
 
@@ -166,16 +166,16 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
     >
       <ul ref={track} data-popup-track="" onScroll={update} aria-label={title} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
         {items.map((g, i) => (
-          <li key={`${i}-${g.src}`} className={`relative shrink-0 snap-start md:h-[480px] ${hasVideo ? "h-[52svh]" : "h-[40svh]"} ${g.video ? "" : "bg-surface"} ${many ? "w-full md:w-1/3" : "w-full"}`} onClick={g.video && i !== cur ? byHand(() => select(i)) : undefined}>
+          <li key={`${i}-${g.src}`} className={`relative shrink-0 snap-start md:h-[480px] ${hasVideo ? "h-[60svh]" : "h-[40svh]"} bg-surface ${many ? "w-full md:w-1/3" : "w-full"}`} onClick={g.video && i !== cur ? byHand(() => select(i)) : undefined}>
             <Image
               src={g.src}
               alt={g.alt}
               fill
               sizes={many ? "(min-width: 768px) 360px, 100vw" : "(min-width: 768px) 1080px, 100vw"}
-              className={`content-img ${g.video ? "object-contain" : "object-cover"}`}
+              className="content-img object-cover"
               style={{ objectPosition: g.position }}
             />
-            {g.video && <GalleryVideo src={g.video} label={g.alt} active={active} current={i === cur} next={i === cur + 1} onEnded={() => step(1)} />}
+            {g.video && <GalleryVideo src={g.video} position={g.position} label={g.alt} active={active} current={i === cur} next={i === cur + 1} onEnded={() => step(1)} />}
           </li>
         ))}
       </ul>
