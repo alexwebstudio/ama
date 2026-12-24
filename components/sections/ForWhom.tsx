@@ -4,10 +4,10 @@ import { BookButton } from "@/components/ui/Button";
 import { FadeReveal } from "@/components/motion/FadeReveal";
 
 /** «Для кого»: 3 карточки групп. Кнопка «Записать» открывает форму с уже выбранной группой. */
-export function ForWhom() {
+export function ForWhom({ className = "section" }: { className?: string }) {
   const { forWhom } = site;
   return (
-    <section id="for-whom" className="section">
+    <section id="for-whom" className={className}>
       <div className="container-x">
         <Heading text={forWhom.title} className="t-h2" />
         <FadeReveal as="ul" childSelector="li" stagger={0.08} className="after-h2 grid grid-cols-1 gap-card md:grid-cols-3">

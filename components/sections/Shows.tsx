@@ -96,10 +96,10 @@ function ShowMobile({ show }: { show: Show }) {
  * Мобайл: показы столбиком, у каждого одно фото и подпись.
  * Карточка открывает попап показа (ShowPopups, как у программ); страницы показов /achievements/[id] остаются.
  */
-export function Shows() {
+export function Shows({ className = "section" }: { className?: string }) {
   const { showsSection } = site;
   return (
-    <section id="shows" className="section">
+    <section id="shows" className={className}>
       <div className="container-x">
         <div className="flex flex-col items-center gap-8 md:flex-row md:items-end md:justify-between md:gap-10">
           <Heading text={showsSection.title} className="t-h2 h2-fit [--fit:0.1057] md:m-0" />
