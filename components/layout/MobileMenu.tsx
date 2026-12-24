@@ -9,7 +9,7 @@ import { HoverFill } from "@/components/ui/HoverFill";
 import { SocialButtons } from "@/components/ui/SocialButtons";
 import { useLenis, scrollToTarget } from "@/components/motion/SmoothScroll";
 import { useBooking } from "@/components/booking/BookingProvider";
-import { navHref, navItems } from "./Header";
+import { navHref } from "./Header";
 
 /** Содержимое мобильной стеклянной панели (<1024): ссылки, запись, телефоны и соцсети. */
 export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
@@ -35,14 +35,13 @@ export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
     >
       <nav aria-label={site.ui.menu}>
         <ul className="flex flex-col">
-          {navItems(pathname).map((item) => (
+          {site.nav.map((item) => (
             <li key={item.href} data-menu-item="" className="border-b border-line">
               <Link
                 href={navHref(item.href, pathname)}
                 onClick={(e) => go(e, item.href)}
                 aria-current={pathname === item.href ? "page" : undefined}
-                // не на главной пунктов на один больше («Главная»): строка чуть ниже, чтобы телефоны и соцсети остались в панели
-                className={`hover-fill-host t-menu flex ${pathname === "/" ? "h-[clamp(40px,6.4svh,52px)]" : "h-[clamp(40px,6.4svh,47px)]"} items-center justify-between`}
+                className="hover-fill-host t-menu flex h-[clamp(40px,6.4svh,52px)] items-center justify-between"
               >
                 <HoverFill>{item.label}</HoverFill>
                 <span aria-hidden="true" className="text-ink-soft">

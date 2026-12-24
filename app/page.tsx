@@ -23,17 +23,24 @@ export default function Home() {
     <div className="home-flow">
       <Hero />
       <About />
-      <ForWhom />
+      {/* «Для кого», подиумы и отзывы на мобайле скрыты (итерация 21): вернуть - убрать OnlyDesktop и max-md:hidden */}
+      <OnlyDesktop>
+        <ForWhom className="section max-md:hidden" />
+      </OnlyDesktop>
       <Schedule />
       <ProgramsGrid />
-      <Shows />
+      <OnlyDesktop>
+        <Shows className="section max-md:hidden" />
+      </OnlyDesktop>
       {/* команда на мобайле не показывается (есть страница «Преподаватели») */}
       <OnlyDesktop>
         <TeamSection className="max-md:hidden" />
       </OnlyDesktop>
       <Why />
       <Prices />
-      <Reviews />
+      <OnlyDesktop>
+        <Reviews className="section overflow-x-clip max-md:hidden" />
+      </OnlyDesktop>
       <Faq />
       <BookingSection />
       <Contacts />

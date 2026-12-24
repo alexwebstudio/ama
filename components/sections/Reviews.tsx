@@ -55,7 +55,7 @@ function MobileCard({ r }: { r: Review }) {
  * Отзывы. Десктоп (с 768px): бесконечная лента - список продублирован, translateX 0 → −50%, ~40px/с.
  * Мобайл: 3 отзыва столбиком, без прокрутки. Рейтинг и внешние ссылки на отзывы убраны по просьбе заказчика (итерация 7).
  */
-export function Reviews() {
+export function Reviews({ className = "section overflow-x-clip" }: { className?: string }) {
   const { reviewsSection, reviews } = site;
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -93,7 +93,7 @@ export function Reviews() {
   const play = () => tween.current && gsap.to(tween.current, { timeScale: 1, duration: 0.4, overwrite: true });
 
   return (
-    <section id="reviews" className="section overflow-x-clip">
+    <section id="reviews" className={className}>
       <div className="container-x">
         <Heading text={reviewsSection.title} className="t-h2" />
         {/* мобайл: 3 карточки; десктоп - лента. В DOM остаётся только своя версия */}

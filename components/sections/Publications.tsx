@@ -1,31 +1,29 @@
 import Image from "next/image";
-import { site, hasPhoto } from "@/content/site";
+import { site, isRealPhoto } from "@/content/site";
 import { ShowsList } from "@/components/sections/Shows";
 import { Heading } from "@/components/ui/Heading";
+import { CardSlider } from "@/components/ui/CardSlider";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { FadeReveal } from "@/components/motion/FadeReveal";
 
 const p = site.achievementsPage;
 
-/** Публикации: 3 карточки 3:4 в ряд. */
+/** Публикации: слайдер обложек 3:4 (одна публикация - без стрелок). Без подписей, название - в alt; без обложки не показывается. */
 export function Publications() {
-  // только обложки (места под фото), без подписей: публикации заказчик добавит позже; название - в alt
-  // без обложки публикация не показывается (TODO: обложки от заказчика)
-  const pubs = p.publications.filter((x) => hasPhoto(x.image));
+  const pubs = p.publications.filter((x) => isRealPhoto(x.image));
   if (!pubs.length) return null;
-  const cols = pubs.length >= 3 ? "md:grid-cols-3" : pubs.length === 2 ? "md:grid-cols-2" : "max-w-[420px] mx-auto md:mx-0";
   return (
     <section className="section">
       <div className="container-x">
         <Heading text={p.publicationsTitle} className="t-h2" />
-        <BlurIn as="ul" childSelector="li" className={`after-h2 grid grid-cols-1 gap-card-rows ${cols}`}>
-          {pubs.map((pub, i) => (
-            <li key={`${pub.title}-${i}`} className="m-center flex flex-col">
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-card bg-surface">
-                <Image src={pub.image} alt={pub.title} fill sizes="(min-width: 768px) 33vw, 100vw" data-blur-scale="" className="content-img object-cover" />
+        <BlurIn className="after-h2 mx-auto max-w-[420px] md:mx-0">
+          <CardSlider label={p.publicationsTitle}>
+            {pubs.map((pub) => (
+              <div key={pub.title} className="relative aspect-[3/4] w-full bg-surface">
+                <Image src={pub.image} alt={`${pub.title}. ${pub.caption}`} fill sizes="(min-width: 768px) 420px, 100vw" className="content-img object-cover object-top" />
               </div>
-            </li>
-          ))}
+            ))}
+          </CardSlider>
         </BlurIn>
       </div>
     </section>

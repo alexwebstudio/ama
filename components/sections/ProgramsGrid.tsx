@@ -4,6 +4,7 @@ import { Arrow } from "@/components/ui/Arrow";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
 import { ProgramLink } from "@/components/programs/ProgramLink";
+import { CardVideo } from "@/components/programs/ProgramVideo";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { nbHyphen } from "@/lib/format";
 
@@ -27,6 +28,7 @@ function ProgramCard({ p }: { p: Program }) {
           className="content-img object-cover"
           style={{ objectPosition: p.imagePosition }}
         />
+        {p.video && <CardVideo src={p.video} position={p.imagePosition} />}
       </span>
       <span
         aria-hidden="true"

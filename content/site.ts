@@ -37,8 +37,10 @@ export type Program = {
   image: string;
   imageAlt: string;
   imagePosition: string;
-  /** галерея в попапе; position - кадр на мобайле (с 768px фото 2:3 видно целиком) */
-  gallery: { src: string; alt: string; position: string }[];
+  /** ролик на карточке вместо фото (image - заставка, пока ролик не загружен) */
+  video?: string;
+  /** галерея в попапе; position - кадр на мобайле (с 768px фото 2:3 видно целиком); video - ролик на всю рамку, src - его заставка */
+  gallery: { src: string; alt: string; position?: string; video?: string }[];
 };
 
 export type Service = {
@@ -85,7 +87,8 @@ export type Show = {
   id: string;
   num: string;
   title: string;
-  place: string;
+  /** город или страна; нет в материалах - не показывается */
+  place?: string;
   /** до трёх фото для карточки; пусто - фото ещё нет (текстовая карточка, без заглушек) */
   images: string[];
   /** фон обложки страницы показа (без лиц) */
@@ -114,8 +117,6 @@ export type PriceCard = {
   dark?: boolean;
   priceNote?: string;
 };
-/** textShort - короткий текст для мобайла (если задан) */
-export type Step = { num: string; title: string; text: string; textShort?: string };
 export type Review = { text: string; name: string; rating: number };
 export type FaqItem = { q: string; a: string };
 export type AgeCard = { groupId: GroupId; title: string; ages: string; items: string[] };
@@ -239,12 +240,20 @@ const siteRaw = {
      * Мобайл (до 768px): вместо фото и преимуществ - 4 карточки-ссылки сеткой 2×2.
      * Картинки: золотые иконки на фоне карточки (сгенерированы, нарезаны из одного набора).
      */
+    // 4 фото-карточки и широкая «Команда» (одна общая картинка с 4 преподавателями, собрана по образцу заказчицы)
     tiles: [
-      { title: "Fashion Week", text: "Показы за рубежом", icon: "sparkles", href: "/achievements", image: img("ama/tile-fashion-week.png"), imageAlt: "Иконка: подиум под прожекторами" },
-      { title: "Программы", text: "Дефиле, актёрское мастерство, фото\u00ADпозирование, макияж", icon: "clapper", href: "/programs", image: img("ama/tile-programs.png"), imageAlt: "Иконка: хлопушка, вешалка и фотоаппарат" },
-      { title: "Команда", text: "Топ-преподаватели в фэшн-индустрии", icon: "users", href: "/teachers", image: img("ama/tile-team.png"), imageAlt: "Иконка: лавровый венок с короной" },
-      { title: "Расписание и цены", text: "Группы по возрасту и цены", icon: "calendar", href: "/#schedule", image: img("ama/tile-schedule.png"), imageAlt: "Иконка: календарь, часы и ценник" },
-    ] as const,
+      { title: "Fashion Week", text: "Показы за рубежом", href: "/achievements", image: img("ama/show-runway-kid-trench.jpg"), imageAlt: "Ученица в тренче на подиуме", imagePosition: "50% 18%" },
+      { title: "Программы", text: "Дефиле, фото и видео, актёрское", href: "/programs", image: img("ama/photo-red-fabric.jpg"), imageAlt: "Ученица в красном платье на уроке фотопозирования", imagePosition: "50% 30%" },
+      { title: "Расписание", text: "Группы по возрасту", href: "/#schedule", image: img("ama/group-kids-studio.jpg"), imageAlt: "Группа учеников академии в студии", imagePosition: "50% 50%" },
+      { title: "Цены", text: "Пробное, месяц и 3 месяца", href: "/#prices", image: img("ama/photo-black-gloves.jpg"), imageAlt: "Модель в чёрном платье и кружевных перчатках", imagePosition: "50% 15%" },
+    ],
+    teamTile: {
+      title: "Команда",
+      text: "Топ-преподаватели фэшн-индустрии",
+      href: "/teachers",
+      image: img("ama/team-tile.jpg"),
+      imageAlt: "Преподаватели академии: Титова Ольга, Тилаева Дильназ, Сапожникова Ангелина, Казначеева Назугум",
+    },
     cta: "Подробнее об академии",
   },
 
@@ -283,15 +292,15 @@ const siteRaw = {
         "Готовность к кастингам и отборам на показы",
       ],
       teacherIds: ["titova", "tilaeva", "sapozhnikova"],
-      image: PH,
-      imageAlt: "Ученица в костюме позирует со стулом",
-      imagePosition: "50% 35%",
+      // видео с уроков от заказчика (вырезки по 10 с)
+      image: img("ama/video/defile-1.jpg"),
+      imageAlt: "Преподаватель и две ученицы на уроке дефиле",
+      imagePosition: "50% 38%",
+      video: "/video/defile-card.mp4",
       gallery: [
-        { src: img("ama/show-runway-kid-trench.jpg"), alt: "Ученица в тренче на подиуме", position: "50% 30%" },
-        { src: img("ama/show-paris-runway.jpg"), alt: "Проход модели на показе в Париже", position: "50% 25%" },
-        { src: img("ama/show-dff-kid.jpg"), alt: "Ученица в бордовой куртке на подиуме Dubai Fashion Factor", position: "50% 25%" },
-        { src: img("ama/show-runway-adult.jpg"), alt: "Выход на подиум в чёрном костюме с белыми воланами", position: "50% 30%" },
-        { src: img("ama/defile-vogue-cover.jpg"), alt: "Ученица академии на обложке Vogue Brasil × Fashion Factor, октябрь 2024", position: "50% 0%" },
+        { src: img("ama/video/defile-1.jpg"), alt: "Преподаватель показывает проход двум ученицам", position: "50% 58%", video: "/video/defile-1.mp4" },
+        { src: img("ama/video/defile-2.jpg"), alt: "Ученицы тренируют осанку с палками на линии", position: "50% 50%", video: "/video/defile-2.mp4" },
+        { src: img("ama/video/defile-3.jpg"), alt: "Проходы учениц на камеру", position: "50% 15%", video: "/video/defile-3.mp4" },
       ],
     },
     {
@@ -316,21 +325,22 @@ const siteRaw = {
         "Понимание, как работать с фотографом",
       ],
       teacherIds: ["shum"],
-      // фото с урока фотопозирования (фотограф Тамара Шум): порядок от заказчика
-      image: img("ama/photo-red-fabric.jpg"),
-      imageAlt: "Ученица в красном платье на уроке фотопозирования, за ней летит красная ткань",
-      imagePosition: "50% 22%",
+      // карточка - ролик со съёмки; фото с урока фотопозирования (фотограф Тамара Шум): порядок от заказчика
+      image: img("ama/video/photo-1.jpg"),
+      imageAlt: "Фотограф снимает ученицу академии в студии",
+      imagePosition: "50% 35%",
+      video: "/video/photo-card.mp4",
       gallery: [
+        { src: img("ama/video/photo-1.jpg"), alt: "Съёмка ученицы в белой юбке, за камерой фотограф", position: "50% 45%", video: "/video/photo-1.mp4" },
+        { src: img("ama/video/photo-2.jpg"), alt: "Ученица в чёрном костюме позирует у стула", position: "50% 28%", video: "/video/photo-2.mp4" },
+        { src: img("ama/video/photo-3.jpg"), alt: "Маленькая ученица на съёмке в студии", position: "50% 50%", video: "/video/photo-3.mp4" },
         { src: img("ama/photo-red-fabric.jpg"), alt: "Ученица в красном платье на уроке фотопозирования, за ней летит красная ткань", position: "50% 35%" },
-        { src: img("ama/photo-red-full.jpg"), alt: "Ученица позирует в полный рост с красной тканью", position: "50% 45%" },
         { src: img("ama/photo-black-gloves.jpg"), alt: "Модель в чёрном платье и кружевных перчатках на стуле", position: "50% 25%" },
         { src: img("ama/photo-boy-stool.jpg"), alt: "Ученик в кожаном плаще и кепке на высоком стуле", position: "50% 35%" },
         { src: img("ama/photo-pink-fabric.jpg"), alt: "Ученица в розовом с летящей розовой тканью", position: "50% 40%" },
         { src: img("ama/photo-girl-tweed.jpg"), alt: "Маленькая ученица в твидовом костюме позирует на полу", position: "50% 45%" },
         { src: img("ama/photo-woman-black.jpg"), alt: "Ученица взрослой группы в чёрном костюме", position: "50% 30%" },
         { src: img("ama/photo-boy-cap.jpg"), alt: "Ученик в кепке, портрет сидя", position: "50% 35%" },
-        { src: img("ama/photo-pink-portrait.jpg"), alt: "Портрет ученицы в розовом, руки у лица", position: "50% 25%" },
-        { src: img("ama/photo-black-portrait.jpg"), alt: "Портрет модели в чёрных кружевных перчатках", position: "50% 25%" },
       ],
     },
     {
@@ -355,11 +365,15 @@ const siteRaw = {
         "Выступления без зажима и страха",
       ],
       teacherIds: ["gubashev"],
-      image: PH,
-      imageAlt: "Этюд в движении: двое в танце",
-      imagePosition: "50% 30%",
+      // видео с уроков от заказчика (вырезки по 10 с)
+      image: img("ama/video/acting-1.jpg"),
+      imageAlt: "Этюд на уроке актёрского мастерства: ученицы обнимаются",
+      imagePosition: "50% 46%",
+      video: "/video/acting-card.mp4",
       gallery: [
-        { src: img("ama/hall-windows-2.jpg"), alt: "Зал академии с панорамными окнами", position: "50% 50%" },
+        { src: img("ama/video/acting-1.jpg"), alt: "Этюд двух учениц на эмоции", position: "50% 70%", video: "/video/acting-1.mp4" },
+        { src: img("ama/video/acting-2.jpg"), alt: "Парное упражнение, рядом преподаватель", position: "50% 50%", video: "/video/acting-2.mp4" },
+        { src: img("ama/video/acting-3.jpg"), alt: "Две ученицы играют этюд сидя", position: "50% 10%", video: "/video/acting-3.mp4" },
       ],
     },
   ] satisfies Program[],
@@ -384,15 +398,22 @@ const siteRaw = {
       galleryPosition: Object.fromEntries(([[1, "50% 85%"], [2, "50% 80%"], [3, "50% 78%"], [4, "50% 78%"], [5, "50% 100%"], [6, "50% 100%"]] as const).map(([n, p]) => [img(`ama/show-kfd-${n}.jpg`), p])),
       about: "Ученики American Modeling Academy на подиуме Kazakhstan Fashion Day в Алматы.",
     },
-    // Париж и Милан: карточки как у остальных показов (фото пришлёт заказчик, пока «Здесь будет фото»)
     {
-      // TODO: название показа от заказчика
-      id: "paris", num: "04", title: "Париж", place: "Франция", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
+      // TODO: фото с показа от заказчика; пока без фото - текстовая карточка и попап без галереи
+      id: "paris", num: "04", title: "Paris Fashion Week", place: "Франция", images: [], gallery: [],
       about: "Ученики American Modeling Academy на показе в Париже.",
     },
     {
       id: "milan", num: "05", title: "Milan Fashion Week", place: "Италия", images: [img("ama/show-paris-runway.jpg")], gallery: [img("ama/show-paris-runway.jpg")],
       about: "Ученики American Modeling Academy на показе в Милане.",
+    },
+    {
+      // TODO: город уточнить у заказчика (в материалах его нет)
+      id: "eurasian", num: "06", title: "Eurasian Fashion Week",
+      images: [img("ama/show-efw-1.jpg"), img("ama/show-efw-2.jpg")],
+      gallery: [1, 2, 3, 4].map((n) => img(`ama/show-efw-${n}.jpg`)),
+      cardPosition: "50% 33%",
+      about: "Ученики American Modeling Academy на подиуме Eurasian Fashion Week.",
     },
   ] satisfies Show[],
 
@@ -727,7 +748,7 @@ const siteRaw = {
       title: "Об академии",
       seoTitle: seoT("Об академии"),
       seoDescription:
-        "American Modeling Academy, одна из крупнейших модельных академий Казахстана. Основатель Айнур Бессмертнова. Подход к обучению, группы с 4 лет до 45+.",
+        "American Modeling Academy, одна из крупнейших модельных академий Казахстана. Основатель Айнур Бессмертнова. Группы с 4 лет до 45+.",
       image: img("ama/hall-studio-4.jpg"),
       imageAlt: "Фотостудия академии со светом",
       imagePosition: "50% 50%",
@@ -737,27 +758,31 @@ const siteRaw = {
       seoTitle: seoT("Программы"),
       seoDescription:
         "Программы модельной академии в Алматы: дефиле и позинг, фото и видео, актёрское мастерство. Группы с 4 лет до 45+, стоимость и запись на пробное занятие.",
-      image: img("ama/hall-studio-1.jpg"),
-      imageAlt: "Фотостудия академии",
-      imagePosition: "50% 50%",
+      image: img("ama/hero-programs.jpg"),
+      imageAlt: "Ученики академии позируют группой",
+      imagePosition: "82% 40%",
+      imageMobile: { image: img("ama/hero-programs-mobile.jpg"), maxWidth: 767, position: "50% 0%" },
     },
     teachers: {
       title: "Команда профессионалов",
       seoTitle: seoT("Преподаватели"),
       seoDescription:
         "Преподаватели академии: топ-модели, Miss Eurasia, Mrs. Eurasia, главный визажист Visa Fashion Week, фотограф и актёр кино.",
-      image: img("ama/hall-windows-2.jpg"),
-      imageAlt: "Зал академии с панорамными окнами",
-      imagePosition: "50% 50%",
+      image: img("ama/hero-teachers.jpg"),
+      imageAlt: "Преподаватели академии: Титова Ольга, Тилаева Дильназ, Сапожникова Ангелина, Казначеева Назугум",
+      imagePosition: "100% 0%",
+      imageMobile: { image: img("ama/hero-teachers-mobile.jpg"), maxWidth: 1023, position: "50% 0%" },
     },
     achievements: {
       title: "Достижения и показы",
       seoTitle: seoT("Достижения"),
       seoDescription:
         "Ученики академии на Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day, на показах в Париже и Милане. Публикации и фотогалерея.",
-      image: img("ama/hall-studio-3.jpg"),
-      imageAlt: "Студия академии со светом",
-      imagePosition: "50% 50%",
+      // Eurasian Fashion Week, кадр из папки заказчицы, которого нет ниже на странице
+      image: img("ama/hero-achievements.jpg"),
+      imageAlt: "Модель в красном тренче на подиуме Eurasian Fashion Week",
+      imagePosition: "50% 9%",
+      imagePositionMobile: "50% 0%",
     },
     contacts: {
       title: "Контакты",
@@ -791,13 +816,6 @@ const siteRaw = {
     ],
     historyImage: img("ama/hall-studio-2.jpg"),
     historyImageAlt: "Фотостудия академии: свет и циклорама",
-    stepsTitle: "Подход к обучению",
-    steps: [
-      { num: "01", title: "Диагностика", text: "Знакомимся, определяем уровень и цели. Подбираем программу: дефиле и позинг, фото и видео, актёрское мастерство.", textShort: "Знакомимся, определяем уровень и цели. Подбираем программу." },
-      { num: "02", title: "Группа по возрасту", text: "Занятия с ровесниками: малыши с 4 лет, подростки, PRO, взрослые и женская группа 45+. Многоуровневое обучение: программа растёт вместе с учеником.", textShort: "Занятия с ровесниками. Программа растёт вместе с учеником." },
-      { num: "03", title: "Практика", text: "Съёмки, дефиле, сцена. Ребёнок привыкает к камере и уверенно держится в кадре, получает навыки публичных выступлений: уверенная речь, сцена без страха.", textShort: "Съёмки, дефиле, сцена. Ребёнок привыкает к камере и уверенно держится в кадре." },
-      { num: "04", title: "Показы", text: "Отборы и выход на подиум: Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day, показы в Париже и Милане. Ученики попадают в fashion-журналы." },
-    ] satisfies Step[],
     forWhomTitle: "Для кого",
     forWhom: [
       {
@@ -869,6 +887,7 @@ const siteRaw = {
       { name: "Miss Qazaqstan", logo: img("partners/miss-qazaqstan.png") },
       { name: "Ticketon", logo: img("partners/ticketon.png") },
       { name: "Yaya Children", logo: img("partners/yaya-children.png") },
+      { name: "Eurasian Fashion Week", logo: img("partners/eurasian-fashion-week.png") },
       // TODO: 18-й партнёр - уточнить у заказчика (в списке из презентации 17 названий)
     ] as Partner[],
   },
@@ -886,6 +905,7 @@ const siteRaw = {
     trialPrice: (price: string) => `Пробное занятие: ${price}`,
     gallery: (title: string) => `Фото программы «${title}»`,
     openPhoto: (n: number, total: number) => `Фото ${n} из ${total}`,
+    openVideo: (n: number, total: number) => `Видео ${n} из ${total}`,
   },
 
   teachersPage: {},
@@ -905,9 +925,7 @@ const siteRaw = {
     publicationsTitle: "Публикации",
     publications: [
       { title: "Vogue Brasil × Fashion Factor", caption: "Обложка, октябрь 2024", image: img("ama/vogue-fashion-factor.jpg") },
-      // TODO: две публикации - названия и фото от заказчика
-      { title: "Fashion-журнал", caption: "Публикация уточняется", image: PH },
-      { title: "Fashion-журнал", caption: "Публикация уточняется", image: PH },
+      { title: "ELLE", caption: "Показ IQ Collection by Besmertnova", image: img("ama/elle-iq-besmertnova.jpg") },
     ] satisfies Publication[],
     reachTitle: "Охваты",
     // TODO: скриншоты статистики Instagram/TikTok - от заказчика (пока кадры из прототипа)
@@ -1093,12 +1111,12 @@ const siteRaw = {
   },
 
   footer: {
-    /** описание под логотипом: 4 строки, смайлик и текст */
+    /** описание под логотипом: 4 строки */
     lines: [
-      { emoji: "👠", text: "Дефиле и искусство красивой походки" },
-      { emoji: "📸", text: "Фотопозирование и работа перед камерой" },
-      { emoji: "💄", text: "Мастер-классы по макияжу и beauty-образам" },
-      { emoji: "🎭", text: "Актёрское мастерство, эмоции и самовыражение" },
+      "Дефиле и искусство красивой походки",
+      "Фотопозирование и работа перед камерой",
+      "Мастер-классы по макияжу и beauty-образам",
+      "Актёрское мастерство, эмоции и самовыражение",
     ],
     copyright: "© American Modeling Academy, 2026",
     privacy: { label: "Политика конфиденциальности", href: "/privacy" },

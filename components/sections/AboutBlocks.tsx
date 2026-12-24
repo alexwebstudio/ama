@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { site, hasPhoto, isRealPhoto } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
+import { CardSlider } from "@/components/ui/CardSlider";
 import { DashList } from "@/components/ui/DashList";
 import { BookButton } from "@/components/ui/Button";
 import { FadeReveal } from "@/components/motion/FadeReveal";
@@ -92,38 +93,36 @@ export function ForWhom({ title = a.forWhomTitle, className = "section pt-0 md:p
   );
 }
 
-/** Пространство - разметка «Почему»: 4 карточки с фото. */
+/** Пространство: слайдер, один слайд = фото + заголовок + текст. */
 export function Space() {
   return (
     <section className="section">
       <div className="container-x">
         <Heading text={a.spaceTitle} className="t-h2" />
-        <BlurIn
-          childSelector="[data-space-cell]"
-          className="after-h2 grid grid-cols-1 gap-card sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {a.space.map((item) => (
-            <div key={item.title} data-space-cell="" className="relative aspect-[3/4] overflow-hidden rounded-card bg-surface">
-              <Image
-                src={item.image}
-                alt={item.alt}
-                fill
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                data-blur-scale=""
-                className="content-img object-cover"
-                style={{ objectPosition: item.imagePosition }}
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0"
-                style={{ background: "linear-gradient(180deg, transparent 35%, var(--photo-shade) 100%)" }}
-              />
-              <div className="m-center absolute inset-x-0 bottom-0 flex flex-col p-card text-on-photo">
-                <h3 className="t-h3">{item.title}</h3>
-                <p className="t-small mt-2 opacity-85">{item.text}</p>
+        <BlurIn className="after-h2">
+          <CardSlider label={a.spaceTitle}>
+            {a.space.map((item) => (
+              <div key={item.title} className="relative aspect-[3/4] bg-surface sm:aspect-[3/2] lg:aspect-[2/1]">
+                <Image
+                  src={item.image}
+                  alt={item.alt}
+                  fill
+                  sizes="(min-width: 1440px) 1360px, 100vw"
+                  className="content-img object-cover"
+                  style={{ objectPosition: item.imagePosition }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0"
+                  style={{ background: "linear-gradient(180deg, transparent 35%, var(--photo-shade) 100%)" }}
+                />
+                <div className="m-center absolute inset-x-0 bottom-0 flex flex-col p-card text-on-photo">
+                  <h3 className="t-h3">{item.title}</h3>
+                  <p className="t-small mt-2 opacity-85">{item.text}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </CardSlider>
         </BlurIn>
       </div>
     </section>
@@ -142,7 +141,8 @@ export function Partners() {
         <Heading text={a.partnersTitle} className="t-h2" />
         <BlurIn as="ul" childSelector="li" stagger={0.03} className="after-h2 grid grid-cols-3 gap-2 md:gap-3">
           {a.partners.filter((p) => hasPhoto(p.logo)).map((p) => (
-            <li key={p.name} className="relative aspect-square min-w-0 overflow-hidden rounded-card border border-line bg-surface md:aspect-auto md:h-[120px]">
+            // последний один в ряду - по центру
+            <li key={p.name} className="relative aspect-square min-w-0 overflow-hidden rounded-card border border-line bg-surface md:aspect-auto md:h-[120px] last:nth-[3n+1]:col-start-2">
               <Image
                 src={p.logo!}
                 alt={p.name}

@@ -32,17 +32,19 @@ function Thumb({ show }: { show: Show }) {
  * Содержимое под галереей - как у попапа программы: название → плашка (город) → описание →
  * вместо «Кто ведёт» - «Другие показы» миниатюрами (открывают попап того показа).
  */
-function ShowBody({ show }: { show: Show }) {
+function ShowBody({ show, photos }: { show: Show; /** есть галерея - заголовок заходит на неё; нет - отступ под крестик */ photos: boolean }) {
   const { open } = useProgramPopup();
   const others = site.shows.filter((x) => x.id !== show.id);
   return (
     <div className="m-center relative px-5 pb-6 md:px-10 md:pb-10">
-      <h2 id={`popup-${show.id}`} className="t-h2 pointer-events-none relative -mt-12 md:-mt-14">
+      <h2 id={`popup-${show.id}`} className={`t-h2 pointer-events-none relative ${photos ? "-mt-12 md:-mt-14" : "pt-20 md:pt-24"}`}>
         {show.title}
       </h2>
-      <ul className="mt-4 flex flex-wrap gap-2 max-md:justify-center md:mt-6">
-        <li className="t-label rounded-chip bg-surface-2 px-3 py-2 whitespace-nowrap">{show.place}</li>
-      </ul>
+      {show.place && (
+        <ul className="mt-4 flex flex-wrap gap-2 max-md:justify-center md:mt-6">
+          <li className="t-label rounded-chip bg-surface-2 px-3 py-2 whitespace-nowrap">{show.place}</li>
+        </ul>
+      )}
       <div className="mt-5 grid gap-3 md:mt-8 md:grid-cols-2 md:gap-12">
         <p className="t-body">{show.about}</p>
         <p className="t-body">{t.text}</p>
@@ -65,7 +67,7 @@ function ShowBody({ show }: { show: Show }) {
                 <Thumb show={x} />
                 <span className="min-w-0 flex-1">
                   <span className="t-body block">{x.title}</span>
-                  <span className="t-label mt-1 block text-ink-soft">{x.place}</span>
+                  {x.place && <span className="t-label mt-1 block text-ink-soft">{x.place}</span>}
                 </span>
                 <span aria-hidden="true" className="text-ink-soft transition-colors duration-300 group-hover:text-accent">
                   <Arrow dir="right" size={16} />
@@ -101,18 +103,18 @@ export function ShowPopups() {
   return (
     <PopupOverlay
       kind="show"
-      items={site.shows.map((show) => ({
+      items={site.shows.map((show) => ({ show, photos: show.gallery.filter(hasPhoto) })).map(({ show, photos }) => ({
         id: show.id,
         labelledBy: `popup-${show.id}`,
         bar: <ShowBar />,
         body: (active: boolean) => (
           <>
-            <PopupGallery
+            {photos.length > 0 && <PopupGallery
               title={t.gallery(show.title)}
-              items={show.gallery.filter(hasPhoto).map((src, i, all) => ({ src, alt: `${show.title}, ${site.ui.photoOf(i + 1, all.length)}`, position: show.galleryPosition?.[src] ?? "50% 25%" }))}
+              items={photos.map((src, i, all) => ({ src, alt: `${show.title}, ${site.ui.photoOf(i + 1, all.length)}`, position: show.galleryPosition?.[src] ?? "50% 25%" }))}
               active={active}
-            />
-            <ShowBody show={show} />
+            />}
+            <ShowBody show={show} photos={photos.length > 0} />
           </>
         ),
       }))}
