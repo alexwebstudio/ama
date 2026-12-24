@@ -872,6 +872,7 @@ const siteRaw = {
       { name: "Miss Qazaqstan", logo: img("partners/miss-qazaqstan.png") },
       { name: "Ticketon", logo: img("partners/ticketon.png") },
       { name: "Yaya Children", logo: img("partners/yaya-children.png") },
+      { name: "Eurasian Fashion Week", logo: img("partners/eurasian-fashion-week.png") },
       // TODO: 18-й партнёр - уточнить у заказчика (в списке из презентации 17 названий)
     ] as Partner[],
   },
