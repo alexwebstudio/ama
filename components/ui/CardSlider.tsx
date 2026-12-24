@@ -8,7 +8,7 @@ import { SlideArrows } from "./SlideArrows";
  * Слайдер карточек («Пространство», «Публикации»): один слайд на экране, листает человек -
  * стрелками (как в попапах) или свайпом. Сам не листается. Один слайд - без стрелок.
  */
-export function CardSlider({ label, className = "", children }: { /** подпись для экранных дикторов */ label: string; className?: string; children: ReactNode }) {
+export function CardSlider({ label, lowArrows, children }: { /** подпись для экранных дикторов */ label: string; /** стрелки снизу справа */ lowArrows?: boolean; children: ReactNode }) {
   const track = useRef<HTMLUListElement>(null);
   const target = useRef<number | null>(null);
   const count = Children.count(children);
@@ -36,13 +36,13 @@ export function CardSlider({ label, className = "", children }: { /** подпи
   };
 
   return (
-    <div className={`relative overflow-hidden rounded-card ${className}`} onTouchStart={(e) => !(e.target as Element).closest("button") && halt()}>
+    <div className="relative overflow-hidden rounded-card" onTouchStart={(e) => !(e.target as Element).closest("button") && halt()}>
       <ul ref={track} aria-label={label} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
         {Children.map(children, (slide) => (
           <li className="w-full shrink-0 snap-start">{slide}</li>
         ))}
       </ul>
-      {count > 1 && <SlideArrows onPrev={move(-1)} onNext={move(1)} />}
+      {count > 1 && <SlideArrows onPrev={move(-1)} onNext={move(1)} low={lowArrows} />}
     </div>
   );
 }

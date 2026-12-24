@@ -17,7 +17,7 @@ export function Publications() {
       <div className="container-x">
         <Heading text={p.publicationsTitle} className="t-h2" />
         <BlurIn className="after-h2 mx-auto max-w-[420px] md:mx-0">
-          <CardSlider label={p.publicationsTitle}>
+          <CardSlider label={p.publicationsTitle} lowArrows>
             {pubs.map((pub) => (
               <div key={pub.title} className="relative aspect-[3/4] w-full bg-surface">
                 <Image src={pub.image} alt={`${pub.title}. ${pub.caption}`} fill sizes="(min-width: 768px) 420px, 100vw" className={`content-img ${pub.whole ? "object-contain" : "object-cover"}`} />
