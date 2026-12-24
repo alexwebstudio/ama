@@ -11,11 +11,11 @@ import { BookingForm } from "@/components/booking/BookingForm";
  * Десктоп: слева заголовок, текст и кнопки соцсетей (липкие), справа карточка с формой.
  * Мобайл: всё по центру, форма под текстом (кнопки соцсетей - в блоке «Контакты» ниже).
  */
-export function BookingSection({ defaultService = "consult" }: { defaultService?: ServiceId }) {
+export function BookingSection({ defaultService = "consult", className = "" }: { defaultService?: ServiceId; className?: string }) {
   const t = site.bookingSection;
   const links = (cls: string) => <SocialButtons className={cls} align="start" />;
   return (
-    <section id="booking" className="section">
+    <section id="booking" className={`section ${className}`}>
       <div className="container-x">
         <div className="grid-x items-start gap-y-10">
           <div className="m-center col-span-4 md:col-span-8 lg:sticky lg:top-[120px] lg:col-start-1 lg:col-end-6">

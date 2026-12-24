@@ -5,14 +5,14 @@ import { Schedule } from "@/components/sections/Schedule";
 import { ProgramsGrid } from "@/components/sections/ProgramsGrid";
 import { Shows } from "@/components/sections/Shows";
 import { TeamSection } from "@/components/sections/Team";
-import { OnlyDesktop } from "@/components/ui/Only";
+import { OnlyDesktop, OnlyMobile } from "@/components/ui/Only";
 import { Why } from "@/components/sections/Why";
 import { Prices } from "@/components/sections/Prices";
 import { Reviews } from "@/components/sections/Reviews";
 import { Faq } from "@/components/sections/Faq";
 import { ProgramPopups } from "@/components/programs/ProgramPopups";
 import { ShowPopups } from "@/components/shows/ShowPopups";
-import { Contacts } from "@/components/sections/Contacts";
+import { Contacts, Cta } from "@/components/sections/Contacts";
 import { BookingSection } from "@/components/sections/BookingSection";
 import { ProgramsLd, ShowsLd } from "@/components/seo/JsonLd";
 
@@ -42,8 +42,14 @@ export default function Home() {
         <Reviews className="section overflow-x-clip max-md:hidden" />
       </OnlyDesktop>
       <Faq />
-      <BookingSection />
+      {/* мобайл: вместо формы карточка с кнопкой «Записаться», после контактов (порядок в .home-flow) */}
+      <OnlyDesktop>
+        <BookingSection className="max-md:hidden" />
+      </OnlyDesktop>
       <Contacts shortOnMobile />
+      <OnlyMobile>
+        <Cta id="signup" className="md:hidden" />
+      </OnlyMobile>
     </div>
     <ProgramPopups />
     <ShowPopups />
