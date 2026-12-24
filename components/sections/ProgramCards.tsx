@@ -3,6 +3,7 @@ import Image from "next/image";
 import { site, hasPhoto, type Program } from "@/content/site";
 import { ProgramTextCard } from "@/components/sections/ProgramsGrid";
 import { ProgramLink } from "@/components/programs/ProgramLink";
+import { CardVideo } from "@/components/programs/ProgramVideo";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { HoverFill } from "@/components/ui/HoverFill";
 import { nbHyphen } from "@/lib/format";
@@ -23,6 +24,7 @@ function ProgramCard({ p }: { p: Program }) {
             className="content-img object-cover"
             style={{ objectPosition: p.imagePosition }}
           />
+          {p.video && <CardVideo src={p.video} position={p.imagePosition} />}
         </span>
       </span>
       <span className="t-num mt-5">{p.num}</span>

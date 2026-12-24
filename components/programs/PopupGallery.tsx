@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { gsap, prefersReducedMotion, SLIDE } from "@/lib/gsap";
-import { Arrow } from "@/components/ui/Arrow";
+import { SlideArrows } from "@/components/ui/SlideArrows";
+import { GalleryVideo } from "./ProgramVideo";
 
 const t = site.programsPage;
 const AUTOPLAY = 2000;
@@ -13,8 +14,11 @@ const AUTOPLAY = 2000;
  * Галерея попапа: нативная прокрутка с прилипанием (свайп), стрелки, точки. Мобайл - одно фото, с 768px - три в ряд.
  * Листается сама каждые 2 с по кругу, движение плавное (SLIDE). Человек полистал сам (стрелка, точка, свайп) - больше не листается,
  * курсор над фото - пауза. Снизу фото уходят в фон попапа.
+ *
+ * С роликами (video): играет один, закончился - сам включается следующий, по кругу. Стрелки, точки и свайп переключают ролик.
+ * Ролики видны целиком, без затемнения; точки - строкой под лентой.
  */
-export type GalleryItem = { src: string; alt: string; position?: string };
+export type GalleryItem = { src: string; alt: string; position?: string; /** ролик; src - его заставка */ video?: string };
 
 export function PopupGallery({ title, items, active }: { /** подпись ленты для экранных дикторов */ title: string; items: GalleryItem[]; active: boolean }) {
   const track = useRef<HTMLUListElement>(null);
@@ -26,6 +30,9 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
   // first - первое видимое фото, visible - сколько фото видно сразу
   const [pos, setPos] = useState({ first: 0, visible: 1 });
   const many = items.length > 1;
+  const hasVideo = items.some((x) => x.video);
+  // галерея с роликами: какой ролик или фото сейчас идёт (на десктопе видно три сразу)
+  const [cur, setCur] = useState(0);
 
   const measure = useCallback(() => {
     const el = track.current;
@@ -37,7 +44,10 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
 
   const update = useCallback(() => {
     const m = measure();
-    if (m) setPos((s) => (s.first === m.first && s.visible === m.visible ? s : { first: m.first, visible: m.visible }));
+    if (!m) return;
+    setPos((s) => (s.first === m.first && s.visible === m.visible ? s : { first: m.first, visible: m.visible }));
+    // полистали пальцем: идёт то, что теперь на экране
+    if (target.current === null) setCur((c) => (c >= m.first && c < m.first + m.visible ? c : m.first));
   }, [measure]);
 
   /** остановить перелистывание: свайп перехватывает ленту в любой момент */
@@ -78,6 +88,25 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
     [goTo, measure],
   );
 
+  /** галерея с роликами: включить i-й и подвинуть ленту к нему */
+  const select = useCallback(
+    (i: number) => {
+      setCur(i);
+      goTo(i);
+    },
+    [goTo],
+  );
+
+  /** следующий или предыдущий по кругу; фото в конце ленты уже видны все сразу, на них не задерживаемся */
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      const last = measure()?.last ?? 0;
+      const end = items.at(-1)?.video ? items.length - 1 : last;
+      select(dir > 0 ? (cur < end ? cur + 1 : 0) : cur > 0 ? Math.min(cur, end + 1) - 1 : end);
+    },
+    [cur, items, measure, select],
+  );
+
   const byHand = (fn: () => void) => () => {
     stopped.current = true;
     fn();
@@ -88,20 +117,26 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
     stopped.current = false;
     paused.current = false;
     track.current?.scrollTo({ left: 0 });
+    setCur(0);
     update();
     window.addEventListener("resize", update);
-    const timer = many && !prefersReducedMotion() ? window.setInterval(() => !stopped.current && !paused.current && !document.hidden && move(1), AUTOPLAY) : 0;
+    const timer = many && !hasVideo && !prefersReducedMotion() ? window.setInterval(() => !stopped.current && !paused.current && !document.hidden && move(1), AUTOPLAY) : 0;
     return () => {
       halt();
       window.clearInterval(timer);
       window.removeEventListener("resize", update);
     };
-  }, [active, halt, many, move, update]);
+  }, [active, halt, hasVideo, many, move, update]);
 
-  // стрелки парой в левом верхнем углу, в одну линию с крестиком попапа (он справа):
-  // разные стороны - при прокрутке попапа стрелка никогда не заходит под крестик
-  const arrow =
-    "glass absolute top-[14px] z-10 flex size-11 items-center justify-center rounded-full t-lead text-ink gold-fill [transition:var(--btn-transition)] md:size-14";
+  // фото среди роликов: стоит 2 с, как в обычной галерее (ролик переключает себя сам, когда закончится)
+  const onPhoto = hasVideo && !items[cur]?.video;
+  useEffect(() => {
+    if (!active || !onPhoto || prefersReducedMotion()) return;
+    const timer = window.setInterval(() => !stopped.current && !paused.current && !document.hidden && step(1), AUTOPLAY);
+    return () => window.clearInterval(timer);
+  }, [active, onPhoto, step]);
+
+  const go = hasVideo ? step : move;
   return (
     <div
       className="relative"
@@ -131,32 +166,28 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
     >
       <ul ref={track} data-popup-track="" onScroll={update} aria-label={title} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
         {items.map((g, i) => (
-          <li key={`${i}-${g.src}`} className={`relative h-[40svh] shrink-0 snap-start bg-surface md:h-[480px] ${many ? "w-full md:w-1/3" : "w-full"}`}>
+          <li key={`${i}-${g.src}`} className={`relative shrink-0 snap-start md:h-[480px] ${hasVideo ? "h-[52svh]" : "h-[40svh]"} ${g.video ? "" : "bg-surface"} ${many ? "w-full md:w-1/3" : "w-full"}`} onClick={g.video && i !== cur ? byHand(() => select(i)) : undefined}>
             <Image
               src={g.src}
               alt={g.alt}
               fill
               sizes={many ? "(min-width: 768px) 360px, 100vw" : "(min-width: 768px) 1080px, 100vw"}
-              className="content-img object-cover"
+              className={`content-img ${g.video ? "object-contain" : "object-cover"}`}
               style={{ objectPosition: g.position }}
             />
+            {g.video && <GalleryVideo src={g.video} label={g.alt} active={active} current={i === cur} next={i === cur + 1} onEnded={() => step(1)} />}
           </li>
         ))}
       </ul>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-px h-1/2" style={{ background: "linear-gradient(180deg, transparent, var(--bg))" }} />
+      {!hasVideo && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-px h-1/2" style={{ background: "linear-gradient(180deg, transparent, var(--bg))" }} />}
       {many && (
         <>
-          <button type="button" aria-label={site.ui.prev} onClick={byHand(() => move(-1))} className={`${arrow} left-3 md:top-3 md:left-4`}>
-            <Arrow dir="left" size={18} />
-          </button>
-          <button type="button" aria-label={site.ui.next} onClick={byHand(() => move(1))} className={`${arrow} left-16 md:top-3 md:left-[84px]`}>
-            <Arrow dir="right" size={18} />
-          </button>
-          <div className="absolute inset-x-0 bottom-14 flex justify-center md:right-10 md:bottom-4 md:left-auto">
+          <SlideArrows onPrev={byHand(() => go(-1))} onNext={byHand(() => go(1))} />
+          <div className={hasVideo ? "mt-3 flex justify-center" : "absolute inset-x-0 bottom-14 flex justify-center md:right-10 md:bottom-4 md:left-auto"}>
             {items.map((g, i) => {
-              const on = i >= pos.first && i < pos.first + pos.visible;
+              const on = hasVideo ? i === cur : i >= pos.first && i < pos.first + pos.visible;
               return (
-                <button key={`${i}-${g.src}`} type="button" aria-label={t.openPhoto(i + 1, items.length)} aria-current={on || undefined} onClick={byHand(() => goTo(i))} className="flex h-6 w-4 items-center justify-center">
+                <button key={`${i}-${g.src}`} type="button" aria-label={(g.video ? t.openVideo : t.openPhoto)(i + 1, items.length)} aria-current={on || undefined} onClick={byHand(() => (hasVideo ? select : goTo)(i))} className="flex h-6 w-4 items-center justify-center">
                   <span className={`size-1.5 rounded-full transition-colors duration-300 ${on ? "bg-accent" : "bg-[rgba(237,232,223,.4)]"}`} />
                 </button>
               );

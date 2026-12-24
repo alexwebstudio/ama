@@ -37,8 +37,10 @@ export type Program = {
   image: string;
   imageAlt: string;
   imagePosition: string;
-  /** галерея в попапе; position - кадр на мобайле (с 768px фото 2:3 видно целиком) */
-  gallery: { src: string; alt: string; position: string }[];
+  /** ролик на карточке вместо фото (image - заставка, пока ролик не загружен) */
+  video?: string;
+  /** галерея в попапе; position - кадр на мобайле (с 768px фото 2:3 видно целиком); video - ролик, src - его заставка */
+  gallery: { src: string; alt: string; position?: string; video?: string }[];
 };
 
 export type Service = {
@@ -295,15 +297,15 @@ const siteRaw = {
         "Готовность к кастингам и отборам на показы",
       ],
       teacherIds: ["titova", "tilaeva", "sapozhnikova"],
-      image: PH,
-      imageAlt: "Ученица в костюме позирует со стулом",
-      imagePosition: "50% 35%",
+      // видео с уроков от заказчика (вырезки по 10 с)
+      image: img("ama/video/defile-1.jpg"),
+      imageAlt: "Преподаватель и две ученицы на уроке дефиле",
+      imagePosition: "50% 38%",
+      video: "/video/defile-card.mp4",
       gallery: [
-        { src: img("ama/show-runway-kid-trench.jpg"), alt: "Ученица в тренче на подиуме", position: "50% 30%" },
-        { src: img("ama/show-paris-runway.jpg"), alt: "Проход модели на показе в Париже", position: "50% 25%" },
-        { src: img("ama/show-dff-kid.jpg"), alt: "Ученица в бордовой куртке на подиуме Dubai Fashion Factor", position: "50% 25%" },
-        { src: img("ama/show-runway-adult.jpg"), alt: "Выход на подиум в чёрном костюме с белыми воланами", position: "50% 30%" },
-        { src: img("ama/defile-vogue-cover.jpg"), alt: "Ученица академии на обложке Vogue Brasil × Fashion Factor, октябрь 2024", position: "50% 0%" },
+        { src: img("ama/video/defile-1.jpg"), alt: "Преподаватель показывает проход двум ученицам", video: "/video/defile-1.mp4" },
+        { src: img("ama/video/defile-2.jpg"), alt: "Ученицы тренируют осанку с палками на линии", video: "/video/defile-2.mp4" },
+        { src: img("ama/video/defile-3.jpg"), alt: "Проходы учениц на камеру", video: "/video/defile-3.mp4" },
       ],
     },
     {
@@ -333,16 +335,16 @@ const siteRaw = {
       imageAlt: "Ученица в красном платье на уроке фотопозирования, за ней летит красная ткань",
       imagePosition: "50% 22%",
       gallery: [
+        { src: img("ama/video/photo-1.jpg"), alt: "Съёмка ученицы в белой юбке, за камерой фотограф", video: "/video/photo-1.mp4" },
+        { src: img("ama/video/photo-2.jpg"), alt: "Ученица в чёрном костюме позирует у стула", video: "/video/photo-2.mp4" },
+        { src: img("ama/video/photo-3.jpg"), alt: "Маленькая ученица на съёмке в студии", video: "/video/photo-3.mp4" },
         { src: img("ama/photo-red-fabric.jpg"), alt: "Ученица в красном платье на уроке фотопозирования, за ней летит красная ткань", position: "50% 35%" },
-        { src: img("ama/photo-red-full.jpg"), alt: "Ученица позирует в полный рост с красной тканью", position: "50% 45%" },
         { src: img("ama/photo-black-gloves.jpg"), alt: "Модель в чёрном платье и кружевных перчатках на стуле", position: "50% 25%" },
         { src: img("ama/photo-boy-stool.jpg"), alt: "Ученик в кожаном плаще и кепке на высоком стуле", position: "50% 35%" },
         { src: img("ama/photo-pink-fabric.jpg"), alt: "Ученица в розовом с летящей розовой тканью", position: "50% 40%" },
         { src: img("ama/photo-girl-tweed.jpg"), alt: "Маленькая ученица в твидовом костюме позирует на полу", position: "50% 45%" },
         { src: img("ama/photo-woman-black.jpg"), alt: "Ученица взрослой группы в чёрном костюме", position: "50% 30%" },
         { src: img("ama/photo-boy-cap.jpg"), alt: "Ученик в кепке, портрет сидя", position: "50% 35%" },
-        { src: img("ama/photo-pink-portrait.jpg"), alt: "Портрет ученицы в розовом, руки у лица", position: "50% 25%" },
-        { src: img("ama/photo-black-portrait.jpg"), alt: "Портрет модели в чёрных кружевных перчатках", position: "50% 25%" },
       ],
     },
     {
@@ -367,11 +369,15 @@ const siteRaw = {
         "Выступления без зажима и страха",
       ],
       teacherIds: ["gubashev"],
-      image: PH,
-      imageAlt: "Этюд в движении: двое в танце",
-      imagePosition: "50% 30%",
+      // видео с уроков от заказчика (вырезки по 10 с)
+      image: img("ama/video/acting-1.jpg"),
+      imageAlt: "Этюд на уроке актёрского мастерства: ученицы обнимаются",
+      imagePosition: "50% 46%",
+      video: "/video/acting-card.mp4",
       gallery: [
-        { src: img("ama/hall-windows-2.jpg"), alt: "Зал академии с панорамными окнами", position: "50% 50%" },
+        { src: img("ama/video/acting-1.jpg"), alt: "Этюд двух учениц на эмоции", video: "/video/acting-1.mp4" },
+        { src: img("ama/video/acting-2.jpg"), alt: "Парное упражнение, рядом преподаватель", video: "/video/acting-2.mp4" },
+        { src: img("ama/video/acting-3.jpg"), alt: "Две ученицы играют этюд сидя", video: "/video/acting-3.mp4" },
       ],
     },
   ] satisfies Program[],
@@ -410,7 +416,7 @@ const siteRaw = {
       id: "eurasian", num: "06", title: "Eurasian Fashion Week",
       images: [img("ama/show-efw-1.jpg"), img("ama/show-efw-2.jpg")],
       gallery: [1, 2, 3, 4].map((n) => img(`ama/show-efw-${n}.jpg`)),
-      cardPosition: "50% 42%",
+      cardPosition: "50% 33%",
       about: "Ученики American Modeling Academy на подиуме Eurasian Fashion Week.",
     },
   ] satisfies Show[],
@@ -899,6 +905,7 @@ const siteRaw = {
     trialPrice: (price: string) => `Пробное занятие: ${price}`,
     gallery: (title: string) => `Фото программы «${title}»`,
     openPhoto: (n: number, total: number) => `Фото ${n} из ${total}`,
+    openVideo: (n: number, total: number) => `Видео ${n} из ${total}`,
   },
 
   teachersPage: {},
