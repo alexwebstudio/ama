@@ -60,7 +60,7 @@ export function ShowsLd() {
             name: x.title,
             description: x.about,
             url: `${site.brand.url}/achievements#${x.id}`,
-            locationCreated: { "@type": "Place", name: x.place },
+            ...(x.place ? { locationCreated: { "@type": "Place", name: x.place } } : {}),
             creator: { "@id": `${site.brand.url}/#organization` },
           },
         })),

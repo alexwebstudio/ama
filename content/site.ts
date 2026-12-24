@@ -85,7 +85,8 @@ export type Show = {
   id: string;
   num: string;
   title: string;
-  place: string;
+  /** город или страна; нет в материалах - не показывается */
+  place?: string;
   /** до трёх фото для карточки; пусто - фото ещё нет (текстовая карточка, без заглушек) */
   images: string[];
   /** фон обложки страницы показа (без лиц) */
@@ -99,7 +100,8 @@ export type Show = {
   /** текст в попапе показа на главной */
   about: string;
 };
-export type Publication = { title: string; caption: string; image: string };
+/** whole - показать кадр целиком, без обрезки (логотип журнала и подпись фотографа по краям) */
+export type Publication = { title: string; caption: string; image: string; whole?: boolean };
 export type Partner = { name: string; /** картинка карточки (пришлёт заказчик), пока PH - «Здесь будет фото»; name - только для alt */ logo?: string };
 export type GalleryItem = { src: string; alt: string };
 export type ReachCard = { value: string; label: string };
@@ -394,15 +396,22 @@ const siteRaw = {
       galleryPosition: Object.fromEntries(([[1, "50% 85%"], [2, "50% 80%"], [3, "50% 78%"], [4, "50% 78%"], [5, "50% 100%"], [6, "50% 100%"]] as const).map(([n, p]) => [img(`ama/show-kfd-${n}.jpg`), p])),
       about: "Ученики American Modeling Academy на подиуме Kazakhstan Fashion Day в Алматы.",
     },
-    // Париж и Милан: карточки как у остальных показов (фото пришлёт заказчик, пока «Здесь будет фото»)
     {
-      // TODO: название показа от заказчика
-      id: "paris", num: "04", title: "Париж", place: "Франция", images: [PH, PH, PH],       gallery: [PH, PH, PH, PH],
+      // TODO: фото с показа от заказчика; пока без фото - текстовая карточка и попап без галереи
+      id: "paris", num: "04", title: "Paris Fashion Week", place: "Франция", images: [], gallery: [],
       about: "Ученики American Modeling Academy на показе в Париже.",
     },
     {
       id: "milan", num: "05", title: "Milan Fashion Week", place: "Италия", images: [img("ama/show-paris-runway.jpg")], gallery: [img("ama/show-paris-runway.jpg")],
       about: "Ученики American Modeling Academy на показе в Милане.",
+    },
+    {
+      // TODO: город уточнить у заказчика (в материалах его нет)
+      id: "eurasian", num: "06", title: "Eurasian Fashion Week",
+      images: [img("ama/show-efw-1.jpg"), img("ama/show-efw-2.jpg")],
+      gallery: [1, 2, 3, 4].map((n) => img(`ama/show-efw-${n}.jpg`)),
+      cardPosition: "50% 42%",
+      about: "Ученики American Modeling Academy на подиуме Eurasian Fashion Week.",
     },
   ] satisfies Show[],
 
@@ -909,9 +918,7 @@ const siteRaw = {
     publicationsTitle: "Публикации",
     publications: [
       { title: "Vogue Brasil × Fashion Factor", caption: "Обложка, октябрь 2024", image: img("ama/vogue-fashion-factor.jpg") },
-      // TODO: две публикации - названия и фото от заказчика
-      { title: "Fashion-журнал", caption: "Публикация уточняется", image: PH },
-      { title: "Fashion-журнал", caption: "Публикация уточняется", image: PH },
+      { title: "ELLE", caption: "Показ IQ Collection by Besmertnova", image: img("ama/elle-iq-besmertnova.jpg"), whole: true },
     ] satisfies Publication[],
     reachTitle: "Охваты",
     // TODO: скриншоты статистики Instagram/TikTok - от заказчика (пока кадры из прототипа)
