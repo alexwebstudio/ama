@@ -50,13 +50,10 @@ export function Footer() {
               <Logo variant="header" className="block h-[100px] w-auto object-contain md:h-[120px]" />
             </Link>
             {/* мобайл: каждая строка по центру, колонка 306px = ширина логотипа (все строки ровно в две), одним текстом без отступов; с 768px - слева, столбиком */}
-            <ul className="footer-about mx-auto mt-8 flex max-w-[306px] flex-col text-on-dark-soft md:mx-0 md:w-fit md:max-w-none">
+            <ul className="mx-auto mt-8 flex max-w-[306px] flex-col text-on-dark-soft md:mx-0 md:w-fit md:max-w-none">
               {f.lines.map((l) => (
-                <li key={l.emoji} className="[text-wrap:balance] md:flex md:items-start md:gap-2">
-                  <span aria-hidden="true" className="footer-emoji max-md:mr-1.5">
-                    {l.emoji}
-                  </span>
-                  <span className="[text-wrap:balance]">{nbHyphen(l.text)}</span>
+                <li key={l} className="[text-wrap:balance]">
+                  {nbHyphen(l)}
                 </li>
               ))}
             </ul>

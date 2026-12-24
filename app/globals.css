@@ -500,13 +500,6 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
 
 /* 14. Подвал: размеры из шкалы */
 .footer-text { font-size: var(--fs-body); line-height: 1.6; }
-/* описание со смайликами: эмодзи-шрифты систем (iOS/macOS, Windows, Android); у смайлика своя ячейка высотой в строку,
-   поэтому разные эмодзи-шрифты не сдвигают текст */
-.footer-about { font-family: var(--font-manrope-cyr), var(--font-manrope-lat), var(--font-manrope-ext), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", Arial, sans-serif; }
-.footer-emoji {
-  display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.4em; height: 1.6em; line-height: 1; vertical-align: top;
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-}
 .footer-nav { font-size: var(--fs-lead); }
 .footer-phone { font-size: var(--fs-lead); }
 .footer-bottom { font-size: var(--fs-small); line-height: 1.5; }
