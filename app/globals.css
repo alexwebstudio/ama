@@ -565,16 +565,20 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
 @media (min-width: 768px) { .nf-code { font-size: min(30vw, 300px); } }
 body:has([data-page="404"]) #footer { display: none; }
 
-/* Мобайл, внутренние страницы: «← Главная» на месте логотипа в шапке (высота как у кнопки «Записаться», тёмное стекло - видно на любом фото) */
-.home-back {
-  position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 1;
-  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 14px;
-  border: 1px solid rgba(237, 232, 223, .4); border-radius: 999px;
-  background: rgba(18, 17, 16, .72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  color: var(--ink); white-space: nowrap;
+/* Мобайл: круглые кнопки шапки (бургер на всех страницах, на внутренних ещё стрелка на главную). Зона нажатия 48px, кружок 44px,
+   подложка как у крестика попапа - видно на любом фото. Тени нет: её обрезала бы шапка */
+.header-round {
+  position: absolute; inset: 2px; z-index: -1; border: 1px solid rgba(237, 232, 223, .12); border-radius: 999px;
+  background: rgba(18, 17, 16, .82); transition: background-color .3s;
 }
-.home-back:active { background: var(--surface-2); }
-@media (min-width: 1024px) { .home-back { display: none; } }
+:active > .header-round { background: var(--surface-2); }
+/* название страницы справа от стрелки: просто надпись, без фона и обводки; мягкая тень - чтобы читалась и над светлым фото.
+   Кегль растёт с экраном: на 360px «Преподаватели» встают целиком */
+.header-page {
+  position: absolute; left: 54px; top: 50%; transform: translateY(-50%); pointer-events: none; white-space: nowrap;
+  font-size: clamp(12px, 12px + (100vw - 360px) * .1, 16px); text-shadow: 0 0 3px rgba(18, 17, 16, .9), 0 0 10px rgba(18, 17, 16, .9), 0 0 18px rgba(18, 17, 16, .7);
+}
+@media (min-width: 1024px), (max-width: 349px) { .header-page { display: none; } }
 
 /* «Открой в себе модель», мобайл: карточки-ссылки 2×2 (золотая обводка, слева фото, справа иконка, название, подпись) */
 .about-tile {

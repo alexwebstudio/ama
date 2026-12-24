@@ -6,6 +6,7 @@ import { BookButton, Button } from "@/components/ui/Button";
 import { ContactIcon } from "@/components/ui/ContactIcon";
 import { MapEmbed } from "@/components/ui/MapEmbed";
 import { SocialButtons } from "@/components/ui/SocialButtons";
+import { OnlyDesktop, OnlyMobile } from "@/components/ui/Only";
 import { FadeReveal } from "@/components/motion/FadeReveal";
 import { BlurIn } from "@/components/motion/BlurIn";
 
@@ -88,35 +89,79 @@ function CardBody({ id }: { id: ContactCard["id"] }) {
   }
 }
 
+/** Главная, мобайл: одна карточка (адрес, часы, отдел продаж) и кнопка на страницу «Контакты». Без руководителя, соцсетей и карты. */
+function ContactsShort() {
+  const c = site.contacts;
+  const label = (id: ContactCard["id"]) => <span className="t-label mb-1 text-ink-soft">{c.cards.find((x) => x.id === id)?.label}</span>;
+  const row = "m-center flex flex-col items-center py-5 first:pt-0 last:pb-0";
+  return (
+    <BlurIn className="after-h2 flex flex-col gap-card md:hidden">
+      <div className="divide-y divide-line rounded-card bg-surface p-card">
+        <div className={row}>
+          {label("address")}
+          <span className="t-body">{c.address}</span>
+          <Button href={c.gis2Url} variant="outline" arrow={false} height={48} className="mt-4 !px-5">
+            {c.route}
+          </Button>
+        </div>
+        <div className={row}>
+          {label("hours")}
+          <CardBody id="hours" />
+        </div>
+        <div className={row}>
+          {label("sales")}
+          <CardBody id="sales" />
+        </div>
+      </div>
+      <Button href="/contacts" variant="outline" className="w-full">
+        {c.all}
+      </Button>
+    </BlurIn>
+  );
+}
+
 /**
  * Контакты: слева (кол. 1-5) карточки друг под другом на --surface с золотой иконкой,
  * справа (кол. 6-12) карта на высоту колонки карточек (минимум 560px).
+ * shortOnMobile (главная): на мобайле вместо этого короткая карточка без карты.
  */
-export function Contacts({ showTitle = true }: { showTitle?: boolean }) {
+export function Contacts({ showTitle = true, shortOnMobile = false }: { showTitle?: boolean; shortOnMobile?: boolean }) {
   const c = site.contacts;
+  const full = (
+    <div className={`grid-x items-stretch gap-y-[var(--card-gap)] ${showTitle ? "after-h2" : ""} ${shortOnMobile ? "max-md:hidden" : ""}`}>
+      <BlurIn as="ul" childSelector="li" className="col-span-4 flex flex-col gap-card md:col-span-8 lg:col-start-1 lg:col-end-6">
+        {c.cards.map((card) => (
+          <li key={card.id} className="m-center flex flex-col items-center gap-4 rounded-card bg-surface p-card md:flex-row md:items-start">
+            <ContactIcon id={card.id} className="mt-0.5 shrink-0 text-accent" />
+            <div className="m-center flex min-w-0 flex-col">
+              <span className="t-label mb-2 text-ink-soft">{card.label}</span>
+              <CardBody id={card.id} />
+            </div>
+          </li>
+        ))}
+        <li className="rounded-card bg-surface p-card">
+          <SocialButtons />
+        </li>
+      </BlurIn>
+      <BlurIn className="col-span-4 md:col-span-8 lg:col-start-6 lg:col-end-13">
+        <MapEmbed className="aspect-[4/5] h-full w-full md:aspect-[4/3] lg:aspect-auto lg:min-h-[560px]" />
+      </BlurIn>
+    </div>
+  );
   return (
     <section id="contacts" className="section">
       <div className="container-x">
         {showTitle && <Heading text={c.title} className="t-h2" />}
-        <div className={`grid-x items-stretch gap-y-[var(--card-gap)] ${showTitle ? "after-h2" : ""}`}>
-          <BlurIn as="ul" childSelector="li" className="col-span-4 flex flex-col gap-card md:col-span-8 lg:col-start-1 lg:col-end-6">
-            {c.cards.map((card) => (
-              <li key={card.id} className="m-center flex flex-col items-center gap-4 rounded-card bg-surface p-card md:flex-row md:items-start">
-                <ContactIcon id={card.id} className="mt-0.5 shrink-0 text-accent" />
-                <div className="m-center flex min-w-0 flex-col">
-                  <span className="t-label mb-2 text-ink-soft">{card.label}</span>
-                  <CardBody id={card.id} />
-                </div>
-              </li>
-            ))}
-            <li className="rounded-card bg-surface p-card">
-              <SocialButtons />
-            </li>
-          </BlurIn>
-          <BlurIn className="col-span-4 md:col-span-8 lg:col-start-6 lg:col-end-13">
-            <MapEmbed className="aspect-[4/5] h-full w-full md:aspect-[4/3] lg:aspect-auto lg:min-h-[560px]" />
-          </BlurIn>
-        </div>
+        {shortOnMobile ? (
+          <>
+            <OnlyMobile>
+              <ContactsShort />
+            </OnlyMobile>
+            <OnlyDesktop>{full}</OnlyDesktop>
+          </>
+        ) : (
+          full
+        )}
       </div>
     </section>
   );

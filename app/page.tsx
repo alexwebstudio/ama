@@ -43,7 +43,7 @@ export default function Home() {
       </OnlyDesktop>
       <Faq />
       <BookingSection />
-      <Contacts />
+      <Contacts shortOnMobile />
     </div>
     <ProgramPopups />
     <ShowPopups />
