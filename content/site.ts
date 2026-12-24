@@ -758,27 +758,31 @@ const siteRaw = {
       seoTitle: seoT("Программы"),
       seoDescription:
         "Программы модельной академии в Алматы: дефиле и позинг, фото и видео, актёрское мастерство. Группы с 4 лет до 45+, стоимость и запись на пробное занятие.",
-      image: img("ama/hall-studio-1.jpg"),
-      imageAlt: "Фотостудия академии",
-      imagePosition: "50% 50%",
+      image: img("ama/hero-programs.jpg"),
+      imageAlt: "Ученики академии позируют группой",
+      imagePosition: "82% 40%",
+      imageMobile: { image: img("ama/hero-programs-mobile.jpg"), maxWidth: 767, position: "50% 0%" },
     },
     teachers: {
       title: "Команда профессионалов",
       seoTitle: seoT("Преподаватели"),
       seoDescription:
         "Преподаватели академии: топ-модели, Miss Eurasia, Mrs. Eurasia, главный визажист Visa Fashion Week, фотограф и актёр кино.",
-      image: img("ama/hall-windows-2.jpg"),
-      imageAlt: "Зал академии с панорамными окнами",
-      imagePosition: "50% 50%",
+      image: img("ama/hero-teachers.jpg"),
+      imageAlt: "Преподаватели академии: Титова Ольга, Тилаева Дильназ, Сапожникова Ангелина, Казначеева Назугум",
+      imagePosition: "100% 0%",
+      imageMobile: { image: img("ama/hero-teachers-mobile.jpg"), maxWidth: 1023, position: "50% 0%" },
     },
     achievements: {
       title: "Достижения и показы",
       seoTitle: seoT("Достижения"),
       seoDescription:
         "Ученики академии на Dubai Fashion Factor, Türkiye Fashion Week, Kazakhstan Fashion Day, на показах в Париже и Милане. Публикации и фотогалерея.",
-      image: img("ama/hall-studio-3.jpg"),
-      imageAlt: "Студия академии со светом",
-      imagePosition: "50% 50%",
+      // Eurasian Fashion Week, кадр из папки заказчицы, которого нет ниже на странице
+      image: img("ama/hero-achievements.jpg"),
+      imageAlt: "Модель в красном тренче на подиуме Eurasian Fashion Week",
+      imagePosition: "50% 9%",
+      imagePositionMobile: "50% 0%",
     },
     contacts: {
       title: "Контакты",

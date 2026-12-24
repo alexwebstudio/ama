@@ -12,7 +12,7 @@ export default function TeachersPage() {
   return (
     <>
       <Breadcrumbs items={[[site.pages.teachers.title, "/teachers"]]} />
-      <PageHero title={p.title} image={p.image} imageAlt={p.imageAlt} imagePosition={p.imagePosition} />
+      <PageHero title={p.title} image={p.image} imageAlt={p.imageAlt} imagePosition={p.imagePosition} imageMobile={p.imageMobile} />
       <section className="section">
         <div className="container-x">
           <Founder nameAs="h2" />

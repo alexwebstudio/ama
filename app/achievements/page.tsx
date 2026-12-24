@@ -14,7 +14,7 @@ export default function AchievementsPage() {
   return (
     <>
       <Breadcrumbs items={[[site.pages.achievements.title, "/achievements"]]} />
-      <PageHero title={p.title} image={p.image} imageAlt={p.imageAlt} imagePosition={p.imagePosition} />
+      <PageHero title={p.title} image={p.image} imageAlt={p.imageAlt} imagePosition={p.imagePosition} imagePositionMobile={p.imagePositionMobile} />
       <ShowGalleries />
       <Publications />
       <Reach />

@@ -16,7 +16,7 @@ export default function ProgramsPage() {
     <>
       <Breadcrumbs items={[[site.pages.programs.title, "/programs"]]} />
       <ProgramsLd />
-      <PageHero title={p.title} image={p.image} imageAlt={p.imageAlt} imagePosition={p.imagePosition} />
+      <PageHero title={p.title} image={p.image} imageAlt={p.imageAlt} imagePosition={p.imagePosition} imageMobile={p.imageMobile} />
       <section className="section">
         <div className="container-x">
           <ProgramCards />

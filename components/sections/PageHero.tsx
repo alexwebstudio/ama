@@ -2,16 +2,18 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { site } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
-import { HeroPhoto } from "./Hero";
+import { HeroPhoto, type HeroMobile } from "./Hero";
 import { FadeReveal } from "@/components/motion/FadeReveal";
 
 /** Малый hero внутренних страниц: тот же фон и затемнение, что у главной, 70svh; крошки, H1 и подпись по центру.
- * Фото обложек - только залы и студия академии, без лиц людей (кроме программы «Фото и видео»: там фото с урока). */
+ * Фото: «Об академии» и «Контакты» - залы, «Программы» - ученики, «Преподаватели» - команда, «Достижения» - показ. */
 export function PageHero({
   title,
   image,
   imageAlt,
   imagePosition,
+  imagePositionMobile,
+  imageMobile,
   crumbs = [],
   caption,
 }: {
@@ -19,6 +21,10 @@ export function PageHero({
   image: string;
   imageAlt: string;
   imagePosition: string;
+  /** кадр до 768px, если другой */
+  imagePositionMobile?: string;
+  /** отдельное фото для узких экранов */
+  imageMobile?: HeroMobile;
   /** промежуточные крошки между «Главная» и текущей страницей */
   crumbs?: { label: string; href: string }[];
   caption?: string;
@@ -27,7 +33,7 @@ export function PageHero({
   const longest = Math.max(...title.split(/[\s ]+/).map((w) => w.length));
   return (
     <section id="top" data-hero="" className="relative h-[70svh] min-h-[520px] overflow-hidden text-ink">
-      <HeroPhoto src={image} alt={imageAlt} pos={imagePosition} />
+      <HeroPhoto src={image} alt={imageAlt} pos={imagePosition} posMobile={imageMobile?.position ?? imagePositionMobile} mobile={imageMobile} />
       <div className="absolute bottom-10 flex flex-col items-center text-center md:bottom-14 md:items-start md:text-left" style={{ left: "var(--edge)", right: "var(--edge)", ["--h1-chars" as string]: longest }}>
         <FadeReveal as="nav" trigger="load" aria-label={site.ui.breadcrumbs}>
           <ol className="t-label flex flex-wrap items-center justify-center gap-2 text-ink-soft md:justify-start">

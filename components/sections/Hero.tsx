@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { preload } from "react-dom";
 import type { CSSProperties } from "react";
 import { site } from "@/content/site";
@@ -6,8 +6,13 @@ import { BlurIn } from "@/components/motion/BlurIn";
 import { FadeReveal } from "@/components/motion/FadeReveal";
 import { BookButton, Button } from "@/components/ui/Button";
 
+/** Свой кадр для узких экранов: до maxWidth px вместо src */
+export type HeroMobile = { image: string; maxWidth: number; position: string };
+
 /** Фото на весь экран + 3 затемняющих слоя (общие для hero главной и малого hero страниц). */
-export function HeroPhoto({ src, alt, pos, posMobile }: { src: string; alt: string; pos: string; posMobile?: string }) {
+export function HeroPhoto({ src, alt, pos, posMobile, mobile }: { src: string; alt: string; pos: string; posMobile?: string; mobile?: HeroMobile }) {
+  const className = "content-img object-cover [object-position:var(--hero-pos)] md:[object-position:var(--hero-pos-md)]";
+  const photo = { alt, fill: true, sizes: "100vw", loading: "eager", fetchPriority: "high" } as const;
   return (
     <>
       <BlurIn
@@ -16,16 +21,16 @@ export function HeroPhoto({ src, alt, pos, posMobile }: { src: string; alt: stri
         className="absolute inset-0 overflow-hidden"
         style={{ "--hero-pos": posMobile ?? pos, "--hero-pos-md": pos } as CSSProperties}
       >
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          priority
-          fetchPriority="high"
-          sizes="100vw"
-          data-blur-scale=""
-          className="content-img object-cover [object-position:var(--hero-pos)] md:[object-position:var(--hero-pos-md)]"
-        />
+        {mobile ? (
+          // загружается только один из двух кадров
+          <picture>
+            <source media={`(max-width: ${mobile.maxWidth}px)`} srcSet={getImageProps({ ...photo, src: mobile.image }).props.srcSet} sizes="100vw" />
+            {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+            <img {...getImageProps({ ...photo, src }).props} data-blur-scale="" className={className} />
+          </picture>
+        ) : (
+          <Image src={src} alt={alt} fill priority fetchPriority="high" sizes="100vw" data-blur-scale="" className={className} />
+        )}
       </BlurIn>
       {/* слои поверх фото (снизу вверх) */}
       <div aria-hidden="true" className="absolute inset-0" style={{ background: "rgba(18,17,16,.42)" }} />
