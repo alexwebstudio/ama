@@ -748,7 +748,7 @@ const siteRaw = {
       title: "Об академии",
       seoTitle: seoT("Об академии"),
       seoDescription:
-        "American Modeling Academy, одна из крупнейших модельных академий Казахстана. Основатель Айнур Бессмертнова. Подход к обучению, группы с 4 лет до 45+.",
+        "American Modeling Academy, одна из крупнейших модельных академий Казахстана. Основатель Айнур Бессмертнова. Группы с 4 лет до 45+.",
       image: img("ama/hall-studio-4.jpg"),
       imageAlt: "Фотостудия академии со светом",
       imagePosition: "50% 50%",
