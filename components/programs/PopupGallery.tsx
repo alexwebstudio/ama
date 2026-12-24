@@ -16,7 +16,7 @@ const AUTOPLAY = 2000;
  * курсор над фото - пауза. Снизу фото уходят в фон попапа.
  *
  * С роликами (video): играет один, закончился - сам включается следующий, по кругу. Стрелки, точки и свайп переключают ролик.
- * Ролики на всю рамку, как фото, но без затемнения; точки - строкой под лентой.
+ * Ролики на всю рамку, снизу уходят в фон попапа так же, как фото.
  */
 export type GalleryItem = { src: string; alt: string; position?: string; /** ролик; src - его заставка */ video?: string };
 
@@ -179,11 +179,12 @@ export function PopupGallery({ title, items, active }: { /** подпись ле
           </li>
         ))}
       </ul>
-      {!hasVideo && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-px h-1/2" style={{ background: "linear-gradient(180deg, transparent, var(--bg))" }} />}
+      {/* у видео рамка на мобайле выше, а затемнение той же высоты, что на фото (половина от 40svh) */}
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 -bottom-px ${hasVideo ? "h-[20svh] md:h-1/2" : "h-1/2"}`} style={{ background: "linear-gradient(180deg, transparent, var(--bg))" }} />
       {many && (
         <>
           <SlideArrows onPrev={byHand(() => go(-1))} onNext={byHand(() => go(1))} />
-          <div className={hasVideo ? "mt-3 flex justify-center" : "absolute inset-x-0 bottom-14 flex justify-center md:right-10 md:bottom-4 md:left-auto"}>
+          <div className="absolute inset-x-0 bottom-14 flex justify-center md:right-10 md:bottom-4 md:left-auto">
             {items.map((g, i) => {
               const on = hasVideo ? i === cur : i >= pos.first && i < pos.first + pos.visible;
               return (
