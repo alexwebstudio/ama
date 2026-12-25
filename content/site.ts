@@ -266,9 +266,9 @@ const siteRaw = {
     cta: "Записаться",
     /** фото на фоне карточек (иллюстрации), общие для главной и «Об академии» */
     photos: {
-      kids: { src: img("ama/for-whom-kids.jpg"), alt: "Девочка и мальчик в чёрных водолазках" },
-      teens: { src: img("ama/for-whom-teens.jpg"), alt: "Девушка и юноша в чёрных костюмах" },
-      adults: { src: img("ama/for-whom-adults.jpg"), alt: "Две женщины разного возраста и мужчина в чёрных костюмах" },
+      kids: { src: img("ama/for-whom-kids-2.jpg"), alt: "Девочка в чёрном платье и мальчик в чёрном костюме" },
+      teens: { src: img("ama/for-whom-teens-2.jpg"), alt: "Девушка в чёрном платье и юноша в чёрном костюме" },
+      adults: { src: img("ama/for-whom-adults-2.jpg"), alt: "Две женщины разного возраста в чёрном" },
     } as Partial<Record<GroupId, { src: string; alt: string }>>,
     cards: [
       { group: "kids", title: "Малыши 4-9", lines: ["Осанка, походка и уверенность в игровой форме.", "Первые фотосессии и выходы на сцену."] },
