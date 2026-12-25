@@ -19,7 +19,7 @@ export function Publications() {
         <BlurIn className="after-h2 mx-auto max-w-[420px] md:mx-0">
           <CardSlider label={p.publicationsTitle}>
             {pubs.map((pub) => (
-              <div key={pub.title} className="relative aspect-[3/4] w-full bg-surface">
+              <div key={pub.image} className="relative aspect-[3/4] w-full bg-surface">
                 <Image src={pub.image} alt={`${pub.title}. ${pub.caption}`} fill sizes="(min-width: 768px) 420px, 100vw" className="content-img object-cover object-top" />
               </div>
             ))}

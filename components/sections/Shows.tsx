@@ -52,6 +52,7 @@ export function ShowCard({ show, headingAs = "h3", popup }: { show: Show; headin
             sizes="(min-width: 1024px) 25vw, 50vw"
             data-blur-scale=""
             className="content-img object-cover"
+            style={{ objectPosition: show.cardPositionWide }}
           />
         </div>
       </div>
@@ -65,7 +66,7 @@ export function ShowCard({ show, headingAs = "h3", popup }: { show: Show; headin
   );
 }
 
-/** Мобайл: показ = одно фото, под ним номер, название и город; ведёт на страницу показа. */
+/** Мобайл: показ = одно фото, на нём слева сверху номер, снизу на затемнении название и город; открывает попап показа. */
 function ShowMobile({ show }: { show: Show }) {
   const src = showPhotos(show)[0];
   return (
@@ -79,11 +80,12 @@ function ShowMobile({ show }: { show: Show }) {
             <path d="M7 17 17 7M9 7h8v8" />
           </svg>
         </span>
-      </div>
-      <div className="m-center mt-4">
-        <span className="t-num text-ink-soft">{show.num}</span>
-        <h3 className="t-h3 mt-1">{show.title}</h3>
-        {show.place && <p className="t-label mt-2 text-ink-soft">{show.place}</p>}
+        <span aria-hidden="true" className="show-shade" />
+        <span className="show-num t-num">{show.num}</span>
+        <div className="show-body">
+          <h3 className="t-h3">{show.title}</h3>
+          {show.place && <p className="t-label mt-1 opacity-85">{show.place}</p>}
+        </div>
       </div>
     </CardLink>
   );
@@ -122,7 +124,7 @@ export function ShowsList() {
     <>
       {/* мобайл: 4 показа, по одному фото с подписью; десктоп - карточки показов, как было. В DOM остаётся только своя версия */}
       <OnlyMobile>
-        <ul className="after-h2 flex flex-col gap-14 md:hidden">
+        <ul className="after-h2 flex flex-col gap-card md:hidden">
           {shows.map((show) => (
             <li key={show.id}>
               {showPhotos(show).length ? <ShowMobile show={show} /> : <ShowTextCard show={show} popup />}

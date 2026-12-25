@@ -23,10 +23,8 @@ export default function Home() {
     <div className="home-flow">
       <Hero />
       <About />
-      {/* «Для кого», подиумы и отзывы на мобайле скрыты (итерация 21): вернуть - убрать OnlyDesktop и max-md:hidden */}
-      <OnlyDesktop>
-        <ForWhom className="section max-md:hidden" />
-      </OnlyDesktop>
+      <ForWhom />
+      {/* подиумы и отзывы на мобайле скрыты (итерация 21): вернуть - убрать OnlyDesktop и max-md:hidden */}
       <Schedule />
       <ProgramsGrid />
       <OnlyDesktop>

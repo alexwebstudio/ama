@@ -28,8 +28,10 @@ export function setScrollLock(lenis: Lenis | null, locked: boolean) {
 export function scrollToTarget(lenis: Lenis | null, target: string | number | HTMLElement) {
   const reduced = prefersReducedMotion();
   if (lenis) {
-    lenis.scrollTo(target, {
-      offset: typeof target === "number" ? 0 : anchorOffset(),
+    // позицию считаем сами: Lenis добавляет к элементу ещё и scroll-margin-top, отступ под шапку получался двойным
+    const el = typeof target === "string" ? document.querySelector(target) : target;
+    if (el === null) return;
+    lenis.scrollTo(typeof el === "number" ? el : el.getBoundingClientRect().top + window.scrollY + anchorOffset(), {
       duration: 1.2,
       immediate: reduced,
     });
@@ -42,6 +44,29 @@ export function scrollToTarget(lenis: Lenis | null, target: string | number | HT
     const el = typeof target === "string" ? document.querySelector(target) : target;
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + anchorOffset(), behavior });
   }
+}
+
+/**
+ * Ссылки «/#prices» и «#prices» на самой главной (меню, карточки второго блока, подвал): next/link прыгает к якорю мгновенно.
+ * Ловим клик раньше него (capture) и прокручиваем плавно. С других страниц такие ссылки ведут на главную как обычно.
+ * Мобильное меню прокручивает само (сначала закрывается).
+ */
+function useHomeAnchors(lenis: Lenis | null) {
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || window.location.pathname !== "/") return;
+      const a = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="/#"], a[href^="#"]:not(.skip-link)');
+      if (!a || a.closest("[data-menu-item]")) return;
+      const hash = a.getAttribute("href")?.replace(/^\//, "");
+      const target = hash && hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+      if (!hash || !target) return;
+      e.preventDefault();
+      scrollToTarget(lenis, target);
+      history.replaceState(null, "", hash);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [lenis]);
 }
 
 /** Телефон / тач: без Lenis (нативный скролл iOS), якоря - нативной плавной прокруткой с отступом под шапку. */
@@ -75,6 +100,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   const [lenis, setLenis] = useState<Lenis | null>(null);
   const [lite, setLite] = useState(false);
   useNativeAnchors(lite);
+  useHomeAnchors(lenis);
 
   useEffect(() => {
     // Lenis только на десктопе с мышью: на таче и уже 1024px его нет вообще (нативный скролл)

@@ -99,6 +99,8 @@ export type Show = {
   galleryPosition?: Record<string, string>;
   /** кадрирование фото мобильной карточки показа (4:3); по умолчанию "50% 20%" */
   cardPosition?: string;
+  /** то же для карточки 3:4 с 768px; по умолчанию середина */
+  cardPositionWide?: string;
   /** текст в попапе показа на главной */
   about: string;
 };
@@ -244,9 +246,9 @@ const siteRaw = {
     // 4 фото-карточки и широкая «Команда» (одна общая картинка с 4 преподавателями, собрана по образцу заказчицы)
     tiles: [
       { title: "Fashion Week", text: "Показы за рубежом", href: "/achievements", image: img("ama/show-runway-kid-trench.jpg"), imageAlt: "Ученица в тренче на подиуме", imagePosition: "50% 18%" },
-      { title: "Программы", text: "Дефиле, фото и видео, актёрское", href: "/programs", image: img("ama/photo-red-fabric.jpg"), imageAlt: "Ученица в красном платье на уроке фотопозирования", imagePosition: "50% 30%" },
-      { title: "Расписание", text: "Группы по возрасту", href: "/#schedule", image: img("ama/group-kids-studio.jpg"), imageAlt: "Группа учеников академии в студии", imagePosition: "50% 50%" },
-      { title: "Цены", text: "Пробное, месяц и 3 месяца", href: "/#prices", image: img("ama/photo-black-gloves.jpg"), imageAlt: "Модель в чёрном платье и кружевных перчатках", imagePosition: "50% 15%" },
+      { title: "Программы", text: "Дефиле, фото и видео, актёрское", href: "/programs", image: img("ama/tile-programs.jpg"), imageAlt: "Фотограф снимает модель в студии", imagePosition: "32% 0%" },
+      { title: "Расписание", text: "Группы по возрасту", href: "/#schedule", image: img("ama/tile-schedule.jpg"), imageAlt: "Часы и раскрытый ежедневник с ручкой на чёрном шёлке", imagePosition: "30% 0%" },
+      { title: "Цены", text: "Пробное, месяц и 3 месяца", href: "/#prices", image: img("ama/tile-prices.jpg"), imageAlt: "Чёрный картхолдер с картой и золотые монеты на чёрном шёлке", imagePosition: "55% 0%" },
     ],
     teamTile: {
       title: "Команда",
@@ -262,6 +264,12 @@ const siteRaw = {
   forWhom: {
     title: "Для кого",
     cta: "Записаться",
+    /** фото на фоне карточек (иллюстрации), общие для главной и «Об академии» */
+    photos: {
+      kids: { src: img("ama/for-whom-kids.jpg"), alt: "Девочка и мальчик в чёрных водолазках" },
+      teens: { src: img("ama/for-whom-teens.jpg"), alt: "Девушка и юноша в чёрных костюмах" },
+      adults: { src: img("ama/for-whom-adults.jpg"), alt: "Две женщины разного возраста и мужчина в чёрных костюмах" },
+    } as Partial<Record<GroupId, { src: string; alt: string }>>,
     cards: [
       { group: "kids", title: "Малыши 4-9", lines: ["Осанка, походка и уверенность в игровой форме.", "Первые фотосессии и выходы на сцену."] },
       { group: "teens", title: "Подростки 10-17 и PRO", lines: ["Дефиле, фотопозирование и работа с камерой.", "Портфолио и показы. Для продвинутых группа PRO."] },
@@ -400,12 +408,17 @@ const siteRaw = {
       about: "Ученики American Modeling Academy на подиуме Kazakhstan Fashion Day в Алматы.",
     },
     {
-      // TODO: фото с показа от заказчика; пока без фото - текстовая карточка и попап без галереи
-      id: "paris", num: "04", title: "Paris Fashion Week", place: "Франция", images: [], gallery: [],
+      id: "paris", num: "04", title: "Paris Fashion Week", place: "Франция", images: [img("ama/show-paris-2.jpg")],
+      gallery: ["show-paris-2", "show-paris-runway", "show-paris-3", "show-paris-4", "show-paris-5"].map((f) => img(`ama/${f}.jpg`)),
       about: "Ученики American Modeling Academy на показе в Париже.",
     },
     {
-      id: "milan", num: "05", title: "Milan Fashion Week", place: "Италия", images: [img("ama/show-paris-runway.jpg")], gallery: [img("ama/show-paris-runway.jpg")],
+      id: "milan", num: "05", title: "Milan Fashion Week", place: "Италия", images: [img("ama/show-milan-2.jpg")],
+      gallery: [2, 1, 3].map((n) => img(`ama/show-milan-${n}.jpg`)),
+      // головы у верхнего края кадра - держим верх
+      cardPosition: "50% 0%",
+      cardPositionWide: "50% 0%",
+      galleryPosition: Object.fromEntries([1, 2, 3].map((n) => [img(`ama/show-milan-${n}.jpg`), "50% 0%"])),
       about: "Ученики American Modeling Academy на показе в Милане.",
     },
     {
@@ -890,6 +903,7 @@ const siteRaw = {
       { name: "Ticketon", logo: img("partners/ticketon.png") },
       { name: "Yaya Children", logo: img("partners/yaya-children.png") },
       { name: "Eurasian Fashion Week", logo: img("partners/eurasian-fashion-week.png") },
+      { name: "New Generation School", logo: img("partners/new-generation-school.png") },
       // TODO: 18-й партнёр - уточнить у заказчика (в списке из презентации 17 названий)
     ] as Partner[],
   },
@@ -928,6 +942,8 @@ const siteRaw = {
     publications: [
       { title: "Vogue Brasil × Fashion Factor", caption: "Обложка, октябрь 2024", image: img("ama/vogue-fashion-factor.jpg") },
       { title: "ELLE", caption: "Показ IQ Collection by Besmertnova", image: img("ama/elle-iq-besmertnova.jpg") },
+      { title: "ELLE", caption: "Показ IQ Collection by Besmertnova", image: img("ama/elle-iq-besmertnova-2.jpg") },
+      { title: "Getty Images", caption: "Показ By Besmertnova Collection", image: img("ama/getty-besmertnova-collection.jpg") },
     ] satisfies Publication[],
     reachTitle: "Охваты",
     // TODO: скриншоты статистики Instagram/TikTok - от заказчика (пока кадры из прототипа)
