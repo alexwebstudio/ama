@@ -74,7 +74,7 @@ export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
         >
           {site.ui.signUpTrial}
         </Button>
-        <SocialButtons compact className="mt-3 justify-center" />
+        <SocialButtons compact className="mt-[clamp(12px,3svh,28px)] justify-center" />
       </div>
     </div>
   );

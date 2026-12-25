@@ -8,7 +8,7 @@ import { CardVideo } from "@/components/programs/ProgramVideo";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { nbHyphen } from "@/lib/format";
 
-/** Карточка программы (разметка карточек «Почему»): фото, затемнение снизу, номер, название, подпись. */
+/** Карточка программы: фото, затемнение снизу, название и подпись на фото. Мобайл: номер слева сверху, как у карточек показов. */
 function ProgramCard({ p }: { p: Program }) {
   if (!hasPhoto(p.image)) return <ProgramTextCard p={p} />;
   return (
@@ -35,6 +35,8 @@ function ProgramCard({ p }: { p: Program }) {
         className="absolute inset-0 hidden md:block"
         style={{ background: "linear-gradient(180deg, transparent 30%, var(--photo-shade) 100%)" }}
       />
+      <span aria-hidden="true" className="show-shade md:hidden" />
+      <span className="show-num t-num md:hidden">{p.num}</span>
       {/* мобайл: стрелка в правом верхнем углу - видно, что карточка открывается */}
       <span aria-hidden="true" className="pcard-arrow">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
@@ -42,10 +44,10 @@ function ProgramCard({ p }: { p: Program }) {
         </svg>
       </span>
       </span>
-      <span className="m-center mt-4 flex flex-col md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:p-card md:text-on-photo">
+      <span className="absolute inset-x-0 bottom-0 flex flex-col p-5 text-on-photo md:p-card">
         <span className="t-num pcard-num hidden text-on-photo opacity-75 md:block">{p.num}</span>
         <span className="t-h3 pcard-title md:mt-3">{nbHyphen(p.title)}</span>
-        <span className="t-label pcard-cap mt-2 text-ink-soft md:text-on-photo md:opacity-85">{p.caption}</span>
+        <span className="t-label pcard-cap mt-1 opacity-85 md:mt-2">{p.caption}</span>
       </span>
     </ProgramLink>
   );
@@ -78,7 +80,7 @@ export function ProgramsGrid() {
         <Heading text={programsSection.title} className="t-h2" />
         <BlurIn
           childSelector="[data-program-card]"
-          className="after-h2 grid grid-cols-1 gap-card-rows md:gap-card md:grid-cols-3"
+          className="after-h2 grid grid-cols-1 gap-card md:grid-cols-3"
         >
           {programs.map((p) => (
             <ProgramCard key={p.id} p={p} />

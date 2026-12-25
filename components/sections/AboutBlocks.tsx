@@ -71,7 +71,7 @@ export function ForWhom({ title = a.forWhomTitle, className = "section pt-0 md:p
             <article
               key={card.groupId}
               data-age-card=""
-              className="group-card m-center flex flex-col justify-between gap-10 rounded-card p-card"
+              className="group-card m-center flex flex-col justify-between gap-4 md:gap-10 rounded-card p-card"
             >
               <GroupPhoto group={card.groupId} />
               <div>
