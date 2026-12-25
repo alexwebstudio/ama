@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { site, hasPhoto, isRealPhoto } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
+import { GroupPhoto } from "@/components/ui/GroupPhoto";
 import { CardSlider } from "@/components/ui/CardSlider";
 import { DashList } from "@/components/ui/DashList";
 import { BookButton } from "@/components/ui/Button";
@@ -59,7 +60,7 @@ export function FounderSection() {
   );
 }
 
-/** Для кого - 3 группы; кнопка открывает форму с предвыбранной группой. */
+/** Для кого - 3 группы, фото на весь фон; кнопка открывает форму с предвыбранной группой. */
 export function ForWhom({ title = a.forWhomTitle, className = "section pt-0 md:pt-0 lg:pt-0" }: { title?: string; className?: string }) {
   return (
     <section className={className}>
@@ -70,8 +71,9 @@ export function ForWhom({ title = a.forWhomTitle, className = "section pt-0 md:p
             <article
               key={card.groupId}
               data-age-card=""
-              className="m-center flex flex-col justify-between gap-10 rounded-card bg-surface p-card md:min-h-[380px]"
+              className="group-card m-center flex flex-col justify-between gap-10 rounded-card p-card"
             >
+              <GroupPhoto group={card.groupId} />
               <div>
                 {/* мобайл: шапка карточки как на главной - «Дети 4-9 лет» одной строкой и золотая черта, без крупных цифр над заголовком блока */}
                 <h3 className="t-h3">
@@ -139,10 +141,10 @@ export function Partners() {
     <section className="section">
       <div className="container-x">
         <Heading text={a.partnersTitle} className="t-h2" />
-        <BlurIn as="ul" childSelector="li" stagger={0.03} className="after-h2 grid grid-cols-3 gap-2 md:gap-3">
+        <BlurIn as="ul" childSelector="li" stagger={0.03} className="after-h2 grid grid-cols-6 gap-2 md:gap-3">
           {a.partners.filter((p) => hasPhoto(p.logo)).map((p) => (
-            // последний один в ряду - по центру
-            <li key={p.name} className="relative aspect-square min-w-0 overflow-hidden rounded-card border border-line bg-surface md:aspect-auto md:h-[120px] last:nth-[3n+1]:col-start-2">
+            // по 3 в ряд (каждая на 2 колонки из 6); в последнем ряду одна или две - по центру
+            <li key={p.name} className="relative col-span-2 aspect-square min-w-0 overflow-hidden rounded-card border border-line bg-surface md:aspect-auto md:h-[120px] last:nth-[3n+1]:col-start-3 nth-last-2:nth-[3n+1]:col-start-2">
               <Image
                 src={p.logo!}
                 alt={p.name}

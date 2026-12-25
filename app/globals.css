@@ -606,6 +606,18 @@ body:has([data-page="404"]) #footer { display: none; }
   .about-tile__arrow { top: 14px; right: 14px; width: 40px; height: 40px; }
 }
 
+/* Показы, мобайл: номер слева сверху, название и город снизу прямо на фото */
+.show-shade { position: absolute; inset: 0; background: radial-gradient(circle at 0 0, rgba(0, 0, 0, .6), transparent 34%), linear-gradient(180deg, transparent 35%, var(--photo-shade) 80%); }
+.show-num { position: absolute; top: 20px; left: 20px; color: var(--on-photo); }
+.show-body { position: absolute; inset: auto 0 0; padding: 20px; color: var(--on-photo); }
+
+/* «Для кого»: фото на весь фон карточки. Отступ сверху считается от ширины карточки, поэтому текст всегда ниже лиц;
+   низ фото уходит в чёрный, фон карточки того же цвета - шва нет, если текста больше, чем фото */
+.group-card { position: relative; isolation: isolate; padding-top: 56%; border: 1px solid var(--accent); background: #000; color: var(--on-photo); }
+.group-card__photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: calc(var(--radius) - 1px); }
+.group-card__photo > div { position: relative; aspect-ratio: 895 / 1120; }
+.group-card__photo > div::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, var(--photo-shade) 85%); }
+
 /* «Открой в себе модель»: преимущества */
 .advantage-title { font-family: var(--font-heading); font-weight: 500; font-size: 20px; line-height: 1.15; letter-spacing: .02em; text-transform: uppercase; }
 
