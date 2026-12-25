@@ -29,6 +29,7 @@ export function ContactIcon({ id, className = "" }: { id: ContactCard["id"]; cla
         </svg>
       );
     case "director":
+    case "executive":
       return (
         <svg {...common}>
           <circle cx="12" cy="8" r="3.5" />

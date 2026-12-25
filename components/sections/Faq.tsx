@@ -57,7 +57,7 @@ export function Faq() {
     <section id="faq" className="section">
       <div className="container-x">
         <div className="grid-x items-start gap-y-10">
-          <div className="col-span-4 md:col-span-8 lg:sticky lg:top-[120px] lg:col-start-1 lg:col-end-5">
+          <div className="col-span-4 md:col-span-8 lg:col-start-1 lg:col-end-5">
             <Heading text={faqSection.title} className="t-h2" />
           </div>
           <ul className="col-span-4 border-t border-line [overflow-anchor:none] md:col-span-8 lg:col-start-6 lg:col-end-13">

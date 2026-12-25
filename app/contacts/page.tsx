@@ -13,7 +13,7 @@ export default function ContactsPage() {
     <>
       <Breadcrumbs items={[[site.pages.contacts.title, "/contacts"]]} />
       <PageHero title={p.title} image={p.image} imageAlt={p.imageAlt} imagePosition={p.imagePosition} />
-      <Contacts showTitle={false} />
+      <Contacts />
       <BookingSection defaultService="consult" />
     </>
   );

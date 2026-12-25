@@ -19,13 +19,12 @@ const log = (ok, name, detail = "") => {
 };
 
 /** Открыть форму: попап - кнопка «Записаться» в шапке; на странице - блок #booking
- * (десктоп - на главной; мобайл - на /contacts: на главной там карточка с кнопкой вместо формы). */
+ * (на /contacts: на главной вместо формы карточка с кнопкой). */
 async function openForm(page, place) {
   // у каждого сценария свой IP: сервер пропускает 5 заявок и 5 оплат с одного IP за 10 минут
   ipN = (ipN % 250) + 1;
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${ipN}` });
-  const onContacts = place !== "popup" && page.viewportSize().width < 768;
-  await page.goto(BASE + (onContacts ? "/contacts" : "/"), { waitUntil: "networkidle" });
+  await page.goto(BASE + (place === "popup" ? "/" : "/contacts"), { waitUntil: "networkidle" });
   if (place === "popup") {
     await page.locator("header").getByRole("button", { name: /Записаться/ }).click();
     const dialog = page.getByRole("dialog");

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { site } from "@/content/site";
+import { nbHyphen } from "@/lib/format";
 import { Heading } from "@/components/ui/Heading";
 import { FadeReveal } from "@/components/motion/FadeReveal";
 import { Button } from "@/components/ui/Button";
@@ -29,15 +30,9 @@ export function About() {
         <div className="grid-x gap-y-[var(--block-gap)] lg:items-stretch">
           <div className="col-span-4 flex flex-col items-center text-center md:col-span-8 lg:col-span-6 lg:items-start lg:justify-center lg:text-left">
             <Heading text={about.title} className="t-h2 text-center lg:text-left" />
-            {/* мобайл: короткий текст, полный - на /about; с 768px - полный, как было */}
             <FadeReveal childSelector="p" className="after-h2 flex max-w-[640px] flex-col gap-[18px]">
-              {about.paragraphsShort.map((p) => (
-                <p key={p} className="t-body about-text text-center md:hidden">
-                  {p}
-                </p>
-              ))}
               {about.paragraphs.map((p) => (
-                <p key={p} className="t-body about-text text-center max-md:hidden lg:text-left">
+                <p key={p} className="t-body about-text text-center lg:text-left">
                   {p}
                 </p>
               ))}
@@ -49,7 +44,7 @@ export function About() {
             </div>
           </div>
           {/* фото на всю карточку, снизу затемнение и название; мобайл и планшет - под текстом, десктоп - справа от текста */}
-          <FadeReveal as="ul" childSelector="li" stagger={0.08} className="col-span-4 grid grid-cols-2 gap-2 md:col-span-8 md:gap-card lg:col-start-7 lg:col-end-13">
+          <FadeReveal as="ul" childSelector="li" stagger={0.08} className="col-span-4 grid grid-cols-2 gap-2 md:col-span-8 md:auto-rows-fr md:gap-card lg:col-start-7 lg:col-end-13">
             {about.tiles.map((t) => (
               <li key={t.title} className="flex">
                 <Link href={t.href} className="about-tile photo-card-host">
@@ -68,12 +63,12 @@ export function About() {
             <li className="col-span-2 flex">
               <Link href={about.teamTile.href} className="about-tile about-tile--team photo-card-host">
                 <span className="photo-card__zoom">
-                  <Image src={about.teamTile.image} alt={about.teamTile.imageAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="content-img object-cover object-top" />
+                  <Image src={about.teamTile.image} alt={about.teamTile.imageAlt} fill sizes="(min-width: 1024px) 33vw, 100vw" className="content-img object-cover" />
                 </span>
                 <span aria-hidden="true" className="about-tile__shade" />
                 <span className="about-tile__body">
                   <span className="t-h3">{about.teamTile.title}</span>
-                  <span className="t-small mt-1 block opacity-85">{about.teamTile.text}</span>
+                  <span className="t-small mt-1 block opacity-85">{nbHyphen(about.teamTile.text)}</span>
                 </span>
                 <TileArrow />
               </Link>

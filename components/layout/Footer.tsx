@@ -4,7 +4,6 @@ import { Arrow } from "@/components/ui/Arrow";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
-import { nbHyphen } from "@/lib/format";
 import { HoverFill } from "@/components/ui/HoverFill";
 import { BookButton } from "@/components/ui/Button";
 import { SocialButtons } from "@/components/ui/SocialButtons";
@@ -35,11 +34,10 @@ export function Footer() {
   const f = site.footer;
 
   return (
-    <footer id="footer" className="overflow-x-clip border-t border-line bg-bg pt-20 text-ink lg:pt-[120px]">
+    <footer id="footer" className="overflow-x-clip border-t border-line bg-bg pt-14 text-ink md:pt-[72px]">
       <div className="container-x">
         {/* мобайл: все колонки и тексты по центру; с 768px - слева, как было */}
         <div className="grid-x footer-text relative z-[1] gap-y-10 text-center md:text-left">
-          {/* полное название академии (бренд-шрифт, как подпись в hero) и под ним описание */}
           <div className="col-span-4 md:col-span-8 lg:col-start-1 lg:col-end-5">
             {/* логотип вместо текста; само изображение не перехватывает клики */}
             {/* мобайл - вертикальный логотип 96px; с 768px - как в шапке (горизонтальный) 120px. Целиком, без обрезки */}
@@ -49,14 +47,6 @@ export function Footer() {
             <Link href="/" aria-label={site.ui.homeLabel} className="mx-auto -mt-[15px] block w-fit md:mx-0">
               <Logo variant="header" className="block h-[100px] w-auto object-contain md:h-[120px]" />
             </Link>
-            {/* мобайл: строки по центру, колонка 306px = ширина логотипа; с 768px - слева. Шаг между строками как у телефонов */}
-            <ul className="mx-auto mt-8 flex max-w-[306px] flex-col text-on-dark-soft max-md:gap-3 md:mx-0 md:w-fit md:max-w-none">
-              {f.lines.map((l) => (
-                <li key={l} className="[text-wrap:balance]">
-                  {nbHyphen(l)}
-                </li>
-              ))}
-            </ul>
           </div>
 
           <nav aria-label={site.ui.menu} className="col-span-4 md:col-span-2 lg:col-start-5 lg:col-end-7">
@@ -75,6 +65,13 @@ export function Footer() {
                 <span className="font-num footer-phone">{p.value}</span>
               </FLink>
             ))}
+            {/* номер с подписью, чей он */}
+            <div className="flex flex-col items-center md:items-start">
+              <FLink href={c.executive.href}>
+                <span className="font-num footer-phone">{c.executive.value}</span>
+              </FLink>
+              <span className="t-small text-on-dark-soft">{c.executive.label}</span>
+            </div>
             <span className="text-on-dark-soft">{c.address}</span>
           </div>
 
@@ -96,7 +93,7 @@ export function Footer() {
         </div>
 
 
-        <div className="footer-bottom relative z-[1] mt-16 flex flex-col items-center gap-3 border-t border-line pt-6 pb-8 text-center text-on-dark-soft md:items-start md:text-left lg:flex-row lg:items-center lg:justify-between">
+        <div className="footer-bottom relative z-[1] mt-10 flex flex-col items-center border-t border-line pt-4 pb-4 md:mt-12 md:gap-3 md:pt-6 md:pb-8 text-center text-on-dark-soft md:items-start md:text-left lg:flex-row lg:items-center lg:justify-between">
           <span>{f.copyright}</span>
           <Link href={f.privacy.href} className="hover-fill-host self-center md:self-start lg:self-auto">
             <HoverFill>{f.privacy.label}</HoverFill>
