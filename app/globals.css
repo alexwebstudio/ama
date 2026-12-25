@@ -616,6 +616,15 @@ body:has([data-page="404"]) #footer { display: none; }
 .group-card { position: relative; isolation: isolate; padding-top: 56%; border: 1px solid var(--accent); background: #000; color: var(--on-photo); }
 .group-card__photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: calc(var(--radius) - 1px); }
 .group-card__photo > div { position: relative; aspect-ratio: 895 / 1120; }
+/* мобайл: карточка ниже - фото чуть поднято (над головами пусто), текст мельче, отступы плотнее; лица открыты */
+@media (max-width: 767px) {
+  .group-card { padding-top: 50%; padding-bottom: 20px; }
+  .group-card__photo > div { margin-top: -5%; }
+  .group-card .rule-gold { margin-top: 10px; }
+  .group-card p, .group-card .dash-list { margin-top: 10px; font-size: var(--fs-small); line-height: 1.5; }
+  .group-card .dash-list li { font-size: inherit; line-height: inherit; }
+  .group-card .btn { height: 48px; }
+}
 .group-card__photo > div::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, var(--photo-shade) 85%); }
 
 /* «Открой в себе модель»: преимущества */

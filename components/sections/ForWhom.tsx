@@ -22,7 +22,7 @@ export function ForWhom({ className = "section" }: { className?: string }) {
                 <br />
                 {c.lines[1]}
               </p>
-              <div className="mt-6 md:mt-auto md:pt-6">
+              <div className="mt-4 md:mt-auto md:pt-6">
                 <BookButton service="trial" group={c.group} className="btn-main md:w-auto">
                   {forWhom.cta}
                 </BookButton>
