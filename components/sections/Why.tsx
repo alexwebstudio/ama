@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { site, type Reason } from "@/content/site";
 import { Heading } from "@/components/ui/Heading";
 import { DashList } from "@/components/ui/DashList";
-import { Button } from "@/components/ui/Button";
 import { BlurIn } from "@/components/motion/BlurIn";
 import { FadeReveal } from "@/components/motion/FadeReveal";
 import { useAccordion } from "@/lib/accordion";
@@ -28,7 +27,7 @@ function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boole
           aria-controls={`${id}-panel`}
           id={`${id}-btn`}
           onClick={onToggle}
-          className="group flex w-full cursor-pointer items-center gap-6 py-7 text-left"
+          className="group flex w-full cursor-pointer items-center gap-6 py-4 text-left md:py-7"
         >
           <span className="t-num w-8 shrink-0">{pad2(i + 1)}</span>
           <span
@@ -55,7 +54,7 @@ function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boole
         style={{ height: initialOpen ? "auto" : 0 }}
         inert={!open}
       >
-        <div ref={innerRef} className="pb-7 pl-14" style={{ opacity: initialOpen ? 1 : 0 }}>
+        <div ref={innerRef} className="pb-5 pl-14 md:pb-7" style={{ opacity: initialOpen ? 1 : 0 }}>
           <p className="t-body max-w-[60ch] text-ink-soft">{r.text}</p>
         </div>
       </div>
@@ -66,7 +65,7 @@ function ReasonRow({ r, i, open, onToggle }: { r: Reason; i: number; open: boole
 /**
  * Почему выбирают нас.
  * Десктоп (с 768px): слева 5 пунктов-аккордеонов (первый открыт, открыт всегда один), справа «Ваш ребёнок получает».
- * Мобайл: те же вкладки-аккордеоны, что на десктопе (ниже - «получает»: 4 пункта и ссылка на /about).
+ * Мобайл: те же вкладки-аккордеоны, что на десктопе, ниже - «получает».
  */
 export function Why() {
   const w = site.whySection;
@@ -76,7 +75,7 @@ export function Why() {
       <div className="container-x">
         <Heading text={w.title} className="t-h2" />
 
-        <div className="grid-x after-h2 items-start gap-y-12">
+        <div className="grid-x after-h2 items-start gap-y-8">
           <FadeReveal
             as="ul"
             childSelector="li"
@@ -90,16 +89,10 @@ export function Why() {
 
           <BlurIn className="m-center col-span-4 flex flex-col rounded-card bg-surface p-card md:col-span-4 md:block lg:col-start-9 lg:col-end-13">
             <h3 className="t-h3">{w.benefitsTitle}</h3>
-            <div aria-hidden="true" className="rule-gold mt-6 w-full" />
+            <div aria-hidden="true" className="rule-gold mt-4 w-full md:mt-6" />
             {/* .dash-list задаёт display сам - видимость переключаем обёрткой */}
-            {/* один список: на мобайле видны первые 4 пункта, с 768px - все */}
-            <div className="mt-8">
-              <DashList items={w.benefits} dots className="gap-[14px] max-md:[&>li:nth-child(n+5)]:hidden" />
-            </div>
-            <div className="mt-8 md:hidden">
-              <Button variant="link" href="/about">
-                {site.ui.aboutMore}
-              </Button>
+            <div className="mt-5 md:mt-8">
+              <DashList items={w.benefits.slice(0, 4)} dots className="gap-3 md:gap-[14px]" />
             </div>
           </BlurIn>
         </div>

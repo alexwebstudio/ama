@@ -501,7 +501,7 @@ header[data-menu="open"] .glass, header[data-menu="closing"] .glass { background
 /* 14. Подвал: размеры из шкалы */
 .footer-text { font-size: var(--fs-body); line-height: 1.6; }
 .footer-nav { font-size: var(--fs-lead); }
-.footer-phone { font-size: var(--fs-lead); }
+.footer-phone { font-size: var(--fs-lead); white-space: nowrap; }
 .footer-bottom { font-size: var(--fs-small); line-height: 1.5; }
 .footer-credit { font-size: var(--fs-small); }
 
@@ -587,11 +587,11 @@ body:has([data-page="404"]) #footer { display: none; }
   isolation: isolate;
 }
 /* «Команда» - пропорции образца, лица целиком в верхней части */
-.about-tile--team { aspect-ratio: 13 / 10; }
-/* картинка по ширине карточки: все четверо видны целиком, низ уходит в затемнение */
-.about-tile--team img { height: auto !important; aspect-ratio: 1304 / 794; }
+.about-tile--team { aspect-ratio: 8 / 5; }
+/* картинка по ширине карточки: четыре лица целиком, под ними название; с 768px - справа во всю высоту, название слева */
+.about-tile--team img { height: auto !important; aspect-ratio: 1129 / 494; }
 .about-tile__shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, var(--photo-shade) 85%); }
-.about-tile--team .about-tile__shade { background: linear-gradient(180deg, transparent 50%, var(--surface) 78%); }
+.about-tile--team .about-tile__shade { background: linear-gradient(180deg, transparent 58%, var(--surface) 71%); }
 .about-tile__body { position: absolute; inset: auto 0 0; padding: 14px; color: var(--on-photo); }
 /* стрелка на тёмной подложке, как у карточек программ: видна и на светлом фото */
 .about-tile__arrow {
@@ -600,9 +600,17 @@ body:has([data-page="404"]) #footer { display: none; }
 }
 @media (min-width: 768px) {
   .about-tile { aspect-ratio: 16 / 10; }
-  .about-tile--team { aspect-ratio: 16 / 9; }
-  .about-tile--team .about-tile__shade { background: linear-gradient(180deg, transparent 58%, var(--surface) 84%); }
+  /* высота как у соседних карточек: ряды сетки одинаковые (auto-rows-fr) */
+  .about-tile--team { aspect-ratio: auto; min-height: 100%; }
+  .about-tile--team img { left: auto !important; right: 0; width: auto !important; height: 100% !important; }
+  .about-tile--team .about-tile__shade { background: none; }
   .about-tile__body { padding: 20px; }
+  /* название в свободной полосе слева от фото, на лица не заходит */
+  .about-tile--team .about-tile__body { width: 31%; padding-right: 0; }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .about-tile--team .about-tile__body { padding-left: 12px; }
+    .about-tile--team .about-tile__arrow { top: 8px; right: 8px; width: 32px; height: 32px; }
+  }
   .about-tile__arrow { top: 14px; right: 14px; width: 40px; height: 40px; }
 }
 
@@ -626,6 +634,9 @@ body:has([data-page="404"]) #footer { display: none; }
   .group-card p, .group-card .dash-list { margin-top: 10px; font-size: var(--fs-small); line-height: 1.5; }
   .group-card .dash-list li { font-size: inherit; line-height: inherit; }
   .group-card .btn { height: 48px; }
+  /* главная: ещё чуть ниже */
+  .home-flow .group-card { padding-top: 42%; padding-bottom: 16px; }
+  .home-flow .group-card .rule-gold, .home-flow .group-card p { margin-top: 8px; }
 }
 .group-card__photo > div::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, var(--photo-shade) 85%); }
 
@@ -636,6 +647,12 @@ body:has([data-page="404"]) #footer { display: none; }
 @media (pointer: coarse) {
   .tap-44 { height: 44px; }
   .btn-link, .footer-bottom a, .footer-bottom button { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+/* Нижние строки подвала, мобайл: ровный шаг 40px (он же зона нажатия), без лишних промежутков */
+@media (max-width: 767px) {
+  .footer-bottom > *, .footer-bottom a, .footer-bottom button { min-height: 40px; display: inline-flex; align-items: center; }
+  .footer-bottom > span { white-space: pre-wrap; }
 }
 
 /* Расписание групп: строка-карточка «время | группа» */
@@ -709,21 +726,12 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
    У фото и картинок (и заглушек «Здесь будет фото») обводки нет. Вне слоя - перекрывает border-line утилит. */
 .rounded-card:not(img):not(:has(img)), .schedule-card { border: 1px solid var(--accent); }
 
-/* ───────── Главная на мобайле: порядок блоков «про что это → решение → доверие и запись» ─────────
-   Разметка (и десктоп) не меняется: Hero, Открой в себе модель, Для кого, Расписание, Программы, Подиумы, Команда,
-   Почему, Цены, Отзывы, Вопросы, Запись, Контакты. До 767px: Программы → Расписание → Цены, затем Подиумы и Почему; в конце Контакты и карточка записи вместо формы. */
-@media (max-width: 767px) {
-  .home-flow { display: flex; flex-direction: column; }
-  .home-flow > #top { order: 1; }
-  .home-flow > #about { order: 2; }
-  .home-flow > #for-whom { order: 3; }
-  .home-flow > #programs { order: 4; }
-  .home-flow > #schedule { order: 5; }
-  .home-flow > #prices { order: 6; }
-  .home-flow > #shows { order: 7; }
-  .home-flow > #why { order: 8; }
-  .home-flow > #reviews { order: 9; }
-  .home-flow > #faq { order: 10; }
-  .home-flow > #contacts { order: 11; }
-  .home-flow > #signup { order: 12; }
-}
+/* ───────── Главная: плотнее, чем внутренние страницы ─────────
+   Переопределяет токены отступов только внутри главной; на мобайле и десктопе между блоками одинаково */
+.home-flow { --section-y: 72px; --head-gap: 32px; --block-gap: 40px; --cta-gap: 32px; }
+@media (min-width: 768px) { .home-flow { --head-gap: 40px; --block-gap: 48px; --cta-gap: 40px; } }
+
+/* Стоимость обучения, мобайл: тарифы строками, выбранный - с золотой рамкой и раскрытым списком */
+.tariff { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); transition: border-color .45s ease, background-color .45s ease; }
+.tariff[data-active="true"] { border-color: var(--accent); background: var(--surface-2); }
+.tariff__price { font-size: min(var(--fs-price), 9vw); }

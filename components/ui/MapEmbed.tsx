@@ -15,13 +15,15 @@ import { site } from "@/content/site";
  *
  * Мобайл и тач-экраны: вместо iframe - статичная картинка (public/images/map-static.jpg)
  * и кнопка «Маршрут»: iframe карты тяжёлый и мешает скроллу на iPhone.
+ * На десктопе та же картинка лежит под iframe: пока Яндекс грузится (или заблокирован), вместо пустого прямоугольника видна карта.
  */
-export function MapEmbed({ className = "" }: { className?: string }) {
+export function MapEmbed({ className = "", route = true }: { className?: string; /** кнопка «Маршрут» на карте */ route?: boolean }) {
   const c = site.contacts;
   const wrapRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   // по умолчанию - статичная картинка; iframe только на десктопе с мышью
   const [interactive, setInteractive] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -34,7 +36,7 @@ export function MapEmbed({ className = "" }: { className?: string }) {
           io.disconnect();
         }
       },
-      { rootMargin: "400px 0px" },
+      { rootMargin: "800px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -45,25 +47,31 @@ export function MapEmbed({ className = "" }: { className?: string }) {
 
   return (
     <div ref={wrapRef} data-lenis-prevent="" className={`relative overflow-hidden rounded-card border border-line bg-surface ${className}`}>
-      {interactive ? (
-        visible && <iframe title={site.ui.mapTitle} src={src} loading="lazy" className="absolute inset-0 h-full w-full border-0" />
-      ) : (
-        <a href={c.gis2Url} target="_blank" rel="noopener" aria-label={site.ui.openIn2gis} className="absolute inset-0 block">
-          <Image src="/images/map-static.jpg" alt={site.ui.mapTitle} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-        </a>
+      <a href={c.gis2Url} target="_blank" rel="noopener" aria-label={site.ui.openIn2gis} className="absolute inset-0 block">
+        <Image src="/images/map-static.jpg" alt={site.ui.mapTitle} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+      </a>
+      {interactive && visible && (
+        <iframe
+          title={site.ui.mapTitle}
+          src={src}
+          onLoad={() => setLoaded(true)}
+          className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-500 ${loaded ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        />
       )}
 
-      <a
-        href={c.gis2Url}
-        target="_blank"
-        rel="noopener"
-        className="btn btn--map absolute bottom-4 left-1/2 z-20 -translate-x-1/2 md:top-3 md:bottom-auto md:left-3 md:translate-x-0"
-      >
-        <span>{site.ui.openIn2gis}</span>
-        <span className="btn__arrow" aria-hidden="true">
-          <Arrow dir="up-right" />
-        </span>
-      </a>
+      {route && (
+        <a
+          href={c.gis2Url}
+          target="_blank"
+          rel="noopener"
+          className="btn btn--map absolute bottom-4 left-1/2 z-20 -translate-x-1/2 md:top-3 md:bottom-auto md:left-3 md:translate-x-0"
+        >
+          <span>{site.ui.openIn2gis}</span>
+          <span className="btn__arrow" aria-hidden="true">
+            <Arrow dir="up-right" />
+          </span>
+        </a>
+      )}
     </div>
   );
 }

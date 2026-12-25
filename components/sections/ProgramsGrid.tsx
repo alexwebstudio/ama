@@ -14,7 +14,7 @@ function ProgramCard({ p }: { p: Program }) {
   return (
     <ProgramLink
       id={p.id}
-      className="photo-card-host group relative block md:aspect-[3/4] md:overflow-hidden md:rounded-card"
+      className="photo-card-host group relative block md:aspect-[3/4] md:overflow-hidden lg:aspect-square md:rounded-card"
       ariaLabel={`${p.num} ${p.title}`}
     >
       <span className="photo-card block aspect-video bg-surface md:absolute md:inset-0 md:aspect-auto">
