@@ -618,8 +618,10 @@ body:has([data-page="404"]) #footer { display: none; }
 .group-card__photo > div { position: relative; aspect-ratio: 895 / 1120; }
 /* мобайл: карточка ниже - фото чуть поднято (над головами пусто), текст мельче, отступы плотнее; лица открыты */
 @media (max-width: 767px) {
-  .group-card { padding-top: 50%; padding-bottom: 20px; }
+  .group-card { padding-top: 44%; padding-bottom: 20px; }
   .group-card__photo > div { margin-top: -5%; }
+  .group-card:first-child .group-card__photo > div { margin-top: -10%; }
+  .home-flow .group-card .t-h3 { font-size: min(28px, 7.2vw); }
   .group-card .rule-gold { margin-top: 10px; }
   .group-card p, .group-card .dash-list { margin-top: 10px; font-size: var(--fs-small); line-height: 1.5; }
   .group-card .dash-list li { font-size: inherit; line-height: inherit; }
