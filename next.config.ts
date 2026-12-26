@@ -19,6 +19,17 @@ const nextConfig: NextConfig = {
       { source: "/:path*", has: [{ type: "host" as const, value: "www.amodeling.kz" }], destination: "https://amodeling.kz/:path*", statusCode: 301 as const },
     ];
   },
+  // копии сайта на *.vercel.app не индексируются: в поиске только amodeling.kz
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: "(?<sub>.+)\\.vercel\\.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      { source: "/pay/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    ];
+  },
   // Фото по умолчанию - качество 75 (AVIF/WebP), 90 - для отдельных крупных фото.
   // фото - свои WebP нужных ширин (scripts/build-images.mjs), без оптимизации Vercel: её бесплатный лимит
   // кончился, и новые фото отдавались с ошибкой 402 (логотипы партнёров не грузились)
