@@ -104,6 +104,8 @@ export type Show = {
   /** текст в попапе показа на главной */
   about: string;
 };
+/** Образ коллекции. price: null - «Цена по запросу» */
+export type Look = { image: string; title: string; text: string; price: number | null };
 export type Publication = { title: string; caption: string; image: string };
 export type Partner = { name: string; /** картинка карточки (пришлёт заказчик), пока PH - «Здесь будет фото»; name - только для alt */ logo?: string };
 export type GalleryItem = { src: string; alt: string };
@@ -140,6 +142,12 @@ export const SHOW_PLACEHOLDERS = true;
 export const isRealPhoto = (src?: string | null): src is string => !!src && src !== PH;
 /** Показывать ли картинку в слоте: настоящее фото или заглушка, если SHOW_PLACEHOLDERS. */
 export const hasPhoto = (src?: string | null): src is string => !!src && (SHOW_PLACEHOLDERS || src !== PH);
+
+/**
+ * «Наша коллекция» на основном сайте: true - показывать, false - нет.
+ * На превью Vercel и локально она видна всегда (lib/collection.ts).
+ */
+export const COLLECTION_ON = false;
 
 // цены - из content/prices.ts (тот же файл читает сервер), здесь только для показа
 
@@ -933,6 +941,36 @@ const siteRaw = {
     trialLabel: "пробное занятие",
   },
 
+  /**
+   * Наша коллекция: плашка на главной, блок и попап на «Достижениях». Показывать или нет - COLLECTION_ON выше.
+   * Новый образ: фото в public/images/ama и строка в looks, код не трогать. Порядок в списке = порядок в попапе,
+   * первые 4 - на плашке и в блоке. Пример: { image: img("ama/look-1.jpg"), title: "…", text: "…", price: 120000 }
+   */
+  collection: {
+    /** якорь попапа: /achievements#collection */
+    id: "collection",
+    title: "Наша коллекция",
+    caption: "Индивидуальный пошив",
+    href: "/achievements#collection",
+    /** номер WhatsApp для заявок по коллекции, только цифры (сейчас отдел продаж) */
+    whatsapp: "77089627616",
+    message: (title: string) => `Здравствуйте! Интересует образ "${title}" из коллекции`,
+    cta: "Написать в WhatsApp",
+    noPrice: "Цена по запросу",
+    thumbsLabel: "Все образы",
+    looks: [
+      { image: PH, title: "Образ 1", text: "Описание образа", price: null },
+      { image: PH, title: "Образ 2", text: "Описание образа", price: null },
+      { image: PH, title: "Образ 3", text: "Описание образа", price: null },
+      { image: PH, title: "Образ 4", text: "Описание образа", price: null },
+      { image: PH, title: "Образ 5", text: "Описание образа", price: null },
+      { image: PH, title: "Образ 6", text: "Описание образа", price: null },
+      { image: PH, title: "Образ 7", text: "Описание образа", price: null },
+      { image: PH, title: "Образ 8", text: "Описание образа", price: null },
+      { image: PH, title: "Образ 9", text: "Описание образа", price: null },
+      { image: PH, title: "Образ 10", text: "Описание образа", price: null },
+    ] as Look[],
+  },
   achievementsPage: {
     showsTitle: "Показы",
     publicationsTitle: "Публикации",
