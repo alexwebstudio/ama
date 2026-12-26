@@ -15,7 +15,7 @@ export function Collection() {
           <ShowLink id={c.id} anchor={false} className="photo-card-host group block">
             <div className="photo-card aspect-[4/3] bg-surface md:aspect-[3/1]">
               <div className="photo-card__zoom">
-                <LookPhotos mobileTwo sizes="(min-width: 768px) 25vw, 50vw" className="absolute inset-0 grid auto-cols-fr grid-flow-col gap-px bg-accent" />
+                <LookPhotos sizes="(min-width: 768px) 25vw, 50vw" className="absolute inset-0 grid auto-cols-fr grid-flow-col gap-px bg-accent" />
               </div>
               <span aria-hidden="true" className="pcard-arrow">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">

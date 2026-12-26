@@ -5,8 +5,6 @@ import { Heading } from "@/components/ui/Heading";
 import { FadeReveal } from "@/components/motion/FadeReveal";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
-import { LookPhotos } from "@/components/collection/LookPhotos";
-import { showCollection } from "@/lib/collection";
 
 /** Стрелка в углу карточки */
 function TileArrow() {
@@ -25,7 +23,7 @@ function TileArrow() {
  * Мобайл и планшет: текст по центру → карточки. Десктоп (с 1024px): слева текст, справа карточки на высоту текста.
  */
 export function About() {
-  const { about, collection } = site;
+  const { about } = site;
   return (
     <section id="about" className="section">
       <div className="container-x">
@@ -75,21 +73,6 @@ export function About() {
                 <TileArrow />
               </Link>
             </li>
-            {showCollection && (
-              <li className="col-span-2 flex">
-                <Link href={collection.href} className="about-tile about-tile--team about-tile--collection photo-card-host">
-                  <span className="photo-card__zoom">
-                    <LookPhotos className="about-tile__looks" sizes="(min-width: 1024px) 9vw, 25vw" />
-                  </span>
-                  <span aria-hidden="true" className="about-tile__shade" />
-                  <span className="about-tile__body">
-                    <span className="t-h3">{collection.title}</span>
-                    <span className="t-small mt-1 block opacity-85">{collection.caption}</span>
-                  </span>
-                  <TileArrow />
-                </Link>
-              </li>
-            )}
           </FadeReveal>
         </div>
       </div>

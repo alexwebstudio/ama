@@ -104,8 +104,10 @@ export type Show = {
   /** текст в попапе показа на главной */
   about: string;
 };
-/** Образ коллекции. price: null - «Цена по запросу» */
-export type Look = { image: string; title: string; text: string; price: number | null };
+/** Вкладки образа с подробностями, по порядку */
+export type LookTab = "material" | "sewing" | "care";
+/** Образ коллекции. Вкладка "" - не показывается; price: null - «Цена по запросу»; message: "" - общий текст для WhatsApp */
+export type Look = { image: string; title: string; text: string; price: number | null; message: string } & Record<LookTab, string>;
 export type Publication = { title: string; caption: string; image: string };
 export type Partner = { name: string; /** картинка карточки (пришлёт заказчик), пока PH - «Здесь будет фото»; name - только для alt */ logo?: string };
 export type GalleryItem = { src: string; alt: string };
@@ -942,9 +944,9 @@ const siteRaw = {
   },
 
   /**
-   * Наша коллекция: плашка на главной, блок и попап на «Достижениях». Показывать или нет - COLLECTION_ON выше.
-   * Новый образ: фото в public/images/ama и строка в looks, код не трогать. Порядок в списке = порядок в попапе,
-   * первые 4 - на плашке и в блоке. Пример: { image: img("ama/look-1.jpg"), title: "…", text: "…", price: 120000 }
+   * Наша коллекция: всплывающая плашка, блок и попап на «Достижениях». Показывать или нет - COLLECTION_ON выше.
+   * Новый образ: фото положить в public/images/ama (в списке - image: img("ama/look-1.jpg")) и добавить запись в looks, код не трогать.
+   * Порядок в списке = порядок в попапе, первые 4 фото - на карточке блока.
    */
   collection: {
     /** якорь попапа: /achievements#collection */
@@ -952,23 +954,75 @@ const siteRaw = {
     title: "Наша коллекция",
     caption: "Индивидуальный пошив",
     href: "/achievements#collection",
-    /** номер WhatsApp для заявок по коллекции, только цифры (сейчас отдел продаж) */
-    whatsapp: "77089627616",
-    message: (title: string) => `Здравствуйте! Интересует образ "${title}" из коллекции`,
+    /** номер WhatsApp всех кнопок коллекции, только цифры (сейчас руководитель, Айнур) */
+    whatsapp: "77771222849",
+    /** общий текст, если у образа не заполнен свой (message) */
+    message: (title: string) => `Здравствуйте! Понравился образ "${title}" из вашей коллекции. Хочу рассмотреть его, подскажите подробнее`,
     cta: "Написать в WhatsApp",
     noPrice: "Цена по запросу",
     thumbsLabel: "Все образы",
+    prev: "Предыдущий образ",
+    next: "Следующий образ",
+    tabs: { material: "Материал", sewing: "Пошив и размеры", care: "Уход" } as Record<LookTab, string>,
+    /** всплывающая плашка: один раз за визит */
+    toast: {
+      /** через сколько секунд после захода на сайт */
+      delaySeconds: 15,
+      title: "Наша коллекция",
+      text: ["Хотите посмотреть образы академии?", "Индивидуальный пошив"],
+      cta: "Смотреть коллекцию",
+    },
     looks: [
-      { image: PH, title: "Образ 1", text: "Описание образа", price: null },
-      { image: PH, title: "Образ 2", text: "Описание образа", price: null },
-      { image: PH, title: "Образ 3", text: "Описание образа", price: null },
-      { image: PH, title: "Образ 4", text: "Описание образа", price: null },
-      { image: PH, title: "Образ 5", text: "Описание образа", price: null },
-      { image: PH, title: "Образ 6", text: "Описание образа", price: null },
-      { image: PH, title: "Образ 7", text: "Описание образа", price: null },
-      { image: PH, title: "Образ 8", text: "Описание образа", price: null },
-      { image: PH, title: "Образ 9", text: "Описание образа", price: null },
-      { image: PH, title: "Образ 10", text: "Описание образа", price: null },
+      {
+        image: PH, title: "Образ 1", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 2", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 3", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 4", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 5", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 6", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 7", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 8", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 9", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 10", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
     ] as Look[],
   },
   achievementsPage: {
