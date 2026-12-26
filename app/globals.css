@@ -589,7 +589,9 @@ body:has([data-page="404"]) #footer { display: none; }
 /* «Команда» - пропорции образца, лица целиком в верхней части */
 .about-tile--team { aspect-ratio: 8 / 5; }
 /* картинка по ширине карточки: четыре лица целиком, под ними название; с 768px - справа во всю высоту, название слева */
-.about-tile--team img { height: auto !important; aspect-ratio: 1129 / 494; }
+.about-tile--team .photo-card__zoom > img { height: auto !important; aspect-ratio: 1129 / 494; }
+/* «Наша коллекция»: на том же месте и в тех же размерах 4 фото образов, между ними та же золотая линия */
+.about-tile__looks { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 1129 / 494; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1px; background: var(--accent); }
 .about-tile__shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, var(--photo-shade) 85%); }
 .about-tile--team .about-tile__shade { background: linear-gradient(180deg, transparent 58%, var(--surface) 71%); }
 .about-tile__body { position: absolute; inset: auto 0 0; padding: 14px; color: var(--on-photo); }
@@ -602,13 +604,16 @@ body:has([data-page="404"]) #footer { display: none; }
   .about-tile { aspect-ratio: 16 / 10; }
   /* высота как у соседних карточек: ряды сетки одинаковые (auto-rows-fr) */
   .about-tile--team { aspect-ratio: auto; min-height: 100%; }
-  .about-tile--team img { left: auto !important; right: 0; width: auto !important; height: 100% !important; }
+  .about-tile--team .photo-card__zoom > img { left: auto !important; right: 0; width: auto !important; height: 100% !important; }
+  .about-tile__looks { left: auto; right: 0; width: auto; height: 100%; }
   .about-tile--team .about-tile__shade { background: none; }
   .about-tile__body { padding: 20px; }
   /* название в свободной полосе слева от фото, на лица не заходит */
   .about-tile--team .about-tile__body { width: 31%; padding-right: 0; }
   @media (min-width: 1024px) and (max-width: 1279px) {
     .about-tile--team .about-tile__body { padding-left: 12px; }
+    .about-tile--collection .about-tile__body { padding-bottom: 12px; }
+    .about-tile--collection .t-h3 { font-size: 22px; }
     .about-tile--team .about-tile__arrow { top: 8px; right: 8px; width: 32px; height: 32px; }
   }
   .about-tile__arrow { top: 14px; right: 14px; width: 40px; height: 40px; }
@@ -735,3 +740,9 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
 .tariff { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); transition: border-color .45s ease, background-color .45s ease; }
 .tariff[data-active="true"] { border-color: var(--accent); background: var(--surface-2); }
 .tariff__price { font-size: min(var(--fs-price), 9vw); }
+
+/* Попап коллекции, мобайл: цена и кнопка WhatsApp в одну строку, поэтому кнопка без стрелки и уже */
+@media (max-width: 767px) {
+  .look-cta.btn { padding-inline: 20px; }
+  .look-cta .btn__arrow { display: none; }
+}
