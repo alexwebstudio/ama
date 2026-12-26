@@ -88,7 +88,7 @@ function Tab({ id, title, text, open, onToggle }: { id: string; title: string; t
         </span>
       </button>
       <div ref={panelRef} id={`${id}-panel`} role="region" aria-labelledby={`${id}-btn`} className="overflow-hidden" style={{ height: 0 }} inert={!open}>
-        <p ref={innerRef} className="t-body pr-8 pb-5 !text-left text-ink-soft" style={{ opacity: 0 }}>
+        <p ref={innerRef} className="t-body !mx-0 pr-8 pb-5 !text-left text-ink-soft" style={{ opacity: 0 }}>
           {text}
         </p>
       </div>
