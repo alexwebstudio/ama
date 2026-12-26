@@ -14,6 +14,8 @@ export type PopupItem = {
   bar: ReactNode;
   /** содержимое прокрутки; active - этот попап сейчас открыт (галерея листается) */
   body: (active: boolean) => ReactNode;
+  /** свои размеры панели, с 768px */
+  panelClass?: string;
 };
 
 /**
@@ -125,7 +127,7 @@ export function PopupOverlay({ kind, items }: { kind: PopupKind; items: PopupIte
           hidden={shown !== x.id}
           labelledBy={x.labelledBy}
           onClose={() => close()}
-          panelClass="md:max-h-full md:max-w-[1080px] md:rounded-[var(--radius-sm)]"
+          panelClass={`md:max-h-full md:max-w-[1080px] md:rounded-[var(--radius-sm)] ${x.panelClass ?? ""}`}
           bar={x.bar}
         >
           {x.body(active === x.id)}

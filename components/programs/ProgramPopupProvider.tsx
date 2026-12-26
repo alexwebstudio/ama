@@ -1,12 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { programById, showById, type ProgramId } from "@/content/site";
+import { programById, showById, site, type ProgramId } from "@/content/site";
 import { useBooking } from "@/components/booking/BookingProvider";
 import { setScrollLock, useLenis } from "@/components/motion/SmoothScroll";
 
-/** Какие попапы есть на странице: программы (главная, «Программы») и показы (главная). */
-export type PopupKind = "program" | "show";
+/** Какие попапы есть на странице: программы (главная, «Программы»), показы и коллекция («Достижения»). */
+export type PopupKind = "program" | "show" | "collection";
 
 type PopupCtx = {
   /** открытый попап: id программы или показа (или null) */
@@ -51,6 +51,7 @@ export function ProgramPopupProvider({ children }: { children: ReactNode }) {
     if (!h) return null;
     if (kinds.current.get("program") && programById(h)) return h;
     if (kinds.current.get("show") && showById(h)) return h;
+    if (kinds.current.get("collection") && h === site.collection.id) return h;
     return null;
   }, []);
 
