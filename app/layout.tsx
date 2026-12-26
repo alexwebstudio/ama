@@ -10,6 +10,7 @@ import { kaspiPayLink } from "@/lib/payments/mode";
 import { ProgramPopupProvider } from "@/components/programs/ProgramPopupProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { Metrika } from "@/components/seo/Metrika";
 
 // Гарнитуры: Oswald (заголовки, меню, кнопки, подписи) - @font-face в globals.css, файлы в public/fonts/oswald.
 // Логотип - картинка (components/ui/Logo). Manrope - текст, формы и цифры (200). Unbounded - подпись alexwebstudio.
@@ -117,6 +118,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </ProgramPopupProvider>
           </BookingProvider>
         </SmoothScroll>
+        <Metrika id={site.seo.metrikaId} host={new URL(site.brand.url).hostname} />
       </body>
     </html>
   );

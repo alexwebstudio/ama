@@ -1285,6 +1285,8 @@ const siteRaw = {
     ogImage: "/brand/og.jpg",
     locale: "ru_RU",
     themeColor: "#121110",
+    /** номер счётчика Яндекс Метрики (components/seo/Metrika.tsx) */
+    metrikaId: 115846109,
     priceRange: `${formatNum(TRIAL_PRICE)}-${formatNum(QUARTER_FULL)} ₸`,
   },
 
