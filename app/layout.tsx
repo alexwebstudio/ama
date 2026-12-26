@@ -11,6 +11,8 @@ import { ProgramPopupProvider } from "@/components/programs/ProgramPopupProvider
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Metrika } from "@/components/seo/Metrika";
+import { CollectionToast } from "@/components/collection/CollectionToast";
+import { showCollection } from "@/lib/collection";
 
 // Гарнитуры: Oswald (заголовки, меню, кнопки, подписи) - @font-face в globals.css, файлы в public/fonts/oswald.
 // Логотип - картинка (components/ui/Logo). Manrope - текст, формы и цифры (200). Unbounded - подпись alexwebstudio.
@@ -115,6 +117,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Header />
               <main id="main">{children}</main>
               <Footer />
+              {showCollection && <CollectionToast />}
             </ProgramPopupProvider>
           </BookingProvider>
         </SmoothScroll>
