@@ -153,6 +153,8 @@ export const hasPhoto = (src?: string | null): src is string => !!src && (SHOW_P
  * На превью Vercel и локально она видна всегда (lib/collection.ts).
  */
 export const COLLECTION_ON = true;
+/** Образы IQ Collection без фото на основном сайте: true - показывать с заглушкой, false - только образы с фото. */
+export const COLLECTION_PLACEHOLDERS = true;
 
 // цены - из content/prices.ts (тот же файл читает сервер), здесь только для показа
 
