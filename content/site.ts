@@ -967,6 +967,7 @@ const siteRaw = {
     message: (title: string) => `Здравствуйте! Понравился образ "${title}" из вашей коллекции. Хочу рассмотреть его, подскажите подробнее`,
     cta: "Написать в WhatsApp",
     noPrice: "Цена по запросу",
+    thumbsLabel: "Все образы",
     prev: "Предыдущий образ",
     next: "Следующий образ",
     tabs: { material: "Материал", sewing: "Пошив и размеры", care: "Уход" } as Record<LookTab, string>,
