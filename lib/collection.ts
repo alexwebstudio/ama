@@ -10,5 +10,5 @@ const preview = process.env.VERCEL_ENV === "preview" || process.env.NODE_ENV ===
  */
 export const showCollection = COLLECTION_ON || preview;
 
-/** Образы для попапа: без фото - только на превью. Пусто - в попапе один вступительный слайд. */
+/** Образы для попапа: без фото - только на превью. Фото нет ни у одного - остаётся первый, с логотипом. */
 export const collectionLooks = site.collection.looks.filter((look) => preview || isRealPhoto(look.image));

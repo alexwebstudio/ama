@@ -106,8 +106,9 @@ export type Show = {
 };
 /** Вкладки образа с подробностями, по порядку */
 export type LookTab = "material" | "sewing" | "care";
-/** Образ коллекции. Вкладка "" - не показывается; price: null - «Цена по запросу»; message: "" - общий текст для WhatsApp */
-export type Look = { image: string; title: string; text: string; price: number | null; message: string } & Record<LookTab, string>;
+/** Образ коллекции. Вкладка "" - не показывается; price: null - «Цена по запросу»; message: "" - общий текст для WhatsApp.
+    logo: true - первый образ с логотипом: без цены, поля вокруг картинки */
+export type Look = { image: string; title: string; text: string; price: number | null; message: string; logo?: true } & Record<LookTab, string>;
 export type Publication = { title: string; caption: string; image: string };
 export type Partner = { name: string; /** картинка карточки (пришлёт заказчик), пока PH - «Здесь будет фото»; name - только для alt */ logo?: string };
 export type GalleryItem = { src: string; alt: string };
@@ -132,6 +133,8 @@ const IMG_VERSION = "4";
 const img = (path: string) => `/images/${path}?v=${IMG_VERSION}`;
 /** Заглушка «Здесь будет фото»: всё, для чего нет фото от академии. Список нужных фото - docs/photos.md */
 const PH = img("placeholder.jpg");
+/** Логотип IQ Collection, фон прозрачный */
+const IQ_LOGO = "/brand/iq-collection.svg";
 /** Заголовок вкладки (title) всех страниц: «Модельная Академия в Алматы | Главная» */
 export const SEO_BRAND = "Модельная Академия в Алматы";
 const seoT = (page: string) => `${SEO_BRAND} | ${page}`;
@@ -946,22 +949,17 @@ const siteRaw = {
   /**
    * IQ Collection: пункт мобильного меню, всплывающая плашка, блок и попап на «Достижениях». Показывать или нет - COLLECTION_ON выше.
    * Новый образ: фото положить в public/images/ama (в списке - image: img("ama/look-1.jpg")) и добавить запись в looks, код не трогать.
-   * Порядок в списке = порядок в попапе. Образы без фото видны только на превью и локально; первым в попапе идёт intro.
+   * Порядок в списке = порядок в попапе. Первым стоит логотип, с него попап всегда открывается.
+   * Образы без фото видны только на превью и локально.
    */
   collection: {
     /** якорь попапа: /achievements#collection */
     id: "collection",
     title: "IQ Collection",
-    caption: "Одежда от American Modeling Academy",
-    /** логотип и его родной фон: карточка и вступительный слайд того же цвета */
-    logo: "/brand/iq-collection.svg",
-    logoBg: "#231f20",
-    /** вступительный слайд попапа; hint - только когда есть что листать; message - текст для WhatsApp */
-    intro: {
-      text: "Коллекция одежды American Modeling Academy",
-      hint: "Листайте, чтобы посмотреть образы",
-      message: "Здравствуйте! Хочу узнать подробнее про IQ Collection",
-    },
+    caption: "Коллекция одежды академии",
+    logo: IQ_LOGO,
+    /** добавляется к описанию логотипа, когда есть что листать */
+    hint: "Листайте, чтобы посмотреть образы",
     href: "/achievements#collection",
     /** номер WhatsApp всех кнопок коллекции, только цифры (сейчас руководитель, Айнур) */
     whatsapp: "77771222849",
@@ -969,7 +967,6 @@ const siteRaw = {
     message: (title: string) => `Здравствуйте! Понравился образ "${title}" из вашей коллекции. Хочу рассмотреть его, подскажите подробнее`,
     cta: "Написать в WhatsApp",
     noPrice: "Цена по запросу",
-    thumbsLabel: "Все образы",
     prev: "Предыдущий образ",
     next: "Следующий образ",
     tabs: { material: "Материал", sewing: "Пошив и размеры", care: "Уход" } as Record<LookTab, string>,
@@ -982,6 +979,11 @@ const siteRaw = {
       cta: "Смотреть коллекцию",
     },
     looks: [
+      {
+        image: IQ_LOGO, title: "IQ Collection", text: "Коллекция одежды American Modeling Academy", logo: true,
+        material: "", sewing: "", care: "",
+        price: null, message: "Здравствуйте! Хочу узнать подробнее про IQ Collection",
+      },
       {
         image: PH, title: "Образ 1", text: "Описание образа",
         material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
