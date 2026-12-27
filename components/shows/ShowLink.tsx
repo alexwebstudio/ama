@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 import { useProgramPopup } from "@/components/programs/ProgramPopupProvider";
 
 /** Карточка показа на главной: открывает попап показа. Обычная ссылка на якорь, как у карточки программы. */
-export function ShowLink({ id, className = "", children }: { id: string; className?: string; children: ReactNode }) {
+export function ShowLink({ id, anchor = true, className = "", children }: { id: string; /** якорь на самой карточке; false - он на блоке */ anchor?: boolean; className?: string; children: ReactNode }) {
   const { open } = useProgramPopup();
   return (
     <a
-      id={id}
+      id={anchor ? id : undefined}
       href={`#${id}`}
       data-show-card=""
       aria-haspopup="dialog"

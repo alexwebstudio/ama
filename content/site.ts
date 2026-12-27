@@ -104,6 +104,11 @@ export type Show = {
   /** текст в попапе показа на главной */
   about: string;
 };
+/** Вкладки образа с подробностями, по порядку */
+export type LookTab = "material" | "sewing" | "care";
+/** Образ коллекции. Вкладка "" - не показывается; price: null - «Цена по запросу»; message: "" - общий текст для WhatsApp.
+    logo: true - первый образ с логотипом: без цены, поля вокруг картинки */
+export type Look = { image: string; title: string; text: string; price: number | null; message: string; logo?: true } & Record<LookTab, string>;
 export type Publication = { title: string; caption: string; image: string };
 export type Partner = { name: string; /** картинка карточки (пришлёт заказчик), пока PH - «Здесь будет фото»; name - только для alt */ logo?: string };
 export type GalleryItem = { src: string; alt: string };
@@ -128,6 +133,8 @@ const IMG_VERSION = "4";
 const img = (path: string) => `/images/${path}?v=${IMG_VERSION}`;
 /** Заглушка «Здесь будет фото»: всё, для чего нет фото от академии. Список нужных фото - docs/photos.md */
 const PH = img("placeholder.jpg");
+/** Логотип IQ Collection, фон прозрачный */
+const IQ_LOGO = "/brand/iq-collection.svg";
 /** Заголовок вкладки (title) всех страниц: «Модельная Академия в Алматы | Главная» */
 export const SEO_BRAND = "Модельная Академия в Алматы";
 const seoT = (page: string) => `${SEO_BRAND} | ${page}`;
@@ -140,6 +147,12 @@ export const SHOW_PLACEHOLDERS = true;
 export const isRealPhoto = (src?: string | null): src is string => !!src && src !== PH;
 /** Показывать ли картинку в слоте: настоящее фото или заглушка, если SHOW_PLACEHOLDERS. */
 export const hasPhoto = (src?: string | null): src is string => !!src && (SHOW_PLACEHOLDERS || src !== PH);
+
+/**
+ * IQ Collection на основном сайте: true - показывать, false - нет.
+ * На превью Vercel и локально она видна всегда (lib/collection.ts).
+ */
+export const COLLECTION_ON = false;
 
 // цены - из content/prices.ts (тот же файл читает сервер), здесь только для показа
 
@@ -239,16 +252,16 @@ const siteRaw = {
      */
     // 4 фото-карточки и широкая «Команда» (одна общая картинка с 4 преподавателями, собрана по образцу заказчицы)
     tiles: [
-      { title: "Fashion Week", text: "Показы за рубежом", href: "/achievements", image: img("ama/show-runway-kid-trench.jpg"), imageAlt: "Ученица в тренче на подиуме", imagePosition: "50% 18%" },
-      { title: "Программы", text: "Дефиле, фото и видео, актёрское", href: "/programs", image: img("ama/tile-programs.jpg"), imageAlt: "Фотограф снимает модель в студии", imagePosition: "32% 0%" },
-      { title: "Расписание", text: "Группы по возрасту", href: "/#schedule", image: img("ama/tile-schedule.jpg"), imageAlt: "Часы и раскрытый ежедневник с ручкой на чёрном шёлке", imagePosition: "30% 0%" },
-      { title: "Цены", text: "Пробное, месяц и 3 месяца", href: "/#prices", image: img("ama/tile-prices.jpg"), imageAlt: "Чёрный картхолдер с картой и золотые монеты на чёрном шёлке", imagePosition: "55% 0%" },
+      { title: "Fashion Week", text: "Показы за рубежом", href: "/achievements", image: img("ama/tile-fashion-week-2.jpg"), imageAlt: "Юная модель в чёрном образе и тёмных очках на подиуме", imagePosition: "50% 8%" },
+      { title: "Программы", text: "Дефиле, фото и видео, актёрское", href: "/programs", image: img("ama/tile-programs-2.jpg"), imageAlt: "Портрет модели в чёрном жакете и золотых серьгах", imagePosition: "50% 6%" },
+      { title: "Расписание", text: "Группы по возрасту", href: "/#schedule", image: img("ama/tile-schedule-2.jpg"), imageAlt: "Модели в чёрном стоят в ряд на занятии", imagePosition: "50% 22%" },
+      { title: "Цены", text: "Пробное, месяц и 3 месяца", href: "/#prices", image: img("ama/tile-prices-2.jpg"), imageAlt: "Чёрная ткань с золотой вышивкой AMA", imagePosition: "50% 45%" },
     ],
     teamTile: {
       title: "Команда",
       text: "Топ-преподаватели фэшн-индустрии",
       href: "/teachers",
-      image: img("ama/team-tile-2.jpg"),
+      image: img("ama/team-tile-3.jpg"),
       imageAlt: "Преподаватели академии: Титова Ольга, Тилаева Дильназ, Сапожникова Ангелина, Казначеева Назугум",
     },
     cta: "Подробнее об академии",
@@ -933,6 +946,97 @@ const siteRaw = {
     trialLabel: "пробное занятие",
   },
 
+  /**
+   * IQ Collection: пункт мобильного меню, всплывающая плашка, блок и попап на «Достижениях». Показывать или нет - COLLECTION_ON выше.
+   * Новый образ: фото положить в public/images/ama (в списке - image: img("ama/look-1.jpg")) и добавить запись в looks, код не трогать.
+   * Порядок в списке = порядок в попапе. Первым стоит логотип, с него попап всегда открывается.
+   * Образы без фото видны только на превью и локально.
+   */
+  collection: {
+    /** якорь попапа: /achievements#collection */
+    id: "collection",
+    title: "IQ Collection",
+    caption: "Коллекция одежды академии",
+    logo: IQ_LOGO,
+    /** добавляется к описанию логотипа, когда есть что листать */
+    hint: "Листайте, чтобы посмотреть образы",
+    href: "/achievements#collection",
+    /** номер WhatsApp всех кнопок коллекции, только цифры (сейчас руководитель, Айнур) */
+    whatsapp: "77771222849",
+    /** общий текст, если у образа не заполнен свой (message) */
+    message: (title: string) => `Здравствуйте! Понравился образ "${title}" из вашей коллекции. Хочу рассмотреть его, подскажите подробнее`,
+    cta: "Написать в WhatsApp",
+    noPrice: "Цена по запросу",
+    thumbsLabel: "Все образы",
+    prev: "Предыдущий образ",
+    next: "Следующий образ",
+    tabs: { material: "Материал", sewing: "Пошив и размеры", care: "Уход" } as Record<LookTab, string>,
+    /** всплывающая плашка: один раз за визит */
+    toast: {
+      /** через сколько секунд после захода на сайт */
+      delaySeconds: 15,
+      title: "IQ Collection",
+      text: "Хотите посмотреть образы академии?",
+      cta: "Смотреть коллекцию",
+    },
+    looks: [
+      {
+        image: IQ_LOGO, title: "IQ Collection", text: "Коллекция одежды American Modeling Academy", logo: true,
+        material: "", sewing: "", care: "",
+        price: null, message: "Здравствуйте! Хочу узнать подробнее про IQ Collection",
+      },
+      {
+        image: PH, title: "Образ 1", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 2", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 3", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 4", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 5", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 6", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 7", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 8", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 9", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+      {
+        image: PH, title: "Образ 10", text: "Описание образа",
+        material: "Текст добавим позже", sewing: "Текст добавим позже", care: "Текст добавим позже",
+        price: null, message: "",
+      },
+    ] as Look[],
+  },
   achievementsPage: {
     showsTitle: "Показы",
     publicationsTitle: "Публикации",

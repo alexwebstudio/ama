@@ -72,21 +72,23 @@ type Mode = "top" | "glass" | "compact" | "panel";
  *  compact - скролл вниз: карточка чуть уже (1020×60), при скролле вверх - обратно в glass;
  *  panel   - мобайл: карточка разворачивается в панель меню.
  */
-function targetFor(mode: Mode, desktop: boolean, cw: number, vh: number) {
+/** panelH - наибольшая высота раскрытой мобильной панели: с пунктом IQ Collection на строку выше */
+function targetFor(mode: Mode, desktop: boolean, cw: number, vh: number, panelH: number) {
   if (desktop) {
     if (mode === "top") return { top: 0, width: Math.min(1440, cw), height: 80, borderRadius: 0, glass: 0, padL: 40, padR: 40, btn: 1 };
     if (mode === "compact") return { top: 16, width: Math.min(1120, cw - 48), height: 60, borderRadius: 24, glass: 0, padL: 24, padR: 10, btn: 1 };
     return { top: 16, width: Math.min(1180, cw - 48), height: 64, borderRadius: 24, glass: 0, padL: 24, padR: 10, btn: 1 };
   }
   // мобайл: кнопка «Записаться» в шапке во всех состояниях, кроме раскрытой панели (там своя CTA)
-  if (mode === "panel") return { top: 12, width: cw - 24, height: Math.min(680, vh - 24), borderRadius: 24, glass: 1, padL: 20, padR: 6, btn: 0 };
+  if (mode === "panel") return { top: 12, width: cw - 24, height: Math.min(panelH, vh - 24), borderRadius: 24, glass: 1, padL: 20, padR: 6, btn: 0 };
   // круглые кнопки: кружок в 20px от края экрана и вверху страницы, и при прокрутке
   if (mode === "top") return { top: 8, width: cw, height: 56, borderRadius: 0, glass: 0, padL: 18, padR: 18, btn: 1 };
   return { top: 12, width: cw - 24, height: 56, borderRadius: 24, glass: 0, padL: 6, padR: 6, btn: 1 };
 }
 
-export function Header() {
+export function Header({ collection = false }: { /** пункт IQ Collection в мобильном меню */ collection?: boolean }) {
   const pathname = usePathname();
+  const panelH = collection ? 733 : 680;
   const onHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [compact, setCompact] = useState(false);
@@ -137,7 +139,7 @@ export function Header() {
       if (!card) return;
       const desktop = window.matchMedia("(min-width: 1024px)").matches;
       const cw = document.documentElement.clientWidth;
-      const t = targetFor(mode, desktop, cw, window.innerHeight);
+      const t = targetFor(mode, desktop, cw, window.innerHeight, panelH);
       const dur = !ready || prefersReducedMotion() ? 0 : 0.5;
       // закрытие бургера: сначала гаснут пункты (снизу вверх), затем панель плавно сворачивается в шапку
       const closing = menu === "closing" && dur > 0;
@@ -176,7 +178,7 @@ export function Header() {
       }
       if (!ready) setReady(true);
     },
-    { dependencies: [mode, menu] },
+    { dependencies: [mode, menu, panelH] },
   );
 
   // пересчёт размеров при ресайзе
@@ -185,14 +187,14 @@ export function Header() {
       const card = cardRef.current;
       if (!card) return;
       const desktop = window.matchMedia("(min-width: 1024px)").matches;
-      const t = targetFor(mode, desktop, document.documentElement.clientWidth, window.innerHeight);
+      const t = targetFor(mode, desktop, document.documentElement.clientWidth, window.innerHeight, panelH);
       gsap.set(card, { top: t.top, width: t.width, height: t.height, borderRadius: t.borderRadius });
       gsap.set(rowRef.current, { paddingLeft: t.padL, paddingRight: t.padR });
       if (desktop && menu !== "closed") setMenu("closed");
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [mode, menu]);
+  }, [mode, menu, panelH]);
 
   const closeMenu = useCallback(() => setMenu((m) => (m === "open" ? "closing" : m)), []);
 
@@ -339,7 +341,7 @@ export function Header() {
           </div>
         </div>
 
-        {menu !== "closed" && <MobileMenuPanel onClose={closeMenu} />}
+        {menu !== "closed" && <MobileMenuPanel onClose={closeMenu} collection={collection} />}
       </header>
     </>
   );

@@ -9,16 +9,27 @@ import { HoverFill } from "@/components/ui/HoverFill";
 import { SocialButtons } from "@/components/ui/SocialButtons";
 import { useLenis, scrollToTarget } from "@/components/motion/SmoothScroll";
 import { useBooking } from "@/components/booking/BookingProvider";
+import { useProgramPopup } from "@/components/programs/ProgramPopupProvider";
 import { navHref } from "./Header";
 
 /** Содержимое мобильной стеклянной панели (<1024): ссылки, запись, телефоны и соцсети. */
-export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
+export function MobileMenuPanel({ onClose, collection = false }: { onClose: () => void; collection?: boolean }) {
   const lenis = useLenis();
   const pathname = usePathname();
   const { open } = useBooking();
+  const { open: openPopup } = useProgramPopup();
   const c = site.contacts;
+  // IQ Collection - сразу под «Достижениями»
+  const iq = site.collection;
+  const items = collection ? site.nav.flatMap((n) => (n.href === "/achievements" ? [n, { label: iq.title, href: iq.href }] : [n])) : site.nav;
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    // уже на «Достижениях»: перехода не будет, попап открываем сами
+    if (href === iq.href && pathname === "/achievements") {
+      e.preventDefault();
+      onClose();
+      return openPopup(iq.id);
+    }
     const target = navHref(href, pathname);
     if (!target.startsWith("#")) return onClose(); // переход на другую страницу
     e.preventDefault();
@@ -35,13 +46,13 @@ export function MobileMenuPanel({ onClose }: { onClose: () => void }) {
     >
       <nav aria-label={site.ui.menu}>
         <ul className="flex flex-col">
-          {site.nav.map((item) => (
+          {items.map((item) => (
             <li key={item.href} data-menu-item="" className="border-b border-line">
               <Link
                 href={navHref(item.href, pathname)}
                 onClick={(e) => go(e, item.href)}
                 aria-current={pathname === item.href ? "page" : undefined}
-                className="hover-fill-host t-menu flex h-[clamp(40px,6.4svh,52px)] items-center justify-between"
+                className={`hover-fill-host t-menu flex items-center justify-between ${collection ? "h-[clamp(38px,5.9svh,52px)]" : "h-[clamp(40px,6.4svh,52px)]"}`}
               >
                 <HoverFill>{item.label}</HoverFill>
                 <span aria-hidden="true" className="text-ink-soft">
