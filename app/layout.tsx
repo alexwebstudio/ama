@@ -114,7 +114,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll>
           <BookingProvider payLink={kaspiPayLink()}>
             <ProgramPopupProvider>
-              <Header />
+              <Header collection={showCollection} />
               <main id="main">{children}</main>
               <Footer />
               {showCollection && <CollectionToast />}

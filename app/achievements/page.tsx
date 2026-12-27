@@ -8,7 +8,7 @@ import { Cta } from "@/components/sections/Contacts";
 import { ShowPopups } from "@/components/shows/ShowPopups";
 import { Collection } from "@/components/sections/Collection";
 import { CollectionPopup } from "@/components/collection/CollectionPopup";
-import { showCollection } from "@/lib/collection";
+import { collectionLooks, showCollection } from "@/lib/collection";
 
 export const metadata = pageMeta("achievements", "/achievements");
 
@@ -25,7 +25,7 @@ export default function AchievementsPage() {
       <Gallery />
       <Cta />
       <ShowPopups />
-      {showCollection && <CollectionPopup />}
+      {showCollection && <CollectionPopup looks={collectionLooks} />}
       <ShowsLd />
     </>
   );

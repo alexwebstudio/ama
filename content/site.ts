@@ -146,7 +146,7 @@ export const isRealPhoto = (src?: string | null): src is string => !!src && src 
 export const hasPhoto = (src?: string | null): src is string => !!src && (SHOW_PLACEHOLDERS || src !== PH);
 
 /**
- * «Наша коллекция» на основном сайте: true - показывать, false - нет.
+ * IQ Collection на основном сайте: true - показывать, false - нет.
  * На превью Vercel и локально она видна всегда (lib/collection.ts).
  */
 export const COLLECTION_ON = false;
@@ -944,15 +944,24 @@ const siteRaw = {
   },
 
   /**
-   * Наша коллекция: всплывающая плашка, блок и попап на «Достижениях». Показывать или нет - COLLECTION_ON выше.
+   * IQ Collection: пункт мобильного меню, всплывающая плашка, блок и попап на «Достижениях». Показывать или нет - COLLECTION_ON выше.
    * Новый образ: фото положить в public/images/ama (в списке - image: img("ama/look-1.jpg")) и добавить запись в looks, код не трогать.
-   * Порядок в списке = порядок в попапе, первые 4 фото - на карточке блока.
+   * Порядок в списке = порядок в попапе. Образы без фото видны только на превью и локально; первым в попапе идёт intro.
    */
   collection: {
     /** якорь попапа: /achievements#collection */
     id: "collection",
-    title: "Наша коллекция",
-    caption: "Индивидуальный пошив",
+    title: "IQ Collection",
+    caption: "Одежда от American Modeling Academy",
+    /** логотип и его родной фон: карточка и вступительный слайд того же цвета */
+    logo: "/brand/iq-collection.svg",
+    logoBg: "#231f20",
+    /** вступительный слайд попапа; hint - только когда есть что листать; message - текст для WhatsApp */
+    intro: {
+      text: "Коллекция одежды American Modeling Academy",
+      hint: "Листайте, чтобы посмотреть образы",
+      message: "Здравствуйте! Хочу узнать подробнее про IQ Collection",
+    },
     href: "/achievements#collection",
     /** номер WhatsApp всех кнопок коллекции, только цифры (сейчас руководитель, Айнур) */
     whatsapp: "77771222849",
@@ -968,8 +977,8 @@ const siteRaw = {
     toast: {
       /** через сколько секунд после захода на сайт */
       delaySeconds: 15,
-      title: "Наша коллекция",
-      text: ["Хотите посмотреть образы академии?", "Индивидуальный пошив"],
+      title: "IQ Collection",
+      text: "Хотите посмотреть образы академии?",
       cta: "Смотреть коллекцию",
     },
     looks: [

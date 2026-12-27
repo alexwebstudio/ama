@@ -738,6 +738,6 @@ section[id], [id].anchor { scroll-margin-top: 84px; }
 
 /* Попап коллекции, мобайл: цена и кнопка WhatsApp в одну строку, поэтому кнопка без стрелки и уже */
 @media (max-width: 767px) {
-  .look-cta.btn { padding-inline: 20px; }
+  .look-cta.btn { padding-inline: 20px; transition: var(--btn-transition), opacity .25s ease, width .4s cubic-bezier(.45, 0, .55, 1); }
   .look-cta .btn__arrow { display: none; }
 }

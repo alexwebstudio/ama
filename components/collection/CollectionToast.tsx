@@ -37,7 +37,7 @@ const somethingOpen = () =>
   Array.from(document.querySelectorAll('[aria-modal="true"]')).some((el) => el.getClientRects().length > 0);
 
 /**
- * Всплывающая плашка «Наша коллекция»: через delaySeconds после захода, один раз за визит. Экран не затемняет.
+ * Всплывающая плашка IQ Collection: через delaySeconds после захода, один раз за визит. Экран не затемняет.
  * Мобайл - полоса снизу во всю ширину, с 768px - карточка в правом нижнем углу.
  * Ждёт, пока закроют меню, попап или форму; не показывается на «Достижениях» и страницах оплаты, и пока заполняют форму на странице.
  */
@@ -121,11 +121,7 @@ export function CollectionToast() {
     >
       <p className="t-h3 pr-14">{t.title}</p>
       <p className="t-body mt-2 text-ink-soft">
-        {t.text.map((line) => (
-          <span key={line} className="block">
-            {line}
-          </span>
-        ))}
+        {t.text}
       </p>
       <Button variant="gold" href={c.href} onClick={finish} className="mt-5 w-full">
         {t.cta}
