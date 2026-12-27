@@ -252,16 +252,16 @@ const siteRaw = {
      */
     // 4 фото-карточки и широкая «Команда» (одна общая картинка с 4 преподавателями, собрана по образцу заказчицы)
     tiles: [
-      { title: "Fashion Week", text: "Показы за рубежом", href: "/achievements", image: img("ama/show-runway-kid-trench.jpg"), imageAlt: "Ученица в тренче на подиуме", imagePosition: "50% 18%" },
-      { title: "Программы", text: "Дефиле, фото и видео, актёрское", href: "/programs", image: img("ama/tile-programs.jpg"), imageAlt: "Фотограф снимает модель в студии", imagePosition: "32% 0%" },
-      { title: "Расписание", text: "Группы по возрасту", href: "/#schedule", image: img("ama/tile-schedule.jpg"), imageAlt: "Часы и раскрытый ежедневник с ручкой на чёрном шёлке", imagePosition: "30% 0%" },
-      { title: "Цены", text: "Пробное, месяц и 3 месяца", href: "/#prices", image: img("ama/tile-prices.jpg"), imageAlt: "Чёрный картхолдер с картой и золотые монеты на чёрном шёлке", imagePosition: "55% 0%" },
+      { title: "Fashion Week", text: "Показы за рубежом", href: "/achievements", image: img("ama/tile-fashion-week-2.jpg"), imageAlt: "Юная модель в чёрном образе и тёмных очках на подиуме", imagePosition: "50% 8%" },
+      { title: "Программы", text: "Дефиле, фото и видео, актёрское", href: "/programs", image: img("ama/tile-programs-2.jpg"), imageAlt: "Портрет модели в чёрном жакете и золотых серьгах", imagePosition: "50% 6%" },
+      { title: "Расписание", text: "Группы по возрасту", href: "/#schedule", image: img("ama/tile-schedule-2.jpg"), imageAlt: "Модели в чёрном стоят в ряд на занятии", imagePosition: "50% 22%" },
+      { title: "Цены", text: "Пробное, месяц и 3 месяца", href: "/#prices", image: img("ama/tile-prices-2.jpg"), imageAlt: "Чёрная ткань с золотой вышивкой AMA", imagePosition: "50% 45%" },
     ],
     teamTile: {
       title: "Команда",
       text: "Топ-преподаватели фэшн-индустрии",
       href: "/teachers",
-      image: img("ama/team-tile-2.jpg"),
+      image: img("ama/team-tile-3.jpg"),
       imageAlt: "Преподаватели академии: Титова Ольга, Тилаева Дильназ, Сапожникова Ангелина, Казначеева Назугум",
     },
     cta: "Подробнее об академии",

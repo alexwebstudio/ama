@@ -44,7 +44,7 @@ export function About() {
             </div>
           </div>
           {/* фото на всю карточку, снизу затемнение и название; мобайл и планшет - под текстом, десктоп - справа от текста */}
-          <FadeReveal as="ul" childSelector="li" stagger={0.08} className="col-span-4 grid grid-cols-2 gap-2 md:col-span-8 md:auto-rows-fr md:gap-card lg:col-start-7 lg:col-end-13">
+          <FadeReveal as="ul" childSelector="li" stagger={0.08} className="col-span-4 grid grid-cols-2 gap-2 md:col-span-8 md:gap-card lg:col-start-7 lg:col-end-13">
             {about.tiles.map((t) => (
               <li key={t.title} className="flex">
                 <Link href={t.href} className="about-tile photo-card-host">
@@ -63,7 +63,7 @@ export function About() {
             <li className="col-span-2 flex">
               <Link href={about.teamTile.href} className="about-tile about-tile--team photo-card-host">
                 <span className="photo-card__zoom">
-                  <Image src={about.teamTile.image} alt={about.teamTile.imageAlt} fill sizes="(min-width: 1024px) 33vw, 100vw" className="content-img object-cover" />
+                  <Image src={about.teamTile.image} alt={about.teamTile.imageAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="content-img object-cover" />
                 </span>
                 <span aria-hidden="true" className="about-tile__shade" />
                 <span className="about-tile__body">
